@@ -157,4 +157,27 @@ class VoucherService
             return $quote;
         });
     }
+
+    /**
+     * Trả lại 1 lượt dùng voucher cho khách — ngược với phần đánh dấu trong apply().
+     * Dùng khi sửa đơn làm voucher hết đủ điều kiện (bopcamping-3oky): tổng tụt dưới
+     * min_order_amount, hoặc không còn phần nào để giảm.
+     */
+    public function release(Voucher $voucher, Order $order): void
+    {
+        $voucher = Voucher::whereKey($voucher->id)->lockForUpdate()->first();
+        if (! $voucher || $voucher->used_count <= 0) {
+            return;
+        }
+
+        $voucher->used_count--;
+        if ($voucher->status === 'used' && $voucher->used_count < $voucher->max_uses) {
+            $voucher->status = 'active';
+        }
+        if ((int) $voucher->order_id === (int) $order->id) {
+            $voucher->order_id = null;
+            $voucher->used_at = null;
+        }
+        $voucher->save();
+    }
 }

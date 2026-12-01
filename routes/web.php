@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderCreateController as AdminOrderCreateController;
+use App\Http\Controllers\Admin\OrderItemsController as AdminOrderItemsController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ProductContentController as AdminProductContentController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Shop\FeedbackController;
 use App\Http\Controllers\Shop\GuestAuthController;
 use App\Http\Controllers\Shop\LocalLandingController;
 use App\Http\Controllers\Shop\OrderController;
+use App\Http\Controllers\Shop\OrderItemsController;
 use App\Http\Controllers\Shop\OrderLookupController;
 use App\Http\Controllers\Shop\PostController;
 use App\Http\Controllers\Shop\ProductController;
@@ -175,6 +177,9 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::patch('/orders/{order}/location', [AdminOrderController::class, 'changeLocation'])->name('orders.location')->middleware('throttle:30,1');
     // Đổi lịch thuê (kiểm tồn kho khoảng mới + tính lại tiền + mail báo khách) — bopcamping-5hjm
     Route::patch('/orders/{order}/dates', [AdminOrderController::class, 'changeDates'])->name('orders.dates')->middleware('throttle:30,1');
+    // Sửa món: thêm sản phẩm/combo, đổi SL, bỏ món (đơn chưa giao) — bopcamping-3oky
+    Route::get('/orders/{order}/mon', [AdminOrderItemsController::class, 'edit'])->name('orders.items.edit');
+    Route::put('/orders/{order}/mon', [AdminOrderItemsController::class, 'update'])->name('orders.items.update')->middleware('throttle:30,1');
     // Đánh dấu tình trạng chuyển tiền (đã chuyển cọc / chuyển hết / chưa chuyển) — bopcamping-7be
     Route::patch('/orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])->name('orders.payment');
     // Phụ phí giao/trả ngoài khung giờ — admin nhập tay (Phase 2 turnaround, bopcamping-h4to)
@@ -319,6 +324,9 @@ Route::middleware('auth')->group(function () {
     // Tài khoản của tôi (khách) — thống kê đơn + mã giới thiệu
     Route::get('/tai-khoan', [AccountController::class, 'index'])->name('account');
     Route::get('/tai-khoan/dat-lai/{order}/kha-dung', [AccountController::class, 'reorderAvailability'])->name('account.reorder.availability')->middleware('throttle:60,1');
+    // Khách tự sửa món đơn CHƯA xác nhận (bopcamping-3oky)
+    Route::get('/tai-khoan/don/{order}/sua', [OrderItemsController::class, 'edit'])->name('account.orders.items.edit');
+    Route::put('/tai-khoan/don/{order}/mon', [OrderItemsController::class, 'update'])->name('account.orders.items.update')->middleware('throttle:20,1');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
