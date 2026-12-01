@@ -11,7 +11,7 @@ import {
     voucherValueText,
     type VoucherType,
 } from '@/lib/voucher';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Fragment, useState } from 'react';
 
 export type OrderItem = {
@@ -1202,8 +1202,23 @@ export function OrderDetailPanel({
                     </>
                 )}
 
-                <div className="mb-2 mt-3 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
-                    Thiết bị
+                <div className="mb-2 mt-3 flex items-center justify-between">
+                    <span className="text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
+                        Thiết bị
+                    </span>
+                    {/* Sửa món — đơn chưa giao (bopcamping-3oky) */}
+                    {!order.is_parent &&
+                        ['pending', 'confirmed'].includes(order.status) && (
+                            <Link
+                                href={route(
+                                    'admin.orders.items.edit',
+                                    order.id,
+                                )}
+                                className="rounded-[9px] border border-cardBorder px-2.5 py-1 text-[12px] font-semibold text-pine transition hover:border-grass hover:text-grass"
+                            >
+                                ✎ Sửa món
+                            </Link>
+                        )}
                 </div>
                 <div className="overflow-hidden rounded-[10px] border border-[#eef2e3]">
                     <table className="w-full text-[12px]">

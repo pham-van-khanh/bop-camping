@@ -11,6 +11,7 @@ use App\Models\PromotionSetting;
 use App\Models\ServiceLocation;
 use App\Services\AttributionService;
 use App\Services\AvailabilityService;
+use App\Services\ParentOrderTotals;
 use App\Services\PaymentQrService;
 use App\Services\RentalPricingService;
 use Illuminate\Http\RedirectResponse;
@@ -29,6 +30,7 @@ class OrderController extends Controller
         private AvailabilityService $availability,
         private RentalPricingService $pricing,
         private PaymentQrService $paymentQr,
+        private ParentOrderTotals $parentTotals,
     ) {}
 
     public function index(Request $request): Response
@@ -409,7 +411,7 @@ class OrderController extends Controller
         // Con của đơn gộp đổi lịch → tổng/envelope/voucher của CHA phải tính lại + phân bổ lại
         // (voucher % scale theo tổng mới, cap tái áp) — bopcamping-wtuv T7.
         if ($order->parent_id) {
-            $this->recomputeParentAfterChildChange($order->parent()->first());
+            $this->parentTotals->recompute($order->parent()->first());
         }
 
         if ($email = $order->notifiableEmail()) {
@@ -491,65 +493,10 @@ class OrderController extends Controller
         if ($order->is_parent && $new === 'cancelled') {
             $order->children()->update(['status' => 'cancelled']);
         } elseif ($order->parent_id && ($new === 'cancelled' || $was === 'cancelled')) {
-            $this->recomputeParentAfterChildChange($order->parent);
+            $this->parentTotals->recompute($order->parent);
         }
 
         return back()->with('success', "Đơn {$order->code} → {$new}");
-    }
-
-    /**
-     * Sau khi 1 con huỷ/khôi phục (bopcamping-wtuv T4): tính lại tổng + voucher của cha trên
-     * các con CÒN active rồi phân bổ lại. Voucher % scale theo tổng mới, tiền cố định giữ,
-     * áp lại trần % (van an toàn). Bất biến: Σ discount con active === discount cha.
-     */
-    private function recomputeParentAfterChildChange(?Order $parent): void
-    {
-        if (! $parent) {
-            return;
-        }
-        $parent->loadMissing('children');
-        $active = $parent->children->reject(fn (Order $c) => $c->status === 'cancelled')->values();
-        $newTotal = (int) $active->sum('total_price');
-        $oldTotal = (int) $parent->total_price;
-
-        $maxPercent = (float) PromotionSetting::current()->max_discount_percent_per_order;
-        $cap = (int) floor($newTotal * $maxPercent / 100);
-
-        // Tính lại discount cha: bỏ dòng cap cũ, scale dòng % theo tổng mới, giữ dòng cố định, kẹp.
-        $breakdown = $parent->discount_breakdown ?? [];
-        $lines = [];
-        foreach ($breakdown as $line) {
-            if (($line['source'] ?? null) === 'cap') {
-                continue;
-            }
-            if (! empty($line['percent'])) {
-                $line['amount'] = $oldTotal > 0 ? (int) round((int) $line['amount'] * $newTotal / $oldTotal) : 0;
-            }
-            $lines[] = $line;
-        }
-        $preCap = (int) array_sum(array_column($lines, 'amount'));
-        $discountTotal = max(0, min($preCap, $cap, $newTotal));
-        if ($lines && $discountTotal !== $preCap) {
-            $lines[] = ['source' => 'cap', 'amount' => $discountTotal - $preCap, 'percent' => true];
-        }
-
-        $parent->update([
-            'total_price' => $newTotal,
-            'deposit_total' => (int) $active->sum('deposit_total'),
-            'discount_total' => $discountTotal,
-            'discount_breakdown' => $lines ?: null,
-            // Envelope ngày của cha bám theo các con còn active (đổi lịch con / huỷ con).
-            ...($active->isNotEmpty() ? [
-                'start_date' => $active->min('start_date'),
-                'end_date' => $active->max('end_date'),
-            ] : []),
-        ]);
-
-        // Phân bổ lại xuống con active ∝ tiền thuê (nguồn chung ở Order model); con huỷ → 0.
-        $parent->allocateDiscountToChildren($active);
-        foreach ($parent->children->where('status', 'cancelled') as $c) {
-            $c->update(['discount_total' => 0, 'discount_breakdown' => null]);
-        }
     }
 
     /**

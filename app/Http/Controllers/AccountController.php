@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ServiceLocation;
 use App\Models\Voucher;
 use App\Services\AvailabilityService;
+use App\Services\OrderItemsEditor;
 use App\Services\OrderLookupService;
 use App\Services\PaymentQrService;
 use Illuminate\Http\JsonResponse;
@@ -183,6 +184,8 @@ class AccountController extends Controller
             'groups' => $this->itemGroups($order),
             'discounts' => $this->discountLines($order),
             'reorder' => $this->reorderPayload($order),
+            // Khách tự sửa món khi shop chưa xác nhận (bopcamping-3oky).
+            'can_edit_items' => OrderItemsEditor::customerCanEdit($order),
             // Đánh giá: chỉ đơn ĐÃ TRẢ mới đánh giá được (sinh token on-demand cho đơn vãng lai).
             'review_token' => $order->status === 'returned' ? $order->ensureReviewToken() : null,
             'review_submitted' => $order->review_submitted_at !== null,
