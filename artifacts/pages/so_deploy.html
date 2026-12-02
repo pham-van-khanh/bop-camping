@@ -108,6 +108,20 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Header bảo mật</td>
+            <td class="desc">Mọi trang do Laravel trả về có thêm: HSTS 1 năm (chỉ bopcamping.com, không gồm tên miền phụ), chặn site khác nhúng trang vào khung (X-Frame-Options), nosniff, Referrer-Policy, tắt camera/micro/định vị/thanh toán (site không dùng). Chưa làm CSP. Không có migration. Lưu ý: revert code thì trình duyệt khách đã vào vẫn nhớ "chỉ HTTPS" 1 năm — vô hại vì site vốn chỉ chạy HTTPS. Đi thẳng production.</td>
+            <td class="branch"><code>feature/security-headers</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>6f99c54</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Trang SP/combo/danh sách gọn cho điện thoại + thuê theo ngày/buổi</td>
+            <td class="desc">Điện thoại: tên + giá sản phẩm/combo lên ngay màn hình đầu (thông số / “Bộ này gồm” chuyển xuống sau khối đặt thuê); thanh đặt thuê dính đáy (Chọn cách thuê → Chọn ngày → Thêm vào giỏ). Trước ô chọn ngày khách phải chọn <b>Thuê theo ngày</b> (như cũ) hoặc <b>Thuê theo buổi</b> (lịch chọn 1 ngày + bắt buộc chọn sáng/chiều); bỏ lựa chọn “Cả ngày” trong ô buổi. Trang Thiết bị: bộ lọc 1 hàng vuốt ngang, sản phẩm hiện ở màn hình đầu. Bướm chỉ còn ở trang chủ (chim vẫn mọi trang). Máy tính giữ bố cục cũ. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/mobile-product-ux</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>65c437e</code></td>
+          </tr>
+          <tr>
             <td class="feature">Admin trên điện thoại + cài như app</td>
             <td class="desc">Trang admin dùng được trên điện thoại: thanh trên có nút ☰ mở menu trượt; Đơn thuê hiện dạng thẻ; sửa 6 trang bị cắt mất cột phải (giờ cuộn ngang); Tổng quan có lề; biểu đồ Tài chính không tràn. Cài ra màn hình chính như app "Bốp Admin" (PWA, chỉ khu /admin) — không lưu dữ liệu xuống máy, chỉ hiện trang báo mất mạng. Máy tính: sidebar đứng yên khi cuộn, thanh Lưu form sản phẩm dính đáy. Không có migration. Đi thẳng production.</td>
             <td class="branch"><code>feature/admin-mobile-pwa</code></td>
