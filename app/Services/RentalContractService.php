@@ -56,13 +56,14 @@ class RentalContractService
             'lessor' => [
                 'business_name' => $settings->contract_business_name,
                 'representative' => $settings->contract_representative,
+                'representative_title' => $settings->contract_representative_title,
                 'business_code' => $settings->contract_business_code,
                 'address' => $settings->contract_address,
                 'phone' => $settings->contract_phone,
                 'email' => $settings->contract_email,
             ],
+            // KHÔNG in tên khách (chủ shop 02/12/2026): khách tự ghi họ tên lúc ký.
             'customer' => [
-                'name' => $order->customer_name,
                 'phone' => $order->customer_phone,
                 'address' => $order->customer_address,
             ],

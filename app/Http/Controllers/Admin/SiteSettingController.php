@@ -59,6 +59,7 @@ class SiteSettingController extends Controller
             // form cũ không gửi các khoá này thì giữ nguyên, không xoá trắng.
             'contract_business_name' => 'sometimes|nullable|string|max:150',
             'contract_representative' => 'sometimes|nullable|string|max:100',
+            'contract_representative_title' => 'sometimes|nullable|in:Ông,Bà',
             'contract_business_code' => 'sometimes|nullable|string|max:50',
             'contract_address' => 'sometimes|nullable|string|max:255',
             'contract_phone' => 'sometimes|nullable|string|max:20',
