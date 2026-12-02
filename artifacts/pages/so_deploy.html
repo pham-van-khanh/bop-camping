@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Hợp đồng thuê — sửa mất viền phải khi lưu PDF</td>
+            <td class="desc">Bảng trong hợp đồng mất viền phải khi lưu PDF bằng Chrome/Edge: trình duyệt làm tròn bề rộng vùng in rồi cắt đúng mép, viền phải chỉ còn ~1/7 nét. Sửa: khi in, trang chừa 2px mép phải. Chỉ đổi CSS, không có migration. <b>Lưu ý:</b> đây là commit thường, vào thẳng <code>feat/scaffold-laravel</code>, không có merge commit, vì thư mục làm việc đang bị một phiên khác để ở nhánh chính. Revert bằng <code>git revert 7e08f22</code> (không có <code>-m 1</code>). Trên nhánh feature, commit tương ứng là <code>eda8889</code>.</td>
+            <td class="branch"><code>feature/xuat-hop-dong</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>7e08f22</code></td>
+          </tr>
+          <tr>
             <td class="feature">Thuê trải nghiệm</td>
             <td class="desc">Bổ sung cho “Sửa món đơn hàng”. Trang <b>Sửa món</b> (admin) có tab <b>Trải nghiệm</b> + mục <b>Thuê trải nghiệm</b>: chọn sản phẩm bất kỳ, kể cả đang ẩn; <b>giá cả đợt cho 1 món</b> (mặc định 0đ, không nhân số ngày) và <b>cọc 1 món</b> (mặc định = cọc SP) sửa được. Trừ kho như món thường, <b>không áp voucher</b>, đổi lịch không đổi giá, đơn phải còn ≥ 1 món thường. Khách chỉ xem. Nhãn “Trải nghiệm” ở trang đơn admin, tài khoản, tra cứu, email, hợp đồng, lịch giao. Có 1 migration (3 cột <code>is_trial</code>, <code>trial_price</code>, <code>trial_deposit</code> ở <code>order_items</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước; đơn đã có món trải nghiệm sẽ hiện như món thường giá 0đ/ngày sau khi revert. Đi thẳng production.</td>
             <td class="branch"><code>feature/thue-trai-nghiem</code></td>
