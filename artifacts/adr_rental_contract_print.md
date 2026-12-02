@@ -83,11 +83,16 @@ từng món (túi, đinh ghim, búa…).
 
 - **Phụ lục B** có ô ☐ trước từng món phụ kiện để tích khi nhận lại. Phụ lục A giữ gạch
   đầu dòng vì lúc bàn giao không cần tích từng món.
-- **Viền bảng dùng `border-collapse: separate`**: bảng kẻ viền trái, ô kẻ viền phải + dưới,
-  `th` kẻ thêm viền trên. Trước đó dùng `collapse`: viền ngoài khi đó bị chia đôi, một nửa
-  nằm ngoài vùng in nên Chrome cắt mất viền phải ở bản xem trước khi in (chủ shop báo kèm
-  ảnh 02/12/2026). `th` có viền trên riêng nên dòng tiêu đề lặp lại khi bảng sang trang
-  vẫn đủ khung.
+- **Mất viền phải khi lưu PDF** (chủ shop báo 2 lần, 02/12/2026). Nguyên nhân: Chrome/Edge
+  làm tròn bề rộng vùng in (A4 − lề = 172mm = 650,08px) rồi cắt đúng mép đó. Bảng rộng
+  100% có viền phải nằm sát mép nên chỉ còn khoảng 1/7 nét. Đo ở 600dpi thì viền chỉ rộng
+  1 cột ảnh, trong khi viền trong rộng 6–7 cột. **Cách sửa:** trong `@media print`, `.sheet`
+  chừa `padding-right: 2px`. Sau khi sửa, viền phải rộng 6 cột ở mọi trang có bảng.
+  - Lần sửa đầu (đổi `collapse` sang `separate`) **chưa đủ**. Lần đó kiểm bằng ảnh 70dpi,
+    phần viền sót lại bị khử răng cưa nên trông như còn đủ nét. **Kiểm viền in phải đo ở
+    độ phân giải cao**: `pdftoppm -r 600` rồi đếm cột tối.
+  - Vẫn giữ `separate`: bảng kẻ viền trái, ô kẻ viền phải + dưới, `th` kẻ thêm viền trên
+    để dòng tiêu đề lặp lại khi bảng sang trang vẫn đủ khung.
 
 ## Hệ quả
 

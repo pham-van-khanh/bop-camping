@@ -60,9 +60,9 @@
         h2 { font-size: 13pt; margin: 16px 0 6px; }
         p { margin: 4px 0; text-align: justify; }
         .lead { margin: 0; }
-        /* Viền TÁCH (separate), không gộp: với collapse, nửa viền ngoài cùng nằm lấn ra lề
-           trang và bản xem trước khi in của Chrome cắt mất → bảng "mất viền phải". Viền
-           trên đặt ở th để dòng tiêu đề lặp lại ở trang sau vẫn có viền trên. */
+        /* Viền TÁCH (separate): toàn bộ nét viền nằm trong khung bảng, không lấn ra ngoài
+           như collapse. Viền trên đặt ở th để dòng tiêu đề lặp lại ở trang sau vẫn có viền
+           trên. Chống mất viền phải khi in: xem .sheet trong @media print. */
         table { width: 100%; border-collapse: separate; border-spacing: 0; border-left: 1px solid #000; margin: 8px 0; page-break-inside: auto; }
         tr { page-break-inside: avoid; }
         th, td { border: 0; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 6px; vertical-align: top; font-size: 12pt; }
@@ -109,7 +109,10 @@
         @media print {
             html { background: #fff; }
             .toolbar, .warn { display: none !important; }
-            .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+            /* Chừa 2px mép phải: Chrome/Edge làm tròn bề rộng vùng in (A4 − lề = 650,08px)
+               rồi cắt đúng mép đó, nên viền phải của bảng rộng 100% chỉ còn ~1/7 nét —
+               "mất viền phải" khi lưu PDF (đo ở 600dpi, 02/12/2026). */
+            .sheet { width: auto; min-height: 0; margin: 0; padding: 0 2px 0 0; box-shadow: none; }
         }
         @media screen and (max-width: 820px) {
             .sheet { width: auto; min-height: 0; margin: 0; padding: 16px; box-shadow: none; }
