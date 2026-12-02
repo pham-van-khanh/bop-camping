@@ -435,6 +435,8 @@ class ComboController extends Controller
             'combo_price' => (int) $combo->combo_price,
             'deposit' => (int) ($combo->deposit ?? 0),
             'early_return_pct' => (int) $combo->early_return_discount_pct,
+            // Tắt = trang combo chỉ có ô chọn ngày, không có lựa chọn ngày/buổi (bopcamping-0gd4).
+            'allows_half_day' => (bool) $combo->allows_half_day,
             'suitable_for' => $combo->suitable_for,
             'sum_individual' => $sumIndividual,
             'savings_amount' => $combo->savingsAmount(),

@@ -8,6 +8,8 @@ export interface ProductResource {
     deposit: number;
     // Ưu đãi trả sớm trong ngày % (adr_pricing_models) — 0 = không có.
     early_return_discount_pct?: number;
+    // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — chỉ có ở trang chi tiết; tắt/thiếu = chỉ thuê theo ngày.
+    allows_half_day?: boolean;
     // Khung giờ nhận/trả override theo sản phẩm (null = theo shop) — bopcamping-fica.
     thumbnail: string | null;
     // srcset của thumbnail (bopcamping-ix4n) — null khi ảnh chưa có biến thể resize.

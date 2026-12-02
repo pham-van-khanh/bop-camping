@@ -77,6 +77,8 @@ const base = {
     items: [],
     locations: [{ slug: 'vinh', name: 'Vinh' }],
     all_locations: false,
+    // Combo bật thuê theo buổi (bopcamping-0gd4) — mặc định tắt, tắt thì không có lựa chọn.
+    allows_half_day: true,
 } as unknown as Parameters<typeof ComboDetail>[0]['combo'];
 
 const ve = (earlyPct: number) =>
@@ -114,6 +116,28 @@ describe('chọn buổi cho combo (bopcamping-w7gi)', () => {
     /** Chuyển sang "Thuê theo buổi" (bopcamping-ir2y). */
     const theoBuoi = async (user: ReturnType<typeof userEvent.setup>) =>
         user.click(screen.getByRole('radio', { name: /Thuê theo buổi/ }));
+
+    it('combo TẮT thuê theo buổi (mặc định): không hỏi ngày/buổi, ô chọn ngày hiện ngay', () => {
+        render(
+            <ComboDetail
+                combo={
+                    {
+                        ...base,
+                        early_return_pct: 10,
+                        allows_half_day: false,
+                    } as typeof base
+                }
+            />,
+        );
+
+        expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+        expect(screen.queryByText('Chọn buổi')).not.toBeInTheDocument();
+        expect(screen.getByText('Ngày nhận và trả')).toBeInTheDocument();
+        // Thanh đáy không mời "Chọn cách thuê" nữa — đã có ngày gợi ý thì thêm giỏ được luôn.
+        const bar = screen.getByRole('region', { name: 'Đặt thuê nhanh' });
+        expect(bar).not.toHaveTextContent('Chọn cách thuê');
+        expect(bar).toHaveTextContent('200.000đ');
+    });
 
     it('chưa chọn sẵn hình thức nào: ẩn ô chọn ngày, mời khách chọn cách thuê', () => {
         ve(10);

@@ -31,6 +31,7 @@ import {
 import { money, rangeText } from '@/lib/format';
 import {
     isHalfDaySession,
+    sessionForCart,
     sessionLabel,
     shopHours,
     type Session,
@@ -106,6 +107,8 @@ type FreshProduct = {
     price_per_day: number;
     deposit: number;
     early_return_pct?: number;
+    // Món đã tắt thuê theo buổi (bopcamping-0gd4) → dòng sáng/chiều cũ về cả ngày.
+    allows_half_day?: boolean;
     locations: CartLocation[];
     all_locations: boolean;
 };
@@ -115,6 +118,7 @@ type FreshCombo = {
     combo_price: number;
     deposit: number;
     items: { name: string; qty: number }[];
+    allows_half_day?: boolean;
     locations: CartLocation[];
     all_locations: boolean;
 };
@@ -267,6 +271,10 @@ export default function Cart() {
                                     deposit: c.deposit,
                                     locations: c.locations,
                                     comboItems: c.items,
+                                    session: sessionForCart(
+                                        l.session,
+                                        c.allows_half_day,
+                                    ),
                                 });
                                 continue;
                             }
@@ -283,6 +291,10 @@ export default function Cart() {
                                 deposit: p.deposit,
                                 locations: p.locations,
                                 early_return_pct: p.early_return_pct ?? 0,
+                                session: sessionForCart(
+                                    l.session,
+                                    p.allows_half_day,
+                                ),
                             });
                         }
                         setCart(next); // emit cartChange → listener cập nhật state + items

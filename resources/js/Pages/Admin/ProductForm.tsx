@@ -39,6 +39,7 @@ type Product = {
     quantity: number;
     deposit: number | null;
     early_return_discount_pct: number;
+    allows_half_day: boolean;
     thumbnail: string | null;
     status: 'active' | 'hidden';
     category: { id: number; name: string } | null;
@@ -61,6 +62,8 @@ type ProductFormData = {
     deposit: number | null;
     // Ưu đãi trả sớm trong ngày % (adr_pricing_models) — 0 = không giảm.
     early_return_discount_pct: number | '';
+    // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — tắt thì khách chỉ chọn ngày.
+    allows_half_day: boolean;
     status: 'active' | 'hidden';
     thumbnail: File | null;
     service_location_ids: number[];
@@ -115,6 +118,7 @@ export default function AdminProductForm({
                   deposit: product.deposit ?? null,
                   early_return_discount_pct:
                       product.early_return_discount_pct ?? 0,
+                  allows_half_day: product.allows_half_day ?? false,
                   status: product.status,
                   thumbnail: null,
                   service_location_ids: product.service_location_ids ?? [],
@@ -132,6 +136,7 @@ export default function AdminProductForm({
                   price_per_day: '',
                   deposit: null,
                   early_return_discount_pct: 0,
+                  allows_half_day: false,
                   status: 'active',
                   thumbnail: null,
                   // Mặc định gắn tất cả vị trí đang mở khi thêm mới.
@@ -455,40 +460,78 @@ export default function AdminProductForm({
                                 </div>
 
                                 <div>
-                                    <label className="mb-1.5 block text-[13px] font-semibold text-pine">
-                                        Ưu đãi trả sớm trong ngày (%)
-                                        <span className="ml-1 font-normal text-moss">
-                                            (giảm khi khách thuê & trả trong
-                                            cùng một ngày; 0 = không giảm)
+                                    <label className="flex cursor-pointer items-start gap-2.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.data.allows_half_day}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'allows_half_day',
+                                                    e.target.checked,
+                                                )
+                                            }
+                                            className="mt-0.5 h-4 w-4 rounded border-cardBorder text-grass focus:ring-grass"
+                                        />
+                                        <span>
+                                            <span className="block text-[13px] font-semibold text-pine">
+                                                Cho thuê theo buổi (sáng/chiều)
+                                            </span>
+                                            <span className="block text-[12px] text-moss">
+                                                Tắt: khách chỉ chọn ngày thuê.
+                                                Bật: khách chọn thuê theo ngày
+                                                hoặc theo buổi.
+                                            </span>
                                         </span>
                                     </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="50"
-                                        value={
-                                            form.data.early_return_discount_pct
-                                        }
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'early_return_discount_pct',
-                                                e.target.value === ''
-                                                    ? ''
-                                                    : Number(e.target.value),
-                                            )
-                                        }
-                                        className="w-28 rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
-                                        placeholder="0"
-                                    />
-                                    {form.errors.early_return_discount_pct && (
+                                    {form.errors.allows_half_day && (
                                         <p className="mt-1 text-[12px] text-[#b3493a]">
-                                            {
-                                                form.errors
-                                                    .early_return_discount_pct
-                                            }
+                                            {form.errors.allows_half_day}
                                         </p>
                                     )}
                                 </div>
+
+                                {/* % giảm chỉ áp cho đơn theo buổi → tắt thuê buổi thì ẩn ô này (giá trị vẫn giữ). */}
+                                {form.data.allows_half_day && (
+                                    <div>
+                                        <label className="mb-1.5 block text-[13px] font-semibold text-pine">
+                                            Ưu đãi trả sớm trong ngày (%)
+                                            <span className="ml-1 font-normal text-moss">
+                                                (giảm khi khách thuê & trả trong
+                                                cùng một ngày; 0 = không giảm)
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max="50"
+                                            value={
+                                                form.data
+                                                    .early_return_discount_pct
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'early_return_discount_pct',
+                                                    e.target.value === ''
+                                                        ? ''
+                                                        : Number(
+                                                              e.target.value,
+                                                          ),
+                                                )
+                                            }
+                                            className="w-28 rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                            placeholder="0"
+                                        />
+                                        {form.errors
+                                            .early_return_discount_pct && (
+                                            <p className="mt-1 text-[12px] text-[#b3493a]">
+                                                {
+                                                    form.errors
+                                                        .early_return_discount_pct
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
 
                                 <div>
                                     <label className="mb-1.5 block text-[13px] font-semibold text-pine">

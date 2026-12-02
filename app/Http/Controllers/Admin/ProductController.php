@@ -120,6 +120,7 @@ class ProductController extends Controller
             'quantity' => $p->quantity,
             'deposit' => $p->deposit,
             'early_return_discount_pct' => (int) $p->early_return_discount_pct,
+            'allows_half_day' => (bool) $p->allows_half_day,
             'thumbnail' => $p->thumbnail ? Storage::disk('media')->url($p->thumbnail) : null,
             'status' => $p->status,
             'category' => $p->category ? ['id' => $p->category->id, 'name' => $p->category->name] : null,
@@ -150,6 +151,8 @@ class ProductController extends Controller
             'deposit' => 'nullable|numeric|min:0',
             // Ưu đãi trả sớm trong ngày (adr_pricing_models) — % giảm cho đơn cùng ngày.
             'early_return_discount_pct' => 'sometimes|integer|min:0|max:50',
+            // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — mặc định tắt.
+            'allows_half_day' => 'sometimes|boolean',
             'status' => 'sometimes|in:active,hidden',
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
             'service_location_ids' => 'required|array|min:1',
@@ -203,6 +206,7 @@ class ProductController extends Controller
             'quantity' => 0, // syncStocks cập nhật = tổng tồn theo store
             'deposit' => isset($data['deposit']) ? (int) $data['deposit'] : null,
             'early_return_discount_pct' => (int) ($data['early_return_discount_pct'] ?? 0),
+            'allows_half_day' => (bool) ($data['allows_half_day'] ?? false),
             'status' => $data['status'] ?? 'active',
             'thumbnail' => $thumbnailPath,
         ]);
@@ -225,6 +229,8 @@ class ProductController extends Controller
             'deposit' => 'nullable|numeric|min:0',
             // Ưu đãi trả sớm trong ngày (adr_pricing_models) — % giảm cho đơn cùng ngày.
             'early_return_discount_pct' => 'sometimes|integer|min:0|max:50',
+            // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — mặc định tắt.
+            'allows_half_day' => 'sometimes|boolean',
             'status' => 'sometimes|in:active,hidden',
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
             'service_location_ids' => 'required|array|min:1',
@@ -284,6 +290,8 @@ class ProductController extends Controller
             'price_per_day' => (int) $data['price_per_day'],
             'deposit' => isset($data['deposit']) ? (int) $data['deposit'] : null,
             'early_return_discount_pct' => (int) ($data['early_return_discount_pct'] ?? 0),
+            // Form không gửi khoá này (vd sửa nhanh) thì giữ nguyên, đừng lặng lẽ tắt.
+            'allows_half_day' => array_key_exists('allows_half_day', $data) ? (bool) $data['allows_half_day'] : $product->allows_half_day,
             'status' => $data['status'] ?? $product->status,
             'thumbnail' => $thumbnailPath,
         ]);

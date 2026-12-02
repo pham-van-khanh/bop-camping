@@ -1,5 +1,5 @@
 import ComboDetail from '@/Pages/ComboDetail';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -117,9 +117,8 @@ describe('bậc giảm dài ngày trên trang combo (bopcamping-4j3h)', () => {
 
         expect(inPage().getByText('800.000đ')).toBeInTheDocument();
         expect(inPage().queryByText('1.000.000đ')).not.toBeInTheDocument();
-        // Thanh đặt thuê dính đáy (điện thoại) phải nói cùng một giá với khối trong trang
-        // — sau khi khách chọn "Thuê theo ngày" (chưa chọn thì thanh mời chọn cách thuê).
-        fireEvent.click(screen.getByRole('radio', { name: /Thuê theo ngày/ }));
+        // Thanh đặt thuê dính đáy (điện thoại) phải nói cùng một giá với khối trong trang.
+        // Combo này không bật thuê theo buổi (mặc định, bopcamping-0gd4) → không phải chọn cách thuê.
         const bar = screen.getByRole('region', { name: 'Đặt thuê nhanh' });
         expect(bar).toHaveTextContent('800.000đ');
         expect(bar).not.toHaveTextContent('1.000.000đ');

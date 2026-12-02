@@ -64,6 +64,8 @@ type ComboData = {
     locations: CartLocation[];
     all_locations: boolean;
     early_return_pct?: number;
+    // Cho thuê theo buổi (bopcamping-0gd4) — tắt thì chỉ có ô chọn ngày.
+    allows_half_day?: boolean;
 };
 
 // Kết quả check tồn kho realtime từ /combos/{slug}/kha-dung (Case 4)
@@ -137,7 +139,12 @@ export default function ComboDetail({
     /** Buổi CHỈ có nghĩa khi thuê đúng 1 ngày (adr_pricing_models). */
     // Hình thức thuê (bopcamping-ir2y): theo ngày = trọn ngày; theo buổi = 1 ngày + sáng/chiều.
     // null = chưa chọn: ô chọn ngày ẩn cho tới khi khách chọn (chủ shop 02/12/2026).
-    const [rentMode, setRentMode] = useState<RentMode | null>(null);
+    // Món TẮT thuê theo buổi (bopcamping-0gd4, mặc định): không hỏi ngày/buổi, cố định theo
+    // ngày → ô chọn ngày hiện ngay như trước khi có tính năng này.
+    const allowsHalfDay = combo.allows_half_day === true;
+    const [rentMode, setRentMode] = useState<RentMode | null>(
+        allowsHalfDay ? null : 'day',
+    );
     // Buổi đã chọn ở chế độ theo buổi — null = chưa chọn (bắt buộc chọn, không mặc định).
     const [halfSession, setHalfSession] = useState<HalfSession | null>(null);
     const session: Session | null =
@@ -784,11 +791,13 @@ export default function ComboDetail({
 
                         {/* Khối đặt thuê — MobileBookingBar ẩn khi khối này đang trên màn hình. */}
                         <div ref={bookingRef}>
-                            <RentModeToggle
-                                mode={rentMode}
-                                onChange={changeRentMode}
-                                earlyPct={earlyPct}
-                            />
+                            {allowsHalfDay && (
+                                <RentModeToggle
+                                    mode={rentMode}
+                                    onChange={changeRentMode}
+                                    earlyPct={earlyPct}
+                                />
+                            )}
                             {/* Ô chọn ngày chỉ hiện sau khi chọn theo ngày / theo buổi (bopcamping-ir2y). */}
                             {rentMode !== null && (
                                 <>

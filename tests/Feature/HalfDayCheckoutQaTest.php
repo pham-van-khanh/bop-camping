@@ -32,6 +32,7 @@ class HalfDayCheckoutQaTest extends TestCase
     private function product(int $price, int $deposit, int $earlyPct): Product
     {
         return Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $this->cat->id, 'name' => 'SP '.uniqid(), 'slug' => 'sp-'.uniqid(),
             'price_per_day' => $price, 'quantity' => 10, 'deposit' => $deposit,
             'early_return_discount_pct' => $earlyPct,
@@ -91,7 +92,7 @@ class HalfDayCheckoutQaTest extends TestCase
         // Đợt cùng ngày gồm 1 sản phẩm lẻ (ưu đãi 10%) + 1 combo. Combo KHÔNG được giảm trả sớm.
         $standalone = $this->product(price: 100000, deposit: 50000, earlyPct: 10);
         $inCombo = $this->product(price: 100000, deposit: 0, earlyPct: 50); // pct cao nhưng combo bỏ qua
-        $combo = Combo::create(['name' => 'Combo QA', 'slug' => 'combo-qa-'.uniqid(), 'combo_price' => 80000, 'is_active' => true]);
+        $combo = Combo::create(['allows_half_day' => true, 'name' => 'Combo QA', 'slug' => 'combo-qa-'.uniqid(), 'combo_price' => 80000, 'is_active' => true]);
         $combo->items()->create(['product_id' => $inCombo->id, 'quantity' => 1]);
 
         $user = User::factory()->create(['phone' => '0912000003']);
