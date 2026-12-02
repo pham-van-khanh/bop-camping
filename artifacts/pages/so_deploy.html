@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Admin trên điện thoại + cài như app</td>
+            <td class="desc">Trang admin dùng được trên điện thoại: thanh trên có nút ☰ mở menu trượt; Đơn thuê hiện dạng thẻ; sửa 6 trang bị cắt mất cột phải (giờ cuộn ngang); Tổng quan có lề; biểu đồ Tài chính không tràn. Cài ra màn hình chính như app "Bốp Admin" (PWA, chỉ khu /admin) — không lưu dữ liệu xuống máy, chỉ hiện trang báo mất mạng. Máy tính: sidebar đứng yên khi cuộn, thanh Lưu form sản phẩm dính đáy. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/admin-mobile-pwa</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>431e9bb</code></td>
+          </tr>
+          <tr>
             <td class="feature">Sửa món đơn hàng</td>
             <td class="desc">Thêm sản phẩm/combo, đổi số lượng, bỏ món trong đơn đã đặt. Khách sửa được đơn <b>chờ xác nhận</b> của mình (Tài khoản → Sửa món); admin sửa được đơn chờ xác nhận + đã xác nhận (trang đơn → ✎ Sửa món). Món cũ giữ giá lúc đặt, kiểm tồn kho, tính lại cọc + giảm giá (voucher dưới mức tối thiểu thì bỏ và trả lại khách). Mail báo khách; khách tự sửa thì báo Telegram. Không có migration. Đi thẳng production.</td>
             <td class="branch"><code>feature/sua-don-hang</code></td>
@@ -333,7 +340,7 @@
   </section>
 
   <footer>
-    <span>Cập nhật lần cuối: 01/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
+    <span>Cập nhật lần cuối: 02/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
     <span>Tra lại nếu nghi sổ lạc hậu: <code>git branch -r --merged origin/develop --no-merged origin/feat/scaffold-laravel</code></span>
   </footer>
 
