@@ -124,6 +124,8 @@ class AdminOrderContractTest extends TestCase
             ->assertSee('Căn cứ vào mức độ hư hỏng của sản phẩm/ người thuê sẽ chịu bồi thường 15-90% giá trị thiết bị')
             // Đủ ô lề trống → Chrome không chèn header ngày giờ/tiêu đề trang khi in.
             ->assertSee('@top-left { content: ""; }', false)
+            // Chừa mép phải khi in, không thì Chrome/Edge cắt mất viền phải của bảng (đo 600dpi).
+            ->assertSee('margin: 0; padding: 0 2px 0 0;', false)
             ->assertSee('678.250 VNĐ')
             ->assertSee('Sáu trăm bảy mươi tám nghìn hai trăm năm mươi đồng')
             ->assertSee('Phí giao nhận: 30.000 VNĐ')
