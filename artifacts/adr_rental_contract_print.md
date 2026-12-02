@@ -60,10 +60,17 @@ từng món (túi, đinh ghim, búa…).
 - `products.handover_parts` (text, mỗi dòng một món). Nhập ở trang sửa sản phẩm, mục
   **Hợp đồng thuê**. Khác với bảng `product_accessories` (đó là "thường thuê cùng").
 - `site_settings.contract_*` (6 cột: tên hộ kinh doanh, người đại diện, mã số, địa chỉ, SĐT,
-  email): thông tin Bên A, nhập ở **Cài đặt shop**. Cố ý **không** ghi giá trị mặc định
-  trong code và **không** đưa vào prop `site` dùng chung cho trang khách.
+  email) cộng `contract_representative_title` ("Ông"/"Bà"): thông tin Bên A, nhập ở **Cài
+  đặt shop**. Danh xưng in ở "(đại diện: Ông …)" và "Bên A (Ông …)", còn dòng chữ ký chỉ
+  in họ tên. **Không** đưa vào prop `site` dùng chung cho trang khách.
+- Thông tin Bên A chủ shop gửi ngày 02/12/2026 được migration
+  `2026_12_02_000004_fill_contract_lessor_in_site_settings` điền sẵn, **chỉ vào ô còn
+  trống**, không ghi đè thứ admin đã nhập. Đây là dữ liệu công khai của hộ kinh doanh (in
+  trên mọi hợp đồng), không phải secret.
 - **Không lưu CCCD** của khách, ô đó để viết tay (dữ liệu cá nhân nhạy cảm; Điều 8 của hợp
   đồng cũng chỉ cho phép dùng để đối chiếu).
+- **Không in tên khách** (chủ shop chốt 02/12/2026): "Họ và tên" ở Bên B và "Bên B (Ông/Bà
+  …)" ở Phụ lục A để dòng chấm cho khách tự viết. SĐT và địa chỉ liên hệ vẫn điền từ đơn.
 
 ### 5. Sửa lỗi trong mẫu gốc khi chuyển lên web
 
@@ -71,6 +78,16 @@ từng món (túi, đinh ghim, búa…).
 - Số hợp đồng không còn cố định "1409/HĐTTB" mà sinh theo mã đơn: `{mã đơn}/HĐTTB`.
 - Nơi ký / nơi giao nhận: đơn "Nhận tại địa điểm" lấy địa chỉ khách hẹn; còn lại lấy địa
   chỉ kho của đơn. Không còn cố định "phường Bồ Đề, Hà Nội".
+
+### 6. Chi tiết in ấn
+
+- **Phụ lục B** có ô ☐ trước từng món phụ kiện để tích khi nhận lại. Phụ lục A giữ gạch
+  đầu dòng vì lúc bàn giao không cần tích từng món.
+- **Viền bảng dùng `border-collapse: separate`**: bảng kẻ viền trái, ô kẻ viền phải + dưới,
+  `th` kẻ thêm viền trên. Trước đó dùng `collapse`: viền ngoài khi đó bị chia đôi, một nửa
+  nằm ngoài vùng in nên Chrome cắt mất viền phải ở bản xem trước khi in (chủ shop báo kèm
+  ảnh 02/12/2026). `th` có viền trên riêng nên dòng tiêu đề lặp lại khi bảng sang trang
+  vẫn đủ khung.
 
 ## Hệ quả
 

@@ -6,6 +6,11 @@
     $money = $c['money'];
     $dots = '..............................';
     $partyA = $lessor['business_name'] ?: 'Bên A';
+    // "Ông Phạm Văn Khánh" ở dòng đại diện / Phụ lục A; dòng chữ ký chỉ in họ tên.
+    $repWithTitle = $lessor['representative']
+        ? trim(($lessor['representative_title'] ?? '').' '.$lessor['representative'])
+        : null;
+    $nameDots = '.......................................................';
 @endphp
 <!DOCTYPE html>
 <html lang="vi">
@@ -55,14 +60,20 @@
         h2 { font-size: 13pt; margin: 16px 0 6px; }
         p { margin: 4px 0; text-align: justify; }
         .lead { margin: 0; }
-        table { width: 100%; border-collapse: collapse; margin: 8px 0; page-break-inside: auto; }
+        /* Viền TÁCH (separate), không gộp: với collapse, nửa viền ngoài cùng nằm lấn ra lề
+           trang và bản xem trước khi in của Chrome cắt mất → bảng "mất viền phải". Viền
+           trên đặt ở th để dòng tiêu đề lặp lại ở trang sau vẫn có viền trên. */
+        table { width: 100%; border-collapse: separate; border-spacing: 0; border-left: 1px solid #000; margin: 8px 0; page-break-inside: auto; }
         tr { page-break-inside: avoid; }
-        th, td { border: 1px solid #000; padding: 5px 6px; vertical-align: top; font-size: 12pt; }
-        th { background: #dde4f1; text-align: center; }
+        th, td { border: 0; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 6px; vertical-align: top; font-size: 12pt; }
+        th { background: #dde4f1; text-align: center; border-top: 1px solid #000; }
         td.num { text-align: center; white-space: nowrap; }
         td.money { text-align: right; white-space: nowrap; }
         ul.parts { margin: 0; padding-left: 14px; }
         ul.parts li { list-style: "- "; }
+        /* Phụ lục B: mỗi phụ kiện 1 ô tích để kiểm lúc nhận lại. */
+        ul.parts.check { padding-left: 0; }
+        ul.parts.check li { list-style: none; }
         .muted { color: #444; font-size: 11pt; }
         .box { white-space: nowrap; }
         .sign { display: flex; justify-content: space-around; margin-top: 16px; text-align: center; page-break-inside: avoid; }
@@ -143,13 +154,13 @@
     <p>Hôm nay, ngày ...... tháng ...... năm {{ $c['year'] }}, tại {{ $c['place'] ?? $dots }}, chúng tôi gồm:</p>
 
     <h2>BÊN CHO THUÊ (BÊN A)</h2>
-    <p class="lead">- Hộ kinh doanh: {{ $lessor['business_name'] ?? $dots }}@if ($lessor['representative']) (đại diện: {{ $lessor['representative'] }})@endif</p>
+    <p class="lead">- Hộ kinh doanh: {{ $lessor['business_name'] ?? $dots }}@if ($repWithTitle) (đại diện: {{ $repWithTitle }})@endif</p>
     <p class="lead">- Mã số hộ kinh doanh: {{ $lessor['business_code'] ?? $dots }}</p>
     <p class="lead">- Địa chỉ: {{ $lessor['address'] ?? $dots }}</p>
     <p class="lead">- Điện thoại: {{ $lessor['phone'] ?? $dots }}@if ($lessor['email']) &nbsp; Email/Fanpage: {{ $lessor['email'] }}@endif</p>
 
     <h2>BÊN THUÊ (BÊN B)</h2>
-    <p class="lead">- Họ và tên: {{ $customer['name'] }}</p>
+    <p class="lead">- Họ và tên: ........................................................................................</p>
     <p class="lead">- CCCD số: .......................... Ngày cấp: ...../...../....... Nơi cấp: ..........................</p>
     <p class="lead italic">&nbsp;(Bên A ghi nhận thông tin để đối chiếu, không giữ bản gốc CCCD của Bên B)</p>
     <p class="lead">- Địa chỉ liên hệ: {{ $customer['address'] ?: '.................................................................................' }}</p>
@@ -254,8 +265,8 @@
     <div class="center italic">(Đính kèm Hợp đồng số {{ $c['number'] }})</div>
 
     <p style="margin-top:14px">Hôm nay, ngày ...... tháng ...... năm {{ $c['year'] }}, tại {{ $c['place'] ?? $dots }}</p>
-    <p>Bên A (Ông/Bà {{ $lessor['representative'] ?? '.......................................................' }}) và</p>
-    <p>Bên B (Ông/Bà {{ $customer['name'] }}) cùng kiểm tra và xác nhận tình trạng thiết bị bàn giao như sau:</p>
+    <p>Bên A ({{ $lessor['representative_title'] && $lessor['representative'] ? $repWithTitle : 'Ông/Bà '.($lessor['representative'] ?? $nameDots) }}) và</p>
+    <p>Bên B (Ông/Bà {{ $nameDots }}) cùng kiểm tra và xác nhận tình trạng thiết bị bàn giao như sau:</p>
 
     @include('contracts.partials.handover-table', ['rows' => $c['handover'], 'statusHeader' => 'Tình trạng lúc giao', 'noteHeader' => 'Ghi chú / ảnh chụp kèm'])
 
@@ -272,7 +283,7 @@
     <p style="margin-top:14px">Hôm nay, ngày ...... tháng ...... năm {{ $c['year'] }}, tại {{ $c['place'] ?? $dots }}</p>
     <p>Bên A và Bên B cùng kiểm tra tình trạng thiết bị khi nhận lại như sau:</p>
 
-    @include('contracts.partials.handover-table', ['rows' => $c['handover'], 'statusHeader' => 'Tình trạng lúc nhận lại', 'noteHeader' => 'Hư hỏng/thiếu (nếu có)'])
+    @include('contracts.partials.handover-table', ['rows' => $c['handover'], 'statusHeader' => 'Tình trạng lúc nhận lại', 'noteHeader' => 'Hư hỏng/thiếu (nếu có)', 'checkParts' => true])
 
     <table style="margin-top:12px">
         <thead>

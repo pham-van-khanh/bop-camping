@@ -18,9 +18,10 @@
             <td>{{ $row['name'] }}</td>
             <td>
                 @if ($row['parts'] !== [])
-                    <ul class="parts">
+                    {{-- Phụ lục B (checkParts): ô tích từng phụ kiện khi nhận lại; Phụ lục A: gạch đầu dòng. --}}
+                    <ul class="parts{{ ($checkParts ?? false) ? ' check' : '' }}">
                         @foreach ($row['parts'] as $part)
-                            <li>{{ $part }}</li>
+                            <li>@if ($checkParts ?? false)☐ @endif{{ $part }}</li>
                         @endforeach
                     </ul>
                 @endif

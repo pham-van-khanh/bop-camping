@@ -25,6 +25,7 @@ type Settings = {
     tiktok_pixel_id: string | null;
     contract_business_name: string | null;
     contract_representative: string | null;
+    contract_representative_title: 'Ông' | 'Bà' | null;
     contract_business_code: string | null;
     contract_address: string | null;
     contract_phone: string | null;
@@ -67,6 +68,8 @@ export default function AdminSiteSettings() {
         tiktok_pixel_id: settings.tiktok_pixel_id ?? '',
         contract_business_name: settings.contract_business_name ?? '',
         contract_representative: settings.contract_representative ?? '',
+        contract_representative_title:
+            settings.contract_representative_title ?? '',
         contract_business_code: settings.contract_business_code ?? '',
         contract_address: settings.contract_address ?? '',
         contract_phone: settings.contract_phone ?? '',
@@ -389,11 +392,53 @@ export default function AdminSiteSettings() {
                                 'Tên hộ kinh doanh',
                                 'VD: BỐP CAMPING',
                             )}
-                            {field(
-                                'contract_representative',
-                                'Người đại diện (ký hợp đồng)',
-                                'Họ và tên',
-                            )}
+                            {/* Danh xưng in ở "(đại diện: Ông …)"; dòng chữ ký chỉ in họ tên. */}
+                            <div>
+                                <label
+                                    htmlFor="contract_representative"
+                                    className="mb-1.5 block text-[13px] font-semibold text-pine"
+                                >
+                                    Người đại diện (ký hợp đồng)
+                                </label>
+                                <div className="flex gap-2">
+                                    <select
+                                        aria-label="Danh xưng người đại diện"
+                                        value={
+                                            data.contract_representative_title
+                                        }
+                                        onChange={(e) =>
+                                            setData(
+                                                'contract_representative_title',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="rounded-[10px] border border-cardBorder px-2.5 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                    >
+                                        <option value="">—</option>
+                                        <option value="Ông">Ông</option>
+                                        <option value="Bà">Bà</option>
+                                    </select>
+                                    <input
+                                        id="contract_representative"
+                                        value={data.contract_representative}
+                                        onChange={(e) =>
+                                            setData(
+                                                'contract_representative',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="Họ và tên"
+                                        className={inputCls}
+                                    />
+                                </div>
+                                {(errors.contract_representative ||
+                                    errors.contract_representative_title) && (
+                                    <p className="mt-1 text-[12px] text-[#b3493a]">
+                                        {errors.contract_representative ||
+                                            errors.contract_representative_title}
+                                    </p>
+                                )}
+                            </div>
                             {field(
                                 'contract_business_code',
                                 'Mã số hộ kinh doanh',

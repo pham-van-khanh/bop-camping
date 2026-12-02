@@ -67,7 +67,7 @@ class AdminOrderContractTest extends TestCase
     public function contract_fills_parties_items_dates_and_money_from_order(): void
     {
         SiteSetting::current()->update([
-            'contract_business_name' => 'BỐP CAMPING', 'contract_representative' => 'Người Đại Diện',
+            'contract_business_name' => 'BỐP CAMPING', 'contract_representative' => 'Người Đại Diện', 'contract_representative_title' => 'Ông',
             'contract_business_code' => '0400000000', 'contract_address' => 'Khối X, Nghệ An',
             'contract_phone' => '0900000000', 'contract_email' => 'shop@example.test',
         ]);
@@ -111,7 +111,13 @@ class AdminOrderContractTest extends TestCase
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee('Số: '.$order->code.'/HĐTTB')
             ->assertSee('BỐP CAMPING')
-            ->assertSee('Nguyễn Văn Khách')
+            ->assertSee('(đại diện: Ông Người Đại Diện)')
+            ->assertSee('Bên A (Ông Người Đại Diện)')
+            // Tên khách để trống cho khách tự ghi (chủ shop 02/12/2026).
+            ->assertDontSee('Nguyễn Văn Khách')
+            ->assertSee('Bên B (Ông/Bà ....')
+            // Phụ lục B: mỗi phụ kiện có ô tích.
+            ->assertSee('☐ 10 đinh ghim')
             ->assertSee('0911222333')
             ->assertSee('Đơn giá thuê/ngày')
             // Cột bồi thường giữ nguyên câu chữ mẫu (chủ shop chưa chốt giá trị từng SP).
@@ -227,7 +233,7 @@ class AdminOrderContractTest extends TestCase
     /** @test */
     public function customer_input_is_escaped(): void
     {
-        $order = $this->order(['customer_name' => '<script>alert(1)</script>']);
+        $order = $this->order(['customer_address' => '<script>alert(1)</script>']);
 
         $this->actingAs($this->admin())->get(route('admin.orders.contract', $order))
             ->assertOk()
@@ -306,5 +312,34 @@ class AdminOrderContractTest extends TestCase
         // Prop 'site' dùng chung cho trang khách KHÔNG mang thông tin hợp đồng.
         $this->assertArrayNotHasKey('contract_business_code', app(HandleInertiaRequests::class)
             ->share(request())['site']());
+    }
+
+    /** @test */
+    public function lessor_migration_fills_only_blank_fields(): void
+    {
+        // Admin đã tự nhập tên hộ KD → migration không được ghi đè; ô trống thì điền.
+        SiteSetting::current()->update(['contract_business_name' => 'Tên admin tự nhập']);
+
+        $migration = require database_path('migrations/2026_12_02_000004_fill_contract_lessor_in_site_settings.php');
+        $migration->fillLessor();
+
+        $s = SiteSetting::current()->fresh();
+        $this->assertSame('Tên admin tự nhập', $s->contract_business_name);
+        $this->assertSame('Ông', $s->contract_representative_title);
+        $this->assertSame('Phạm Văn Khánh', $s->contract_representative);
+        $this->assertSame('040202015437', $s->contract_business_code);
+    }
+
+    /** @test */
+    public function representative_title_only_accepts_ong_or_ba(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['contract_representative_title' => 'Bà'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Bà', SiteSetting::current()->fresh()->contract_representative_title);
+
+        $this->actingAs($admin)->put(route('admin.settings.update'), ['contract_representative_title' => '<b>x</b>'])
+            ->assertSessionHasErrors('contract_representative_title');
     }
 }
