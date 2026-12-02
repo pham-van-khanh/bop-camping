@@ -38,6 +38,7 @@ type Product = {
     price_per_day: number;
     quantity: number;
     deposit: number | null;
+    handover_parts: string | null;
     early_return_discount_pct: number;
     allows_half_day: boolean;
     thumbnail: string | null;
@@ -60,6 +61,8 @@ type ProductFormData = {
     faqs: ItemFaqRow[];
     price_per_day: number | '';
     deposit: number | null;
+    // Hợp đồng thuê (bopcamping-45ga): thành phần bàn giao, mỗi dòng 1 món, in vào Phụ lục A/B.
+    handover_parts: string;
     // Ưu đãi trả sớm trong ngày % (adr_pricing_models) — 0 = không giảm.
     early_return_discount_pct: number | '';
     // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — tắt thì khách chỉ chọn ngày.
@@ -116,6 +119,7 @@ export default function AdminProductForm({
                   faqs: product.faqs ?? [],
                   price_per_day: product.price_per_day,
                   deposit: product.deposit ?? null,
+                  handover_parts: product.handover_parts ?? '',
                   early_return_discount_pct:
                       product.early_return_discount_pct ?? 0,
                   allows_half_day: product.allows_half_day ?? false,
@@ -135,6 +139,7 @@ export default function AdminProductForm({
                   faqs: [],
                   price_per_day: '',
                   deposit: null,
+                  handover_parts: '',
                   early_return_discount_pct: 0,
                   allows_half_day: false,
                   status: 'active',
@@ -897,6 +902,51 @@ export default function AdminProductForm({
                                     {v}
                                 </p>
                             ))}
+                    </div>
+
+                    {/* Hợp đồng thuê (bopcamping-45ga) — in vào hợp đồng khi admin bấm "In hợp đồng" ở đơn */}
+                    <div className={cardCls}>
+                        <h2 className={sectionTitle}>
+                            Hợp đồng thuê{' '}
+                            <span className="ml-1 text-[12px] font-normal text-moss">
+                                (in vào hợp đồng, khách không thấy trên web)
+                            </span>
+                        </h2>
+                        <div>
+                            <label
+                                htmlFor="handover_parts"
+                                className="mb-1.5 block text-[13px] font-semibold text-pine"
+                            >
+                                Thành phần bàn giao
+                                <span className="ml-1 font-normal text-moss">
+                                    (mỗi dòng 1 món)
+                                </span>
+                            </label>
+                            <textarea
+                                id="handover_parts"
+                                value={form.data.handover_parts}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'handover_parts',
+                                        e.target.value,
+                                    )
+                                }
+                                rows={5}
+                                className="w-full rounded-[10px] border border-cardBorder px-3.5 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                placeholder={
+                                    '1 túi\n10 đinh ghim\n1 bạt\n2 thanh chống\n1 búa'
+                                }
+                            />
+                            <p className="mt-1 text-[11.5px] text-moss">
+                                In vào cột &quot;Phụ kiện&quot; ở biên bản bàn
+                                giao và biên bản nhận lại.
+                            </p>
+                            {form.errors.handover_parts && (
+                                <p className="mt-1 text-[12px] text-[#b3493a]">
+                                    {form.errors.handover_parts}
+                                </p>
+                            )}
+                        </div>
                     </div>
 
                     {/* Ảnh phụ — chỉ ở chế độ sửa (gallery cần product đã tồn tại) */}

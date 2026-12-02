@@ -28,6 +28,7 @@ class Product extends Model
         'price_per_day',
         'quantity',
         'deposit',
+        'handover_parts',
         'early_return_discount_pct',
         'allows_half_day',
         'thumbnail',
@@ -58,6 +59,22 @@ class Product extends Model
     public static function normalizeText(?string $text): string
     {
         return str_replace('-', ' ', Str::slug((string) $text));
+    }
+
+    /**
+     * Thành phần bàn giao (hợp đồng thuê, bopcamping-45ga) — mỗi dòng admin nhập là 1 món.
+     * Bỏ dòng trống và gạch đầu dòng admin lỡ gõ ("- 1 túi" → "1 túi") để hợp đồng tự in
+     * gạch đầu dòng thống nhất.
+     *
+     * @return list<string>
+     */
+    public function handoverPartLines(): array
+    {
+        return collect(preg_split('/\R/u', (string) $this->handover_parts))
+            ->map(fn (string $line) => trim(preg_replace('/^\s*[-•*+]\s*/u', '', $line)))
+            ->filter(fn (string $line) => $line !== '')
+            ->values()
+            ->all();
     }
 
     /** Tìm theo tên (có/không dấu) + mô tả. */

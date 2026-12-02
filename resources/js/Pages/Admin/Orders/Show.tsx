@@ -107,6 +107,18 @@ export default function AdminOrderShow({
 
                     {/* Đổi trạng thái nhanh (đơn thường/con) hoặc huỷ cả cụm (đơn cha). */}
                     <div className="flex flex-wrap gap-1.5">
+                        {/* Hợp đồng thuê (bopcamping-45ga): trang A4 riêng → In / Lưu PDF.
+                            Thẻ <a> thường (không phải Inertia Link) vì đó là trang Blade độc lập. */}
+                        {!order.is_parent && (
+                            <a
+                                href={route('admin.orders.contract', order.id)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded-[9px] border border-grass bg-[#eef2e3] px-3 py-1.5 text-[12.5px] font-semibold text-pine transition hover:bg-grass hover:text-white"
+                            >
+                                In hợp đồng
+                            </a>
+                        )}
                         {!order.is_parent &&
                             nexts.map((s) => (
                                 <button
@@ -164,6 +176,10 @@ export default function AdminOrderShow({
                         <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
                             Các đợt giao ({order.children?.length ?? 0})
                         </div>
+                        <p className="mb-2 text-[12px] text-moss">
+                            Mỗi đợt in một hợp đồng riêng — mở từng đợt rồi bấm{' '}
+                            <span className="font-semibold">In hợp đồng</span>.
+                        </p>
                         <div className="grid gap-2">
                             {(order.children ?? []).map((c) => {
                                 const cs =

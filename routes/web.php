@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\EditorImageController as AdminEditorImageControll
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
+use App\Http\Controllers\Admin\OrderContractController as AdminOrderContractController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderCreateController as AdminOrderCreateController;
 use App\Http\Controllers\Admin\OrderItemsController as AdminOrderItemsController;
@@ -172,6 +173,8 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::get('/orders/create/khach', [AdminOrderCreateController::class, 'customer'])->name('orders.create.customer')->middleware('throttle:60,1');
     Route::post('/orders', [AdminOrderCreateController::class, 'store'])->name('orders.store')->middleware('throttle:30,1');
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    // In hợp đồng thuê (bopcamping-45ga) — trang A4 để In / Lưu PDF trên trình duyệt.
+    Route::get('/orders/{order}/hop-dong', [AdminOrderContractController::class, 'show'])->name('orders.contract');
     Route::patch('/orders/{order}', [AdminOrderController::class, 'updateStatus'])->name('orders.update');
     // Per-store: đổi cửa hàng của đơn (kiểm tồn store đích)
     Route::patch('/orders/{order}/location', [AdminOrderController::class, 'changeLocation'])->name('orders.location')->middleware('throttle:30,1');
