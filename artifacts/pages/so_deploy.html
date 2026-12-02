@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Bật/tắt thuê theo buổi theo từng SP/combo</td>
+            <td class="desc">Admin có ô tích “Cho thuê theo buổi (sáng/chiều)” ở form sản phẩm và combo, <b>mặc định tắt</b>. Tắt: trang chi tiết chỉ có ô chọn ngày, không hỏi ngày/buổi. Bật: như dòng “thuê theo ngày/buổi” bên dưới. Checkout từ chối sáng/chiều của món đang tắt; giỏ cũ tự đưa dòng đó về cả ngày. Có 1 migration (cột <code>allows_half_day</code> ở <code>products</code>, <code>combos</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước. Đi thẳng production.</td>
+            <td class="branch"><code>feature/half-day-toggle</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>c92ac51</code></td>
+          </tr>
+          <tr>
             <td class="feature">Header bảo mật</td>
             <td class="desc">Mọi trang do Laravel trả về có thêm: HSTS 1 năm (chỉ bopcamping.com, không gồm tên miền phụ), chặn site khác nhúng trang vào khung (X-Frame-Options), nosniff, Referrer-Policy, tắt camera/micro/định vị/thanh toán (site không dùng). Chưa làm CSP. Không có migration. Lưu ý: revert code thì trình duyệt khách đã vào vẫn nhớ "chỉ HTTPS" 1 năm — vô hại vì site vốn chỉ chạy HTTPS. Đi thẳng production.</td>
             <td class="branch"><code>feature/security-headers</code></td>
