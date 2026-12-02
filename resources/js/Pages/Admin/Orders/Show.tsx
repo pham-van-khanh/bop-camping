@@ -40,7 +40,7 @@ export default function AdminOrderShow({
     return (
         <>
             <Head title={`Đơn ${order.code}`} />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 {/* Breadcrumb / back */}
                 <div className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
                     <Link

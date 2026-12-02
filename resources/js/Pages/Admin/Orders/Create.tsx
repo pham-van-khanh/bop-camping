@@ -273,7 +273,7 @@ export default function AdminOrderCreate({
     return (
         <>
             <Head title="Quản trị · Tạo đơn" />
-            <form onSubmit={submit} className="p-6">
+            <form onSubmit={submit} className="p-4 sm:p-6">
                 <div className="mb-4 text-[13px]">
                     <Link
                         href={route('admin.orders')}

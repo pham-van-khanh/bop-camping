@@ -58,7 +58,7 @@ export default function AdminStats() {
     return (
         <>
             <Head title="Quản trị · Thống kê" />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <div className="mb-6">
                     <h1 className="text-[22px] font-extrabold text-pine">
                         Thống kê

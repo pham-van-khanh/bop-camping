@@ -92,9 +92,9 @@ export default function AdminOrders({
     return (
         <>
             <Head title="Quản trị · Đơn thuê" />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 {/* Header */}
-                <div className="mb-6 flex items-center justify-between">
+                <div className="mb-6 flex items-center justify-between gap-3">
                     <div>
                         <h1 className="text-[22px] font-extrabold text-pine">
                             Quản trị đơn thuê
@@ -113,7 +113,7 @@ export default function AdminOrders({
                 </div>
 
                 {/* Stats */}
-                <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
                     {[
                         {
                             label: 'Tổng đơn',
@@ -148,10 +148,10 @@ export default function AdminOrders({
                     ].map((s) => (
                         <div
                             key={s.label}
-                            className="rounded-[14px] border border-cardBorder bg-white p-4"
+                            className="rounded-[14px] border border-cardBorder bg-white p-3 sm:p-4"
                         >
                             <div
-                                className="font-mono text-[24px] font-bold"
+                                className="font-mono text-[20px] font-bold sm:text-[24px]"
                                 style={{ color: s.color }}
                             >
                                 {s.value}
@@ -199,13 +199,13 @@ export default function AdminOrders({
                             {/* Search mã đơn / tên / SĐT (bopcamping-wtuv T6) */}
                             <form
                                 onSubmit={submitSearch}
-                                className="ml-auto flex items-center gap-1.5"
+                                className="flex w-full items-center gap-1.5 sm:ml-auto sm:w-auto"
                             >
                                 <input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Tìm mã đơn, tên, SĐT…"
-                                    className="h-9 w-[220px] rounded-[10px] border border-cardBorder bg-white px-3 text-[12.5px] text-ink outline-none focus:border-grass"
+                                    className="h-10 min-w-0 flex-1 rounded-[10px] border border-cardBorder bg-white px-3 text-[12.5px] text-ink outline-none focus:border-grass sm:h-9 sm:w-[220px] sm:flex-none"
                                 />
                                 <button
                                     type="submit"
@@ -243,44 +243,92 @@ export default function AdminOrders({
                                 Không có đơn nào
                             </div>
                         ) : (
-                            <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
-                                <table className="w-full text-[13px]">
-                                    <thead>
-                                        <tr
-                                            className="border-b border-[#eef2e3]"
-                                            style={{ background: '#f8faf4' }}
+                            <>
+                                {/* Điện thoại: dạng thẻ — bảng 6 cột không đọc nổi ở 390px. */}
+                                <div className="space-y-2.5 md:hidden">
+                                    {orders.map((order) => (
+                                        <div
+                                            key={order.id}
+                                            onClick={() => openOrder(order)}
+                                            className={`cursor-pointer rounded-[14px] border border-cardBorder p-3.5 active:bg-[#fafcf7] ${order.is_parent ? 'bg-[#eef5e0]' : 'bg-white'}`}
                                         >
-                                            <th className="px-4 py-3 text-left font-semibold text-moss">
-                                                Mã đơn
-                                            </th>
-                                            <th className="px-4 py-3 text-left font-semibold text-moss">
-                                                Khách
-                                            </th>
-                                            <th className="px-4 py-3 text-left font-semibold text-moss">
-                                                Ngày thuê
-                                            </th>
-                                            <th className="px-4 py-3 text-right font-semibold text-moss">
-                                                Tổng tiền
-                                            </th>
-                                            <th className="px-4 py-3 text-left font-semibold text-moss">
-                                                Trạng thái
-                                            </th>
-                                            <th className="px-4 py-3 text-left font-semibold text-moss">
-                                                Thao tác
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {orders.map((order) => {
-                                            const style =
-                                                STATUS_STYLE[order.status] ??
-                                                STATUS_STYLE.pending;
-                                            const nexts =
-                                                NEXT_STATUSES[order.status] ??
-                                                [];
-                                            const tag = sessTag(order);
+                                            <div className="flex items-start justify-between gap-2">
+                                                {/* Link thật cho bàn phím/trình đọc màn hình;
+                                                    bấm cả thẻ cũng mở đơn. */}
+                                                <Link
+                                                    href={route(
+                                                        'admin.orders.show',
+                                                        order.id,
+                                                    )}
+                                                    onClick={(e) =>
+                                                        e.stopPropagation()
+                                                    }
+                                                >
+                                                    <OrderCode order={order} />
+                                                </Link>
+                                                <StatusPill
+                                                    status={order.status}
+                                                />
+                                            </div>
+                                            <div className="mt-2 flex items-end justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <CustomerCell
+                                                        order={order}
+                                                    />
+                                                    <div className="mt-1.5">
+                                                        <DatesCell
+                                                            order={order}
+                                                            tag={sessTag(order)}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="flex-none text-right">
+                                                    <MoneyCell order={order} />
+                                                </div>
+                                            </div>
+                                            <div className="mt-3 border-t border-[#f1f4ea] pt-2.5 empty:hidden">
+                                                <OrderActions
+                                                    order={order}
+                                                    onChange={changeStatus}
+                                                    large
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
 
-                                            return (
+                                {/* Máy tính / tablet ngang: bảng như cũ */}
+                                <div className="hidden overflow-x-auto rounded-[16px] border border-cardBorder bg-white md:block">
+                                    <table className="w-full text-[13px]">
+                                        <thead>
+                                            <tr
+                                                className="border-b border-[#eef2e3]"
+                                                style={{
+                                                    background: '#f8faf4',
+                                                }}
+                                            >
+                                                <th className="px-4 py-3 text-left font-semibold text-moss">
+                                                    Mã đơn
+                                                </th>
+                                                <th className="px-4 py-3 text-left font-semibold text-moss">
+                                                    Khách
+                                                </th>
+                                                <th className="px-4 py-3 text-left font-semibold text-moss">
+                                                    Ngày thuê
+                                                </th>
+                                                <th className="px-4 py-3 text-right font-semibold text-moss">
+                                                    Tổng tiền
+                                                </th>
+                                                <th className="px-4 py-3 text-left font-semibold text-moss">
+                                                    Trạng thái
+                                                </th>
+                                                <th className="px-4 py-3 text-left font-semibold text-moss">
+                                                    Thao tác
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {orders.map((order) => (
                                                 <tr
                                                     key={order.id}
                                                     className={`cursor-pointer border-b border-[#f1f4ea] hover:bg-[#fafcf7] ${order.is_parent ? 'bg-[#eef5e0]' : ''}`}
@@ -288,179 +336,55 @@ export default function AdminOrders({
                                                         openOrder(order)
                                                     }
                                                 >
-                                                    <td className="px-4 py-3 font-mono font-bold text-pine">
-                                                        {order.code}
-                                                        {order.is_parent && (
-                                                            <span className="ml-1.5 rounded-pill bg-grass px-2 py-0.5 text-[10px] font-bold text-white">
-                                                                GỒM{' '}
-                                                                {order.children
-                                                                    ?.length ??
-                                                                    0}{' '}
-                                                                ĐỢT
-                                                            </span>
-                                                        )}
+                                                    <td className="px-4 py-3">
+                                                        <OrderCode
+                                                            order={order}
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <div className="font-semibold text-ink">
-                                                            {
-                                                                order.customer_name
-                                                            }
-                                                        </div>
-                                                        <div className="font-mono text-[11px] text-moss">
-                                                            {
-                                                                order.customer_phone
-                                                            }
-                                                        </div>
+                                                        <CustomerCell
+                                                            order={order}
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <div className="font-mono text-[12px] text-pine">
-                                                            {order.start_date} →{' '}
-                                                            {order.end_date}
-                                                        </div>
-                                                        {tag && (
-                                                            <div className="text-[11px] text-grass">
-                                                                {tag}
-                                                            </div>
-                                                        )}
-                                                        {/* Giờ admin đã chốt = giờ shipper phải theo → highlight (feedback 2026-07-28).
-                                                            Chưa chốt thì chỉ có nhãn buổi ở trên, không thêm gì. */}
-                                                        {(order.confirmed_pickup_time ||
-                                                            order.confirmed_return_time) && (
-                                                            <div
-                                                                className="font-mono text-[11px] font-bold"
-                                                                style={{
-                                                                    color: '#b3493a',
-                                                                }}
-                                                            >
-                                                                Giao{' '}
-                                                                {order.confirmed_pickup_time ??
-                                                                    '—'}{' '}
-                                                                · Thu{' '}
-                                                                {order.confirmed_return_time ??
-                                                                    '—'}
-                                                            </div>
-                                                        )}
+                                                        <DatesCell
+                                                            order={order}
+                                                            tag={sessTag(order)}
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3 text-right">
-                                                        <div className="font-mono font-bold text-ink">
-                                                            {money(
-                                                                order.total_price,
-                                                            )}
-                                                        </div>
-                                                        <div className="font-mono text-[11px] text-campfire">
-                                                            cọc{' '}
-                                                            {money(
-                                                                order.deposit_total,
-                                                            )}
-                                                        </div>
-                                                        {order.discount_total >
-                                                            0 && (
-                                                            <div className="font-mono text-[11px] text-grass">
-                                                                giảm −
-                                                                {money(
-                                                                    order.discount_total,
-                                                                )}
-                                                            </div>
-                                                        )}
+                                                        <MoneyCell
+                                                            order={order}
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <span
-                                                            className="rounded-pill px-2.5 py-1 text-[11.5px] font-bold"
-                                                            style={{
-                                                                color: style.color,
-                                                                background:
-                                                                    style.bg,
-                                                            }}
-                                                        >
-                                                            {
-                                                                STATUS_LABEL[
-                                                                    order.status
-                                                                ]
+                                                        <StatusPill
+                                                            status={
+                                                                order.status
                                                             }
-                                                        </span>
+                                                        />
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <div className="flex flex-wrap gap-1.5">
-                                                            {/* Đơn cha: chỉ huỷ cả cụm; vòng đời giao/thu nằm ở từng con (T7). */}
-                                                            {order.is_parent ? (
-                                                                [
-                                                                    'pending',
-                                                                    'confirmed',
-                                                                ].includes(
-                                                                    order.status,
-                                                                ) && (
-                                                                    <button
-                                                                        onClick={(
-                                                                            e,
-                                                                        ) => {
-                                                                            e.stopPropagation();
-                                                                            if (
-                                                                                window.confirm(
-                                                                                    `Huỷ CẢ ${order.children?.length ?? 0} đợt của đơn ${order.code}?`,
-                                                                                )
-                                                                            )
-                                                                                changeStatus(
-                                                                                    order,
-                                                                                    'cancelled',
-                                                                                );
-                                                                        }}
-                                                                        className="rounded-[8px] border border-cardBorder px-2.5 py-1 text-[11px] font-semibold text-[#b3493a] transition hover:border-[#b3493a]"
-                                                                    >
-                                                                        Huỷ cả
-                                                                        cụm
-                                                                    </button>
-                                                                )
-                                                            ) : (
-                                                                <>
-                                                                    {nexts.map(
-                                                                        (s) => (
-                                                                            <button
-                                                                                key={
-                                                                                    s
-                                                                                }
-                                                                                onClick={(
-                                                                                    e,
-                                                                                ) => {
-                                                                                    e.stopPropagation();
-                                                                                    changeStatus(
-                                                                                        order,
-                                                                                        s,
-                                                                                    );
-                                                                                }}
-                                                                                className="rounded-[8px] border border-cardBorder px-2.5 py-1 text-[11px] font-semibold text-pine transition hover:border-grass hover:text-grass"
-                                                                            >
-                                                                                →{' '}
-                                                                                {
-                                                                                    STATUS_LABEL[
-                                                                                        s
-                                                                                    ]
-                                                                                }
-                                                                            </button>
-                                                                        ),
-                                                                    )}
-                                                                    {nexts.length ===
-                                                                        0 && (
-                                                                        <span className="text-[11px] text-[#b0ba98]">
-                                                                            -
-                                                                        </span>
-                                                                    )}
-                                                                </>
-                                                            )}
-                                                        </div>
+                                                        <OrderActions
+                                                            order={order}
+                                                            onChange={
+                                                                changeStatus
+                                                            }
+                                                        />
                                                     </td>
                                                 </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
                         )}
                     </>
                 )}
 
                 {tab === 'inventory' && (
-                    <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
-                        <table className="w-full text-[13px]">
+                    <div className="overflow-x-auto rounded-[16px] border border-cardBorder bg-white">
+                        <table className="w-full min-w-[480px] text-[13px]">
                             <thead>
                                 <tr
                                     className="border-b border-[#eef2e3]"
@@ -513,6 +437,150 @@ export default function AdminOrders({
                 )}
             </div>
         </>
+    );
+}
+
+// Các ô của một đơn — dùng chung cho bảng (máy tính) và thẻ (điện thoại).
+
+function OrderCode({ order }: { order: Order }) {
+    return (
+        <div className="font-mono font-bold text-pine">
+            {order.code}
+            {order.is_parent && (
+                <span className="ml-1.5 whitespace-nowrap rounded-pill bg-grass px-2 py-0.5 text-[10px] font-bold text-white">
+                    GỒM {order.children?.length ?? 0} ĐỢT
+                </span>
+            )}
+        </div>
+    );
+}
+
+function CustomerCell({ order }: { order: Order }) {
+    return (
+        <>
+            <div className="font-semibold text-ink">{order.customer_name}</div>
+            <div className="font-mono text-[11px] text-moss">
+                {order.customer_phone}
+            </div>
+        </>
+    );
+}
+
+function DatesCell({ order, tag }: { order: Order; tag: string | null }) {
+    return (
+        <>
+            <div className="font-mono text-[12px] text-pine">
+                {order.start_date} → {order.end_date}
+            </div>
+            {tag && <div className="text-[11px] text-grass">{tag}</div>}
+            {/* Giờ admin đã chốt = giờ shipper phải theo → highlight (feedback 2026-07-28).
+                Chưa chốt thì chỉ có nhãn buổi ở trên, không thêm gì. */}
+            {(order.confirmed_pickup_time || order.confirmed_return_time) && (
+                <div
+                    className="font-mono text-[11px] font-bold"
+                    style={{ color: '#b3493a' }}
+                >
+                    Giao {order.confirmed_pickup_time ?? '—'} · Thu{' '}
+                    {order.confirmed_return_time ?? '—'}
+                </div>
+            )}
+        </>
+    );
+}
+
+function MoneyCell({ order }: { order: Order }) {
+    return (
+        <>
+            <div className="font-mono font-bold text-ink">
+                {money(order.total_price)}
+            </div>
+            <div className="font-mono text-[11px] text-campfire">
+                cọc {money(order.deposit_total)}
+            </div>
+            {order.discount_total > 0 && (
+                <div className="font-mono text-[11px] text-grass">
+                    giảm −{money(order.discount_total)}
+                </div>
+            )}
+        </>
+    );
+}
+
+function StatusPill({ status }: { status: string }) {
+    const style = STATUS_STYLE[status] ?? STATUS_STYLE.pending;
+    return (
+        <span
+            className="whitespace-nowrap rounded-pill px-2.5 py-1 text-[11.5px] font-bold"
+            style={{ color: style.color, background: style.bg }}
+        >
+            {STATUS_LABEL[status]}
+        </span>
+    );
+}
+
+/**
+ * Nút chuyển trạng thái nhanh. `large`: nút cao hơn cho ngón tay (thẻ trên điện thoại).
+ * Trả null khi không còn bước nào — để khung chứa tự ẩn (CSS `empty:hidden`).
+ */
+function OrderActions({
+    order,
+    onChange,
+    large = false,
+}: {
+    order: Order;
+    onChange: (order: Order, status: string) => void;
+    large?: boolean;
+}) {
+    const size = large
+        ? 'min-h-[40px] px-3.5 py-2 text-[13px]'
+        : 'px-2.5 py-1 text-[11px]';
+
+    // Đơn cha: chỉ huỷ cả cụm; vòng đời giao/thu nằm ở từng con (T7).
+    if (order.is_parent) {
+        if (!['pending', 'confirmed'].includes(order.status)) return null;
+        return (
+            <div className="flex flex-wrap gap-1.5">
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (
+                            window.confirm(
+                                `Huỷ CẢ ${order.children?.length ?? 0} đợt của đơn ${order.code}?`,
+                            )
+                        )
+                            onChange(order, 'cancelled');
+                    }}
+                    className={`rounded-[8px] border border-cardBorder font-semibold text-[#b3493a] transition hover:border-[#b3493a] ${size}`}
+                >
+                    Huỷ cả cụm
+                </button>
+            </div>
+        );
+    }
+
+    const nexts = NEXT_STATUSES[order.status] ?? [];
+    if (nexts.length === 0) {
+        return large ? null : (
+            <span className="text-[11px] text-[#b0ba98]">-</span>
+        );
+    }
+    return (
+        <div className="flex flex-wrap gap-1.5">
+            {nexts.map((s) => (
+                <button
+                    type="button"
+                    key={s}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onChange(order, s);
+                    }}
+                    className={`rounded-[8px] border border-cardBorder font-semibold text-pine transition hover:border-grass hover:text-grass ${size}`}
+                >
+                    → {STATUS_LABEL[s]}
+                </button>
+            ))}
+        </div>
     );
 }
 

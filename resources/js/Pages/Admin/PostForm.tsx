@@ -232,7 +232,7 @@ export default function AdminPostForm({
     const errorList = Object.values(errors);
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <Head title={post ? `Sửa bài — ${post.title}` : 'Viết bài mới'} />
             <div className="mx-auto max-w-[1120px]">
                 <div className="mb-1 text-[12.5px] text-moss">

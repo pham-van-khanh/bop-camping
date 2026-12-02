@@ -42,7 +42,7 @@ export default function AdminProductContent({
     };
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <Head title={`Nội dung — ${product.name}`} />
             <div className="mx-auto max-w-[880px]">
                 <div className="mb-1 text-[12.5px] text-moss">
