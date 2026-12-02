@@ -100,7 +100,7 @@ export default function AdminSiteSettings() {
     return (
         <>
             <Head title="Admin · Cài đặt shop" />
-            <div className="mx-auto max-w-[820px] p-6">
+            <div className="mx-auto max-w-[820px] p-4 sm:p-6">
                 <h1 className="mb-1 text-[22px] font-extrabold text-ink">
                     Cài đặt shop
                 </h1>

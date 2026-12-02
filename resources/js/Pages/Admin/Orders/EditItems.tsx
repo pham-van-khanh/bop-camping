@@ -10,7 +10,7 @@ export default function AdminOrderEditItems(props: OrderItemsEditorProps) {
     return (
         <>
             <Head title={`Sửa món ${props.order.code}`} />
-            <div className="mx-auto max-w-3xl p-6">
+            <div className="mx-auto max-w-3xl p-4 sm:p-6">
                 <Link
                     href={props.back_url}
                     className="mb-4 inline-block text-[13px] font-semibold text-grass hover:underline"

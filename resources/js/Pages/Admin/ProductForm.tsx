@@ -252,7 +252,7 @@ export default function AdminProductForm({
     const sectionTitle = 'mb-4 text-[14px] font-extrabold text-pine';
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <Head title={isEdit ? `Sửa — ${product!.name}` : 'Thêm sản phẩm'} />
 
             <div className="mx-auto max-w-[960px]">
@@ -871,7 +871,7 @@ export default function AdminProductForm({
                     )}
 
                     {/* Actions */}
-                    <div className="sticky bottom-0 -mx-6 flex items-center justify-end gap-3 border-t border-cardBorder bg-[#faf9f4]/95 px-6 py-4 backdrop-blur">
+                    <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t border-cardBorder bg-[#faf9f4]/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
                         <Link
                             href={route('admin.products')}
                             className="rounded-[10px] border border-cardBorder px-5 py-2 text-[13px] font-semibold text-pine transition hover:bg-[#f1f4ea]"

@@ -136,7 +136,7 @@ export default function AdminBanners({
                 </div>
             )}
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <div className="mb-6 flex items-center justify-between">
                     <div>
                         <h1 className="text-[22px] font-extrabold text-pine">

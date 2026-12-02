@@ -1,0 +1,22 @@
+{
+    "id": "/admin/",
+    "name": "Bốp Camping — Quản trị",
+    "short_name": "Bốp Admin",
+    "description": "Quản lý đơn thuê, lịch giao, sản phẩm của Bốp Camping.",
+    "lang": "vi",
+    "start_url": "/admin/dashboard",
+    "scope": "/admin/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#f4f6ef",
+    "theme_color": "#ffffff",
+    "icons": [
+        { "src": "/pwa/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/pwa/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/pwa/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Đơn thuê", "url": "/admin/orders", "icons": [{ "src": "/pwa/admin-192.png", "sizes": "192x192" }] },
+        { "name": "Lịch giao", "url": "/admin/lich-giao", "icons": [{ "src": "/pwa/admin-192.png", "sizes": "192x192" }] }
+    ]
+}
