@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Hợp đồng thuê — sửa đợt 2</td>
+            <td class="desc">Bổ sung cho dòng “In hợp đồng thuê thiết bị” ngay dưới. <b>Không in tên khách</b> (Bên B và Phụ lục A để dòng chấm cho khách tự viết). <b>Thông tin Bên A điền sẵn</b> (BỐP CAMPING, đại diện Ông Phạm Văn Khánh, mã số, địa chỉ, SĐT, email) — chỉ vào ô còn trống ở <b>Cài đặt shop</b>, không ghi đè thứ đã nhập; thêm ô chọn <b>Ông/Bà</b> cạnh tên người đại diện. <b>Phụ lục B</b> có ô ☐ trước từng phụ kiện để tích khi nhận lại. Sửa bảng <b>mất viền phải</b> khi in. Có 1 migration (cột <code>site_settings.contract_representative_title</code> + điền Bên A) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước; dữ liệu Bên A đã điền thì giữ nguyên. Gỡ cả tính năng hợp đồng: revert dòng này trước rồi tới dòng dưới. Đi thẳng production.</td>
+            <td class="branch"><code>feature/xuat-hop-dong</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>b0dd435</code></td>
+          </tr>
+          <tr>
             <td class="feature">In hợp đồng thuê thiết bị</td>
             <td class="desc">Chi tiết đơn admin có nút <b>In hợp đồng</b> → trang A4 tự điền từ đơn theo mẫu hợp đồng của chủ shop: Bên A/B, món/combo (combo 1 dòng giá combo, đơn theo buổi in giá/buổi), ngày giờ + nơi giao nhận, tiền thuê – giảm giá – phụ phí – tổng (kèm bằng chữ) – cọc; Phụ lục A/B tách combo ra từng món kèm thành phần bàn giao. Bấm <b>In / Lưu PDF</b> trên trình duyệt, không dính header ngày giờ. Mỗi đơn con 1 hợp đồng. Chủ shop cần nhập: thông tin Bên A ở <b>Cài đặt shop</b>, ô <b>Thành phần bàn giao</b> ở từng sản phẩm. Cột bồi thường giữ nguyên câu chữ mẫu; không lưu CCCD. Có 2 migration (cột <code>products.handover_parts</code>, 6 cột <code>contract_*</code> ở <code>site_settings</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=2</code> trước. Đi thẳng production.</td>
             <td class="branch"><code>feature/xuat-hop-dong</code></td>
