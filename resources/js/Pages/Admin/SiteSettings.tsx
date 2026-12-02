@@ -23,6 +23,12 @@ type Settings = {
     google_site_verification: string | null;
     meta_pixel_id: string | null;
     tiktok_pixel_id: string | null;
+    contract_business_name: string | null;
+    contract_representative: string | null;
+    contract_business_code: string | null;
+    contract_address: string | null;
+    contract_phone: string | null;
+    contract_email: string | null;
 };
 
 type Props = PageProps<{
@@ -59,6 +65,12 @@ export default function AdminSiteSettings() {
         google_site_verification: settings.google_site_verification ?? '',
         meta_pixel_id: settings.meta_pixel_id ?? '',
         tiktok_pixel_id: settings.tiktok_pixel_id ?? '',
+        contract_business_name: settings.contract_business_name ?? '',
+        contract_representative: settings.contract_representative ?? '',
+        contract_business_code: settings.contract_business_code ?? '',
+        contract_address: settings.contract_address ?? '',
+        contract_phone: settings.contract_phone ?? '',
+        contract_email: settings.contract_email ?? '',
     });
 
     useEffect(() => {
@@ -357,6 +369,42 @@ export default function AdminSiteSettings() {
                             thêm vào giỏ, bắt đầu đặt, đặt đơn thành công và bấm
                             liên hệ — không gửi tên, SĐT hay email của khách.
                         </p>
+                    </section>
+
+                    {/* Bên A trên hợp đồng thuê (bopcamping-45ga) */}
+                    <section className="rounded-card border border-cardBorder bg-card p-5">
+                        <h2 className="mb-1 text-[15px] font-bold text-pine">
+                            Thông tin trên hợp đồng thuê (Bên A)
+                        </h2>
+                        <p className="mb-3 text-[12.5px] text-moss">
+                            In vào mục &quot;Bên cho thuê&quot; và chữ ký đại
+                            diện khi bấm{' '}
+                            <span className="font-semibold">In hợp đồng</span> ở
+                            chi tiết đơn. Ô nào để trống sẽ in dòng chấm để viết
+                            tay. Không hiện trên web cho khách.
+                        </p>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {field(
+                                'contract_business_name',
+                                'Tên hộ kinh doanh',
+                                'VD: BỐP CAMPING',
+                            )}
+                            {field(
+                                'contract_representative',
+                                'Người đại diện (ký hợp đồng)',
+                                'Họ và tên',
+                            )}
+                            {field(
+                                'contract_business_code',
+                                'Mã số hộ kinh doanh',
+                            )}
+                            {field('contract_phone', 'Điện thoại')}
+                            {field(
+                                'contract_address',
+                                'Địa chỉ đăng ký kinh doanh',
+                            )}
+                            {field('contract_email', 'Email / Fanpage')}
+                        </div>
                     </section>
 
                     {/* Địa chỉ (read-only, lấy từ Điểm cắm trại) */}
