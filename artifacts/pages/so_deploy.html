@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">In hợp đồng thuê thiết bị</td>
+            <td class="desc">Chi tiết đơn admin có nút <b>In hợp đồng</b> → trang A4 tự điền từ đơn theo mẫu hợp đồng của chủ shop: Bên A/B, món/combo (combo 1 dòng giá combo, đơn theo buổi in giá/buổi), ngày giờ + nơi giao nhận, tiền thuê – giảm giá – phụ phí – tổng (kèm bằng chữ) – cọc; Phụ lục A/B tách combo ra từng món kèm thành phần bàn giao. Bấm <b>In / Lưu PDF</b> trên trình duyệt, không dính header ngày giờ. Mỗi đơn con 1 hợp đồng. Chủ shop cần nhập: thông tin Bên A ở <b>Cài đặt shop</b>, ô <b>Thành phần bàn giao</b> ở từng sản phẩm. Cột bồi thường giữ nguyên câu chữ mẫu; không lưu CCCD. Có 2 migration (cột <code>products.handover_parts</code>, 6 cột <code>contract_*</code> ở <code>site_settings</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=2</code> trước. Đi thẳng production.</td>
+            <td class="branch"><code>feature/xuat-hop-dong</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>a7b2e3c</code></td>
+          </tr>
+          <tr>
             <td class="feature">Bật/tắt thuê theo buổi theo từng SP/combo</td>
             <td class="desc">Admin có ô tích “Cho thuê theo buổi (sáng/chiều)” ở form sản phẩm và combo, <b>mặc định tắt</b>. Tắt: trang chi tiết chỉ có ô chọn ngày, không hỏi ngày/buổi. Bật: như dòng “thuê theo ngày/buổi” bên dưới. Checkout từ chối sáng/chiều của món đang tắt; giỏ cũ tự đưa dòng đó về cả ngày. Có 1 migration (cột <code>allows_half_day</code> ở <code>products</code>, <code>combos</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước. Đi thẳng production.</td>
             <td class="branch"><code>feature/half-day-toggle</code></td>
