@@ -48,9 +48,13 @@ describe('nút Zalo nổi', () => {
         state.site = { zalo_oa: OA, zalo_float: FLOAT };
         render(<ZaloFloatButton />);
 
-        // Góp ý chiếm 20→68px; nút này phải ở 80px trở lên.
+        // Góp ý chiếm 20→68px; nút này phải ở 80px trở lên. Cả hai cùng cộng thêm
+        // --float-offset khi thanh đặt thuê dính đáy đang hiện (bopcamping-kks0) —
+        // cùng một độ dời nên khoảng hở giữa hai nút giữ nguyên.
         const link = screen.getByRole('link', { name: 'Liên hệ Zalo' });
-        expect(link.className).toContain('bottom-[80px]');
+        expect(link.className).toContain(
+            'bottom-[calc(80px+var(--float-offset,0px))]',
+        );
         expect(link.className).toContain('fixed');
     });
 });

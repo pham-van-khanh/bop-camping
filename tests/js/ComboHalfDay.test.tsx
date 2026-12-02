@@ -1,5 +1,5 @@
 import ComboDetail from '@/Pages/ComboDetail';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -86,6 +86,10 @@ const ve = (earlyPct: number) =>
         />,
     );
 
+/** Khối đặt thuê trong trang. Thanh đặt thuê dính đáy (MobileBookingBar, ngoài <main>)
+ *  cũng in tạm tính — tìm trong <main> để không bị trùng (bopcamping-kks0). */
+const inPage = () => within(screen.getByRole('main'));
+
 describe('chọn buổi cho combo (bopcamping-w7gi)', () => {
     beforeEach(() => {
         // Ngày thuê gợi ý ở trên ghi cứng (2026-09-01). Không ghim đồng hồ thì qua ngày
@@ -107,58 +111,125 @@ describe('chọn buổi cho combo (bopcamping-w7gi)', () => {
         vi.useRealTimers();
     });
 
-    it('thuê 1 ngày -> hiện đủ ba lựa chọn buổi kèm khung giờ', () => {
+    /** Chuyển sang "Thuê theo buổi" (bopcamping-ir2y). */
+    const theoBuoi = async (user: ReturnType<typeof userEvent.setup>) =>
+        user.click(screen.getByRole('radio', { name: /Thuê theo buổi/ }));
+
+    it('chưa chọn sẵn hình thức nào: ẩn ô chọn ngày, mời khách chọn cách thuê', () => {
         ve(10);
 
-        expect(screen.getByText('Chọn buổi')).toBeInTheDocument();
-        expect(screen.getByText('Buổi sáng')).toBeInTheDocument();
-        expect(screen.getByText('8h–12h')).toBeInTheDocument();
-        expect(screen.getByText('13h–20h')).toBeInTheDocument();
-        expect(screen.getByText('8h–20h')).toBeInTheDocument();
+        for (const name of [/Thuê theo ngày/, /Thuê theo buổi/]) {
+            expect(screen.getByRole('radio', { name })).toHaveAttribute(
+                'aria-checked',
+                'false',
+            );
+        }
+        expect(screen.queryByText('Ngày nhận và trả')).not.toBeInTheDocument();
+        expect(screen.queryByText('Chọn buổi')).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('region', { name: 'Đặt thuê nhanh' }),
+        ).toHaveTextContent('Chọn cách thuê');
+        expect(
+            inPage().getByRole('button', { name: 'Chọn cách thuê' }),
+        ).toBeEnabled();
     });
 
-    it('mặc định là Cả ngày, giá chưa giảm', () => {
+    it('chọn Thuê theo ngày -> hiện ô chọn ngày, không có ô chọn buổi, giá trọn ngày', async () => {
+        const user = userEvent.setup();
         ve(10);
+        await user.click(screen.getByRole('radio', { name: /Thuê theo ngày/ }));
 
-        expect(screen.getByRole('button', { name: /Cả ngày/ })).toHaveAttribute(
-            'aria-pressed',
-            'true',
+        expect(screen.getByText('Ngày nhận và trả')).toBeInTheDocument();
+        expect(screen.queryByText('Chọn buổi')).not.toBeInTheDocument();
+        expect(inPage().getByText('200.000đ')).toBeInTheDocument();
+    });
+
+    it('Thuê theo buổi -> hiện buổi sáng/chiều kèm khung giờ, không còn "Cả ngày"', async () => {
+        const user = userEvent.setup();
+        ve(10);
+        await theoBuoi(user);
+
+        expect(screen.getByText('Chọn buổi')).toBeInTheDocument();
+        expect(screen.getByText('8h–12h')).toBeInTheDocument();
+        expect(screen.getByText('13h–20h')).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: /Cả ngày/ }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('theo buổi mà chưa bấm sáng/chiều thì chưa thêm vào giỏ được — không mặc định buổi nào', async () => {
+        // Còn hàng — để chắc nút bị chặn vì CHƯA CHỌN BUỔI, không phải vì hết hàng.
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() =>
+                Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve({ available: 3 }),
+                }),
+            ),
         );
-        expect(screen.getByText('200.000đ')).toBeInTheDocument();
+        const user = userEvent.setup();
+        ve(10);
+        await theoBuoi(user);
+
+        expect(
+            screen.getByRole('button', { name: /Buổi sáng/ }),
+        ).toHaveAttribute('aria-pressed', 'false');
+        expect(
+            screen.getByRole('button', { name: /Buổi chiều/ }),
+        ).toHaveAttribute('aria-pressed', 'false');
+        await waitFor(() =>
+            expect(
+                screen.getByRole('region', { name: 'Đặt thuê nhanh' }),
+            ).toHaveTextContent('Chọn buổi'),
+        );
+        expect(
+            inPage().getByRole('button', { name: 'Thêm combo vào giỏ' }),
+        ).toBeDisabled();
+
+        await user.click(screen.getByRole('button', { name: /Buổi sáng/ }));
+        expect(
+            inPage().getByRole('button', { name: 'Thêm combo vào giỏ' }),
+        ).toBeEnabled();
     });
 
     /** CA TIỀN BẠC: 200.000đ × 1 ngày, giảm 10% -> 180.000đ. */
     it('chọn buổi sáng -> giá giảm đúng phần trăm của combo', async () => {
         const user = userEvent.setup();
         ve(10);
+        await theoBuoi(user);
 
         await user.click(screen.getByRole('button', { name: /Buổi sáng/ }));
 
-        expect(screen.getByText('180.000đ')).toBeInTheDocument();
+        expect(inPage().getByText('180.000đ')).toBeInTheDocument();
     });
 
     it('chọn buổi chiều cũng giảm y như buổi sáng', async () => {
         const user = userEvent.setup();
         ve(10);
+        await theoBuoi(user);
 
         await user.click(screen.getByRole('button', { name: /Buổi chiều/ }));
 
-        expect(screen.getByText('180.000đ')).toBeInTheDocument();
+        expect(inPage().getByText('180.000đ')).toBeInTheDocument();
     });
 
     /** Combo để 0% -> vẫn chọn được buổi nhưng KHÔNG giảm. Đây là điều chủ shop muốn. */
     it('combo để 0% -> chọn buổi sáng vẫn giữ nguyên giá và không hiện nhãn giảm', async () => {
         const user = userEvent.setup();
         ve(0);
+        await theoBuoi(user);
 
         await user.click(screen.getByRole('button', { name: /Buổi sáng/ }));
 
-        expect(screen.getByText('200.000đ')).toBeInTheDocument();
+        expect(inPage().getByText('200.000đ')).toBeInTheDocument();
         expect(screen.queryByText(/^−\d+%$/)).not.toBeInTheDocument();
     });
 
-    it('có % giảm thì nhãn hiện trên hai buổi nửa ngày, không hiện trên Cả ngày', () => {
+    it('có % giảm thì nhãn hiện trên cả hai buổi', async () => {
+        const user = userEvent.setup();
         ve(10);
+        await theoBuoi(user);
 
         expect(screen.getAllByText('−10%')).toHaveLength(2);
     });
@@ -167,9 +238,10 @@ describe('chọn buổi cho combo (bopcamping-w7gi)', () => {
     it('cọc không giảm khi chọn nửa ngày', async () => {
         const user = userEvent.setup();
         ve(10);
+        await theoBuoi(user);
 
         await user.click(screen.getByRole('button', { name: /Buổi sáng/ }));
 
-        expect(screen.getByText(/\+ cọc 400\.000đ/)).toBeInTheDocument();
+        expect(inPage().getByText(/\+ cọc 400\.000đ/)).toBeInTheDocument();
     });
 });

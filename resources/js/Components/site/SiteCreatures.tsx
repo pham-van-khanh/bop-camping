@@ -6,6 +6,7 @@ import {
     type Rect,
     scrollRects,
     scrollSwarm,
+    setAway,
     type Sky,
     stepSwarm,
 } from '@/lib/butterflies';
@@ -31,6 +32,10 @@ import { useEffect, useRef, useState } from 'react';
  *   (thẻ sản phẩm, combo, panel đầu trang).
  * - Chim bay ngang dải trời phía trên. Đom đóm chỉ trong banner đầu trang chủ
  *   (`data-hero-slideshow`), trôi theo banner khi cuộn.
+ * - Bướm CHỈ ở trang chủ (`butterflies`, bopcamping-168g): audit 02/12/2026 thấy bướm
+ *   đậu đè lên chữ, chip lọc và ảnh sản phẩm ở trang danh sách/chi tiết — đúng chỗ khách
+ *   đang đọc giá, chọn đồ. Sang trang khác thì đàn bướm bay ra mép rồi biến mất
+ *   (setAway), quay lại trang chủ thì bay vào lại. Chim vẫn bay mọi trang.
  * - Ngoại lệ duy nhất cho "mọi lúc": khách bật "giảm chuyển động" trong hệ điều hành
  *   thì không vẽ gì (người dễ chóng mặt / động kinh). Tab ẩn thì tạm dừng cho đỡ pin.
  * - Bật SAU khi mount: trên server (SSR) không có window, nếu bật ngay từ đầu thì HTML
@@ -144,9 +149,20 @@ function measureControls(sky: Sky): Rect[] {
     return out;
 }
 
-export default function SiteCreatures() {
+export default function SiteCreatures({
+    butterflies = true,
+}: {
+    /** false = bướm bay đi (vẫn còn chim). SiteLayout bật chỉ ở trang chủ. */
+    butterflies?: boolean;
+}) {
     const [enabled, setEnabled] = useState(false);
     const canvasRef = useRef<HTMLCanvasElement>(null);
+    // Ref chứ không phải dependency của effect vẽ: đổi trang không được dựng lại canvas
+    // (SiteLayout là layout bền — chim đang bay giữa chừng phải bay tiếp).
+    const butterfliesRef = useRef(butterflies);
+    useEffect(() => {
+        butterfliesRef.current = butterflies;
+    }, [butterflies]);
 
     // Bật sau khi mount + theo dõi cài đặt "giảm chuyển động" đổi giữa chừng.
     useEffect(() => {
@@ -164,7 +180,7 @@ export default function SiteCreatures() {
         if (!canvas || !ctx) return;
 
         let sky = measureSky();
-        const swarm = createSwarm(sky);
+        const swarm = createSwarm(sky, Math.random, !butterfliesRef.current);
         const world = createWorld(sky);
 
         let raf = 0;
@@ -210,6 +226,7 @@ export default function SiteCreatures() {
                 remeasure(false);
             }
             stepSky(world, sky, dt, pointer);
+            setAway(swarm, sky, !butterfliesRef.current);
             stepSwarm(swarm, sky, dt, pointer);
             ctx.clearRect(0, 0, sky.width, sky.height);
             drawSky(ctx, world, sky);
