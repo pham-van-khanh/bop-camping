@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Thuê trải nghiệm</td>
+            <td class="desc">Bổ sung cho “Sửa món đơn hàng”. Trang <b>Sửa món</b> (admin) có tab <b>Trải nghiệm</b> + mục <b>Thuê trải nghiệm</b>: chọn sản phẩm bất kỳ, kể cả đang ẩn; <b>giá cả đợt cho 1 món</b> (mặc định 0đ, không nhân số ngày) và <b>cọc 1 món</b> (mặc định = cọc SP) sửa được. Trừ kho như món thường, <b>không áp voucher</b>, đổi lịch không đổi giá, đơn phải còn ≥ 1 món thường. Khách chỉ xem. Nhãn “Trải nghiệm” ở trang đơn admin, tài khoản, tra cứu, email, hợp đồng, lịch giao. Có 1 migration (3 cột <code>is_trial</code>, <code>trial_price</code>, <code>trial_deposit</code> ở <code>order_items</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước; đơn đã có món trải nghiệm sẽ hiện như món thường giá 0đ/ngày sau khi revert. Đi thẳng production.</td>
+            <td class="branch"><code>feature/thue-trai-nghiem</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>5c15b6b</code></td>
+          </tr>
+          <tr>
             <td class="feature">Hợp đồng thuê — sửa đợt 2</td>
             <td class="desc">Bổ sung cho dòng “In hợp đồng thuê thiết bị” ngay dưới. <b>Không in tên khách</b> (Bên B và Phụ lục A để dòng chấm cho khách tự viết). <b>Thông tin Bên A điền sẵn</b> (BỐP CAMPING, đại diện Ông Phạm Văn Khánh, mã số, địa chỉ, SĐT, email) — chỉ vào ô còn trống ở <b>Cài đặt shop</b>, không ghi đè thứ đã nhập; thêm ô chọn <b>Ông/Bà</b> cạnh tên người đại diện. <b>Phụ lục B</b> có ô ☐ trước từng phụ kiện để tích khi nhận lại. Sửa bảng <b>mất viền phải</b> khi in. Có 1 migration (cột <code>site_settings.contract_representative_title</code> + điền Bên A) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước; dữ liệu Bên A đã điền thì giữ nguyên. Gỡ cả tính năng hợp đồng: revert dòng này trước rồi tới dòng dưới. Đi thẳng production.</td>
             <td class="branch"><code>feature/xuat-hop-dong</code></td>
