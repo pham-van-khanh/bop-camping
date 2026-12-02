@@ -50,6 +50,8 @@ export function SeoTitle() {
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
     const { auth, impersonating } = usePage<PageProps>().props;
+    // Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures.
+    const pageComponent = usePage().component;
     const [count, setCount] = useState(0);
 
     useEffect(() => {
@@ -69,7 +71,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
             <Footer />
-            <SiteCreatures />
+            <SiteCreatures butterflies={pageComponent === 'Welcome'} />
             <Toast />
             <LoginModal />
             <ZaloFloatButton />

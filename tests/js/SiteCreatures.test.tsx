@@ -1,4 +1,5 @@
 import SiteCreatures from '@/Components/site/SiteCreatures';
+import * as butterflies from '@/lib/butterflies';
 import { render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,6 +57,28 @@ describe('SiteCreatures', () => {
         setReducedMotion(true);
         const { container } = render(<SiteCreatures />);
         expect(container.querySelector('canvas')).toBeNull();
+    });
+
+    // bopcamping-168g: bướm chỉ ở trang chủ — trang khác đàn bướm được tạo ở trạng thái
+    // "đi chỗ khác" (không con nào), chim vẫn bay.
+    it('butterflies={false} thì không thả con bướm nào; mặc định vẫn có', () => {
+        const spy = vi.spyOn(butterflies, 'createSwarm');
+
+        render(<SiteCreatures butterflies={false} />);
+        expect(spy).toHaveBeenLastCalledWith(
+            expect.anything(),
+            expect.any(Function),
+            true,
+        );
+        expect(spy.mock.results.at(-1)?.value.flies).toHaveLength(0);
+
+        render(<SiteCreatures />);
+        expect(spy).toHaveBeenLastCalledWith(
+            expect.anything(),
+            expect.any(Function),
+            false,
+        );
+        expect(spy.mock.results.at(-1)?.value.flies.length).toBeGreaterThan(0);
     });
 
     it('SSR: server không in canvas (bật sau khi mount) — HTML hai bên khớp nhau', () => {

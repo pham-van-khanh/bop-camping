@@ -1,11 +1,18 @@
 import { COMBO_GRAD } from '@/Components/site/ComboCard';
 import DateRangeCalendar from '@/Components/site/DateRangeCalendar';
 import ItemFaq, { type ItemFaqRow } from '@/Components/site/ItemFaq';
+import MobileBookingBar, {
+    bookingBarState,
+} from '@/Components/site/MobileBookingBar';
 import PickupReturnNote from '@/Components/site/PickupReturnNote';
 import ProductReviews, {
     type ReviewItem,
     type ReviewSummary,
 } from '@/Components/site/ProductReviews';
+import {
+    HalfDayPicker,
+    RentModeToggle,
+} from '@/Components/site/RentModeFields';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { trackViewItem } from '@/lib/analytics';
 import { emit, EVENTS } from '@/lib/bus';
@@ -20,7 +27,12 @@ import {
 import { dayCount, ddmm, money, rangeText, toISO } from '@/lib/format';
 import { durationTierPercent, netFromGross } from '@/lib/pricing';
 import { queryDateRange } from '@/lib/queryDateRange';
-import { isHalfDaySession, type Session } from '@/lib/session';
+import {
+    isHalfDaySession,
+    type HalfSession,
+    type RentMode,
+    type Session,
+} from '@/lib/session';
 import type { PageProps } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -123,7 +135,17 @@ export default function ComboDetail({
         close: site?.return_hour ?? 20,
     };
     /** Buổi CHỈ có nghĩa khi thuê đúng 1 ngày (adr_pricing_models). */
-    const [session, setSession] = useState<Session>('full');
+    // Hình thức thuê (bopcamping-ir2y): theo ngày = trọn ngày; theo buổi = 1 ngày + sáng/chiều.
+    // null = chưa chọn: ô chọn ngày ẩn cho tới khi khách chọn (chủ shop 02/12/2026).
+    const [rentMode, setRentMode] = useState<RentMode | null>(null);
+    // Buổi đã chọn ở chế độ theo buổi — null = chưa chọn (bắt buộc chọn, không mặc định).
+    const [halfSession, setHalfSession] = useState<HalfSession | null>(null);
+    const session: Session | null =
+        rentMode === 'day'
+            ? 'full'
+            : rentMode === 'session'
+              ? halfSession
+              : null;
     const earlyPct = combo.early_return_pct ?? 0;
     const [activeImg, setActiveImg] = useState(0);
     const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -153,6 +175,7 @@ export default function ComboDetail({
     } | null>(null);
     // Chống race: chỉ nhận kết quả của lần fetch mới nhất
     const fetchSeq = useRef(0);
+    const bookingRef = useRef<HTMLDivElement>(null);
 
     const unavailable = useMemo(() => new Set<string>(), []);
 
@@ -200,7 +223,11 @@ export default function ComboDetail({
 
     const days = start && end ? dayCount(start, end) : 0;
     const canAdd =
-        !!start && !!end && !checking && (avail?.available ?? 0) >= qty;
+        !!start &&
+        !!end &&
+        !checking &&
+        (avail?.available ?? 0) >= qty &&
+        session !== null;
     /**
      * Bậc giảm dài ngày PHẢI áp ở đây (bopcamping-4j3h).
      *
@@ -281,6 +308,11 @@ export default function ComboDetail({
 
     const goImg = (d: number) =>
         setActiveImg((i) => (i + d + gallery.length) % gallery.length);
+    const changeRentMode = (m: RentMode) => {
+        setRentMode(m);
+        // Theo buổi chỉ có 1 ngày: đã chọn khoảng nhiều ngày thì giữ ngày nhận làm ngày thuê.
+        if (m === 'session' && start) setEnd(start);
+    };
     const pickDates = (s: string | null, e: string | null) => {
         setStart(s);
         setEnd(e);
@@ -345,6 +377,76 @@ export default function ComboDetail({
         </button>
     );
 
+    // Danh sách món trong combo — một nguồn JSX, đặt 2 chỗ tuỳ màn hình (bopcamping-kks0).
+    const includesCard = (
+        <div className="rounded-[14px] border border-cardBorder bg-card p-4">
+            <div className="mb-3 text-[15px] font-bold text-ink">
+                Bộ này gồm {combo.items.length} món
+            </div>
+            <div className="flex flex-col gap-2">
+                {combo.items.map((it) => (
+                    <Link
+                        key={it.product_id}
+                        href={`/thiet-bi/${it.slug}`}
+                        className="flex items-center gap-3 rounded-[11px] border border-cardBorder bg-white px-3 py-2.5 transition hover:border-grass"
+                    >
+                        {it.thumbnail ? (
+                            <img
+                                src={it.thumbnail}
+                                alt=""
+                                className="h-11 w-11 flex-none rounded-[9px] object-cover"
+                            />
+                        ) : (
+                            <div className="grid h-11 w-11 flex-none place-items-center rounded-[9px] bg-[#f1f4ea] text-[17px]">
+                                ⛺
+                            </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                            <div className="truncate text-[14px] font-semibold text-ink">
+                                {it.name}
+                            </div>
+                            <div className="font-mono text-[12px] text-moss">
+                                {money(it.price_per_day)}/ngày · lẻ
+                            </div>
+                        </div>
+                        <span className="rounded-pill bg-[#eef2e3] px-2.5 py-1 font-mono text-[12px] font-bold text-grass">
+                            ×{it.quantity}
+                        </span>
+                    </Link>
+                ))}
+            </div>
+        </div>
+    );
+
+    const hasRange = !!start && !!end;
+    const openCalendar = () => setCalOpen(true);
+
+    // Thanh đặt thuê dính đáy (điện thoại): nội dung theo trạng thái chọn ngày.
+    const focusBooking = () =>
+        bookingRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+        });
+    const bar = bookingBarState({
+        needMode: rentMode === null,
+        hasRange,
+        soldOut,
+        checking,
+        canAdd,
+        needSession: rentMode === 'session' && halfSession === null,
+        pricePerDay: combo.combo_price,
+        idleNote: `Combo ${combo.items.length} món · cọc ${money(combo.deposit)}`,
+        subtotal,
+        readyNote:
+            rentMode === 'session'
+                ? `${halfSession === 'morning' ? 'Buổi sáng' : 'Buổi chiều'} ${start ? ddmm(start) : ''} · cọc ${money(subDeposit)}`
+                : `${days} ngày · ${qty} bộ · cọc ${money(subDeposit)}`,
+        money,
+        openCalendar,
+        focusBooking,
+        add,
+    });
+
     return (
         <>
             <main className="mx-auto max-w-[1400px] px-5 pb-12 pt-6">
@@ -374,7 +476,7 @@ export default function ComboDetail({
                                 </div>
                             )}
                             <div
-                                className="relative h-[420px] min-w-0 flex-1 overflow-hidden rounded-card md:h-[560px] lg:h-[680px]"
+                                className="relative h-[300px] min-w-0 flex-1 overflow-hidden rounded-card sm:h-[420px] md:h-[560px] lg:h-[680px]"
                                 style={
                                     activeSlide.type === 'grad'
                                         ? { background: activeSlide.bg }
@@ -476,44 +578,11 @@ export default function ComboDetail({
                             </div>
                         )}
 
-                        {/* Bộ này gồm gì — link về trang từng sản phẩm (US-01) */}
-                        <div className="mt-5 rounded-[14px] border border-cardBorder bg-card p-4">
-                            <div className="mb-3 text-[15px] font-bold text-ink">
-                                Bộ này gồm {combo.items.length} món
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                {combo.items.map((it) => (
-                                    <Link
-                                        key={it.product_id}
-                                        href={`/thiet-bi/${it.slug}`}
-                                        className="flex items-center gap-3 rounded-[11px] border border-cardBorder bg-white px-3 py-2.5 transition hover:border-grass"
-                                    >
-                                        {it.thumbnail ? (
-                                            <img
-                                                src={it.thumbnail}
-                                                alt=""
-                                                className="h-11 w-11 flex-none rounded-[9px] object-cover"
-                                            />
-                                        ) : (
-                                            <div className="grid h-11 w-11 flex-none place-items-center rounded-[9px] bg-[#f1f4ea] text-[17px]">
-                                                ⛺
-                                            </div>
-                                        )}
-                                        <div className="min-w-0 flex-1">
-                                            <div className="truncate text-[14px] font-semibold text-ink">
-                                                {it.name}
-                                            </div>
-                                            <div className="font-mono text-[12px] text-moss">
-                                                {money(it.price_per_day)}/ngày ·
-                                                lẻ
-                                            </div>
-                                        </div>
-                                        <span className="rounded-pill bg-[#eef2e3] px-2.5 py-1 font-mono text-[12px] font-bold text-grass">
-                                            ×{it.quantity}
-                                        </span>
-                                    </Link>
-                                ))}
-                            </div>
+                        {/* Bộ này gồm gì — link về trang từng sản phẩm (US-01). Máy tính: dưới ảnh.
+                            Điện thoại: sau khối giá + đặt thuê (bopcamping-kks0) — trước đây nó
+                            đẩy tên/giá combo xuống ~970px, nút đặt xuống ~1.700px. */}
+                        <div className="mt-5 hidden lg:block">
+                            {includesCard}
                         </div>
                     </div>
 
@@ -713,408 +782,410 @@ export default function ComboDetail({
                             </div>
                         )}
 
-                        {/* Lịch thu gọn — bấm để sổ popup, chọn xong tự đóng (đồng bộ trang chi tiết SP) */}
-                        <button
-                            onClick={() => setCalOpen((o) => !o)}
-                            aria-expanded={calOpen}
-                            className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-cardBorder bg-white px-4 py-3.5 text-left transition hover:border-grass"
-                        >
-                            <span className="flex items-center gap-2.5">
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    className="flex-none text-grass"
-                                >
-                                    <rect
-                                        x="3"
-                                        y="5"
-                                        width="18"
-                                        height="16"
-                                        rx="3"
-                                        stroke="currentColor"
-                                        strokeWidth="1.8"
-                                    />
-                                    <path
-                                        d="M3 9h18M8 3v4M16 3v4"
-                                        stroke="currentColor"
-                                        strokeWidth="1.8"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-                                <span>
-                                    <span className="block text-[12px] text-[#8a967a]">
-                                        Ngày nhận và trả
-                                    </span>
-                                    <span className="block font-mono text-[14.5px] font-bold text-ink">
-                                        {start && end
-                                            ? rangeText(start, end)
-                                            : start
-                                              ? `${ddmm(start)} → chọn ngày trả`
-                                              : 'Chọn ngày thuê'}
-                                    </span>
-                                </span>
-                            </span>
-                            <svg
-                                width="15"
-                                height="15"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                className={`flex-none text-moss transition-transform ${calOpen ? 'rotate-180' : ''}`}
-                            >
-                                <path
-                                    d="m6 9 6 6 6-6"
-                                    stroke="currentColor"
-                                    strokeWidth="2.2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                            </svg>
-                        </button>
-
-                        {days === 1 && (
-                            <div className="mt-2.5 rounded-[12px] border border-cardBorder bg-white p-3.5">
-                                <div className="mb-2">
-                                    <span className="text-[14.5px] font-extrabold tracking-tight text-ink">
-                                        Chọn buổi
-                                    </span>
-                                    <div className="text-[11.5px] text-moss">
-                                        Thuê trong ngày — chọn buổi phù hợp
-                                        {earlyPct > 0
-                                            ? ', buổi sáng/chiều được giảm giá'
-                                            : ''}
-                                        .
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-3 gap-2">
-                                    {(
-                                        [
-                                            {
-                                                key: 'morning',
-                                                label: 'Buổi sáng',
-                                                time: `${hours.pickup}h–${hours.morningEnd}h`,
-                                                half: true,
-                                            },
-                                            {
-                                                key: 'afternoon',
-                                                label: 'Buổi chiều',
-                                                time: `${hours.afternoonStart}h–${hours.close}h`,
-                                                half: true,
-                                            },
-                                            {
-                                                key: 'full',
-                                                label: 'Cả ngày',
-                                                time: `${hours.pickup}h–${hours.close}h`,
-                                                half: false,
-                                            },
-                                        ] as const
-                                    ).map((opt) => {
-                                        const active = session === opt.key;
-
-                                        return (
-                                            <button
-                                                key={opt.key}
-                                                type="button"
-                                                onClick={() =>
-                                                    setSession(opt.key)
-                                                }
-                                                aria-pressed={active}
-                                                className={`rounded-[10px] border px-2 py-2 text-center transition ${active ? 'border-grass bg-[#eef5e1] ring-1 ring-grass' : 'border-cardBorder bg-white hover:border-grass'}`}
+                        {/* Khối đặt thuê — MobileBookingBar ẩn khi khối này đang trên màn hình. */}
+                        <div ref={bookingRef}>
+                            <RentModeToggle
+                                mode={rentMode}
+                                onChange={changeRentMode}
+                                earlyPct={earlyPct}
+                            />
+                            {/* Ô chọn ngày chỉ hiện sau khi chọn theo ngày / theo buổi (bopcamping-ir2y). */}
+                            {rentMode !== null && (
+                                <>
+                                    {/* Lịch thu gọn — bấm để sổ popup, chọn xong tự đóng (đồng bộ trang chi tiết SP) */}
+                                    <button
+                                        onClick={() => setCalOpen((o) => !o)}
+                                        aria-expanded={calOpen}
+                                        className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-cardBorder bg-white px-4 py-3.5 text-left transition hover:border-grass"
+                                    >
+                                        <span className="flex items-center gap-2.5">
+                                            <svg
+                                                width="18"
+                                                height="18"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                className="flex-none text-grass"
                                             >
-                                                <span className="block text-[12.5px] font-bold text-ink">
-                                                    {opt.label}
+                                                <rect
+                                                    x="3"
+                                                    y="5"
+                                                    width="18"
+                                                    height="16"
+                                                    rx="3"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                />
+                                                <path
+                                                    d="M3 9h18M8 3v4M16 3v4"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.8"
+                                                    strokeLinecap="round"
+                                                />
+                                            </svg>
+                                            <span>
+                                                <span className="block text-[12px] text-[#8a967a]">
+                                                    {rentMode === 'session'
+                                                        ? 'Ngày thuê (1 buổi)'
+                                                        : 'Ngày nhận và trả'}
                                                 </span>
-                                                <span className="block text-[11px] text-moss">
-                                                    {opt.time}
+                                                <span className="block font-mono text-[14.5px] font-bold text-ink">
+                                                    {rentMode === 'session'
+                                                        ? start
+                                                            ? ddmm(start)
+                                                            : 'Chọn ngày thuê'
+                                                        : start && end
+                                                          ? rangeText(
+                                                                start,
+                                                                end,
+                                                            )
+                                                          : start
+                                                            ? `${ddmm(start)} → chọn ngày trả`
+                                                            : 'Chọn ngày thuê'}
                                                 </span>
-                                                {opt.half && earlyPct > 0 && (
-                                                    <span className="mt-0.5 block text-[10.5px] font-semibold text-grass">
-                                                        −{earlyPct}%
-                                                    </span>
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Khung giờ nhận/trả — dùng chung component với trang sản phẩm để hai
-                            trang không bao giờ nói hai giờ khác nhau. */}
-                        <div className="mt-2.5 rounded-[12px] border border-cardBorder bg-[#fbfcf8] px-3.5 py-2.5">
-                            <PickupReturnNote />
-                            <p className="mt-1.5 flex items-start gap-1.5 text-[12px] text-moss">
-                                <span aria-hidden>⏰</span>
-                                <span>
-                                    Muốn giờ nhận/trả khác?{' '}
-                                    {zaloUrl ? (
-                                        <a
-                                            href={zaloUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="font-semibold text-grass underline"
-                                        >
-                                            Liên hệ Zalo
-                                        </a>
-                                    ) : (
-                                        'Liên hệ shop'
-                                    )}{' '}
-                                    để sắp xếp thêm.
-                                </span>
-                            </p>
-                        </div>
-
-                        {calOpen && (
-                            <div
-                                className="fixed inset-0 z-[150] flex items-center justify-center bg-black/45 px-4"
-                                onClick={() => setCalOpen(false)}
-                            >
-                                <div
-                                    className="max-h-[90vh] w-full max-w-[680px] overflow-y-auto rounded-[18px] bg-white p-5 shadow-xl"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <div className="mb-3 flex items-start justify-between gap-3">
-                                        <div>
-                                            <h2 className="text-[17px] font-extrabold text-ink">
-                                                Chọn ngày nhận và trả
-                                            </h2>
-                                            <p className="mt-0.5 text-[12.5px] text-moss">
-                                                Bấm ngày nhận rồi bấm ngày trả —
-                                                chọn xong lịch tự đóng.
-                                            </p>
-                                        </div>
-                                        <button
-                                            onClick={() => setCalOpen(false)}
-                                            aria-label="Đóng"
-                                            className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#f1f4ea] text-[18px] text-pine transition hover:bg-[#e3e8d6]"
-                                        >
-                                            ×
-                                        </button>
-                                    </div>
-                                    <DateRangeCalendar
-                                        start={start}
-                                        end={end}
-                                        unavailable={unavailable}
-                                        onChange={pickDates}
-                                    />
-                                </div>
-                            </div>
-                        )}
-
-                        {/* range + qty + availability + Case 4 */}
-                        <div className="mt-4 rounded-[14px] border border-cardBorder bg-white p-4">
-                            <div className="mb-3 flex items-center justify-between gap-3">
-                                <div>
-                                    <div className="text-[12px] text-[#8a967a]">
-                                        Khoảng thuê
-                                    </div>
-                                    <div className="font-mono text-[15px] font-bold text-ink">
-                                        {rangeText(start, end)}
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2.5">
-                                    <span className="text-[13px] text-moss">
-                                        Số bộ
-                                    </span>
-                                    <div className="flex items-center overflow-hidden rounded-[10px] border border-cardBorder">
-                                        <button
-                                            onClick={() =>
-                                                setQty((q) =>
-                                                    Math.max(1, q - 1),
-                                                )
-                                            }
-                                            className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
-                                        >
-                                            −
-                                        </button>
-                                        <span className="w-[38px] text-center font-mono font-bold">
-                                            {qty}
+                                            </span>
                                         </span>
-                                        <button
-                                            onClick={() =>
-                                                setQty((q) =>
-                                                    avail
-                                                        ? Math.min(
-                                                              Math.max(
-                                                                  1,
-                                                                  avail.available,
-                                                              ),
-                                                              q + 1,
-                                                          )
-                                                        : q + 1,
-                                                )
-                                            }
-                                            className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                        <svg
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            className={`flex-none text-moss transition-transform ${calOpen ? 'rotate-180' : ''}`}
                                         >
-                                            +
-                                        </button>
-                                    </div>
-                                </div>
+                                            <path
+                                                d="m6 9 6 6 6-6"
+                                                stroke="currentColor"
+                                                strokeWidth="2.2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            />
+                                        </svg>
+                                    </button>
+                                </>
+                            )}
+
+                            {/* Chọn buổi — chỉ ở chế độ "Thuê theo buổi" (bopcamping-ir2y). Trước đây
+                                hiện khi tình cờ chọn ngày trả trùng ngày nhận, kèm cả "Cả ngày". */}
+                            {rentMode === 'session' && (
+                                <HalfDayPicker
+                                    value={halfSession}
+                                    onChange={setHalfSession}
+                                    hours={hours}
+                                    earlyPct={earlyPct}
+                                />
+                            )}
+
+                            {/* Khung giờ nhận/trả — dùng chung component với trang sản phẩm để hai
+                            trang không bao giờ nói hai giờ khác nhau. */}
+                            <div className="mt-2.5 rounded-[12px] border border-cardBorder bg-[#fbfcf8] px-3.5 py-2.5">
+                                <PickupReturnNote />
+                                <p className="mt-1.5 flex items-start gap-1.5 text-[12px] text-moss">
+                                    <span aria-hidden>⏰</span>
+                                    <span>
+                                        Muốn giờ nhận/trả khác?{' '}
+                                        {zaloUrl ? (
+                                            <a
+                                                href={zaloUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="font-semibold text-grass underline"
+                                            >
+                                                Liên hệ Zalo
+                                            </a>
+                                        ) : (
+                                            'Liên hệ shop'
+                                        )}{' '}
+                                        để sắp xếp thêm.
+                                    </span>
+                                </p>
                             </div>
 
-                            {start &&
-                                end &&
-                                (checking ? (
+                            {calOpen && (
+                                <div
+                                    className="fixed inset-0 z-[150] flex items-center justify-center bg-black/45 px-4"
+                                    onClick={() => setCalOpen(false)}
+                                >
                                     <div
-                                        className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
-                                        style={{
-                                            background: '#f1f4ea',
-                                            color: '#5a6b47',
-                                        }}
+                                        className="max-h-[90vh] w-full max-w-[680px] overflow-y-auto rounded-[18px] bg-white p-5 shadow-xl"
+                                        onClick={(e) => e.stopPropagation()}
                                     >
-                                        Đang kiểm tra tồn kho…
-                                    </div>
-                                ) : avail && avail.available > 0 ? (
-                                    <div
-                                        className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
-                                        style={{
-                                            background: '#dcebc4',
-                                            color: '#3a5a1f',
-                                        }}
-                                    >
-                                        Còn đủ {avail.available} bộ combo cho
-                                        khoảng này
-                                    </div>
-                                ) : soldOut && avail ? (
-                                    /* Case 4 — combo hết một phần: món nào hết + gợi ý (PRD 5.5) */
-                                    <div
-                                        className="rounded-[10px] px-3.5 py-3 text-[13px]"
-                                        style={{ background: '#f6ddd6' }}
-                                    >
-                                        <div className="mb-1.5 font-bold text-[#b3493a]">
-                                            Combo tạm hết trong khoảng này
-                                        </div>
-                                        {avail.insufficient.map((it) => (
-                                            <div
-                                                key={it.product_id}
-                                                className="text-[#8a3328]"
-                                            >
-                                                ·{' '}
-                                                <span className="font-semibold">
-                                                    {it.name}
-                                                </span>{' '}
-                                                đã được thuê hết
-                                                {start && end
-                                                    ? ` trong ${ddmm(start)}–${ddmm(end)}`
-                                                    : ''}{' '}
-                                                (còn {it.available}, cần{' '}
-                                                {it.required})
+                                        <div className="mb-3 flex items-start justify-between gap-3">
+                                            <div>
+                                                <h2 className="text-[17px] font-extrabold text-ink">
+                                                    {rentMode === 'session'
+                                                        ? 'Chọn ngày thuê'
+                                                        : 'Chọn ngày nhận và trả'}
+                                                </h2>
+                                                <p className="mt-0.5 text-[12.5px] text-moss">
+                                                    {rentMode === 'session'
+                                                        ? 'Thuê theo buổi — bấm một ngày là xong.'
+                                                        : 'Bấm ngày nhận rồi bấm ngày trả — chọn xong lịch tự đóng.'}
+                                                </p>
                                             </div>
-                                        ))}
-                                        {avail.next_window && (
                                             <button
-                                                onClick={applyNextWindow}
-                                                className="mt-2.5 rounded-[9px] bg-white px-3 py-2 text-[12.5px] font-bold text-grass transition hover:bg-[#f1f4ea]"
+                                                onClick={() =>
+                                                    setCalOpen(false)
+                                                }
+                                                aria-label="Đóng"
+                                                className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#f1f4ea] text-[18px] text-pine transition hover:bg-[#e3e8d6]"
                                             >
-                                                Gần nhất còn đủ:{' '}
-                                                {ddmm(avail.next_window.start)}{' '}
-                                                → {ddmm(avail.next_window.end)}{' '}
-                                                — chọn khoảng này
+                                                ×
                                             </button>
-                                        )}
-                                        {avail.substitutes.length > 0 && (
-                                            <div className="mt-3 border-t border-[#eec7bc] pt-2.5">
-                                                <div className="mb-1.5 text-[12px] font-semibold text-[#8a3328]">
-                                                    Hoặc thuê lẻ món thay thế
-                                                    còn hàng:
-                                                </div>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {avail.substitutes.map(
-                                                        (s) => (
-                                                            <Link
-                                                                key={s.id}
-                                                                href={`/thiet-bi/${s.slug}`}
-                                                                className="flex items-center gap-2 rounded-[9px] bg-white px-2.5 py-1.5 text-[12.5px] font-semibold text-pine transition hover:text-grass"
-                                                            >
-                                                                {s.thumbnail ? (
-                                                                    <img
-                                                                        src={
-                                                                            s.thumbnail
-                                                                        }
-                                                                        alt=""
-                                                                        className="h-6 w-6 rounded-[6px] object-cover"
-                                                                    />
-                                                                ) : (
-                                                                    <span className="grid h-6 w-6 place-items-center rounded-[6px] bg-[#f1f4ea] text-[11px]">
-                                                                        ⛺
-                                                                    </span>
-                                                                )}
-                                                                {s.name}
-                                                                <span className="font-mono text-[11px] text-moss">
-                                                                    {money(
-                                                                        s.price_per_day,
-                                                                    )}
-                                                                    /ngày
-                                                                </span>
-                                                            </Link>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                ) : null)}
-
-                            {durationTiers.length > 0 && (
-                                <div className="mt-3 rounded-[10px] border border-[#e2e9d3] bg-[#f7faf1] px-3 py-2.5">
-                                    <div className="mb-1 text-[12px] font-semibold text-pine">
-                                        🏕️ Thuê dài ngày càng giảm
-                                    </div>
-                                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
-                                        {durationTiers.map((t) => {
-                                            const on =
-                                                tierPct === t.percent &&
-                                                days >= t.minDays;
-
-                                            return (
-                                                <span
-                                                    key={t.minDays}
-                                                    className={
-                                                        on
-                                                            ? 'font-bold text-grass'
-                                                            : 'text-moss'
-                                                    }
-                                                >
-                                                    ≥{t.minDays} ngày −
-                                                    {t.percent}%{on ? ' ✓' : ''}
-                                                </span>
-                                            );
-                                        })}
+                                        </div>
+                                        <DateRangeCalendar
+                                            start={start}
+                                            end={end}
+                                            unavailable={unavailable}
+                                            onChange={pickDates}
+                                            mode={
+                                                rentMode === 'session'
+                                                    ? 'single'
+                                                    : 'range'
+                                            }
+                                        />
                                     </div>
                                 </div>
                             )}
 
-                            <div className="mt-3.5 flex items-center justify-between gap-3">
-                                <div>
-                                    <div className="text-[12px] text-[#8a967a]">
-                                        Tạm tính{' '}
-                                        {days > 0 ? `(${days} ngày)` : ''}
+                            {/* range + qty + availability + Case 4 */}
+                            <div className="mt-4 rounded-[14px] border border-cardBorder bg-white p-4">
+                                <div className="mb-3 flex items-center justify-between gap-3">
+                                    <div>
+                                        <div className="text-[12px] text-[#8a967a]">
+                                            Khoảng thuê
+                                        </div>
+                                        <div className="font-mono text-[15px] font-bold text-ink">
+                                            {rangeText(start, end)}
+                                        </div>
                                     </div>
-                                    <div className="font-mono text-[20px] font-bold text-grass">
-                                        {money(subtotal)}
-                                    </div>
-                                    <div className="font-mono text-[11px] text-campfire">
-                                        + cọc {money(subDeposit)}
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="text-[13px] text-moss">
+                                            Số bộ
+                                        </span>
+                                        <div className="flex items-center overflow-hidden rounded-[10px] border border-cardBorder">
+                                            <button
+                                                onClick={() =>
+                                                    setQty((q) =>
+                                                        Math.max(1, q - 1),
+                                                    )
+                                                }
+                                                className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                            >
+                                                −
+                                            </button>
+                                            <span className="w-[38px] text-center font-mono font-bold">
+                                                {qty}
+                                            </span>
+                                            <button
+                                                onClick={() =>
+                                                    setQty((q) =>
+                                                        avail
+                                                            ? Math.min(
+                                                                  Math.max(
+                                                                      1,
+                                                                      avail.available,
+                                                                  ),
+                                                                  q + 1,
+                                                              )
+                                                            : q + 1,
+                                                    )
+                                                }
+                                                className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                                <button
-                                    onClick={add}
-                                    disabled={!canAdd}
-                                    className="h-[50px] rounded-control px-6 font-bold text-white transition disabled:cursor-not-allowed"
-                                    style={{
-                                        background: canAdd
-                                            ? '#557A2B'
-                                            : '#c4cfae',
-                                    }}
-                                >
-                                    {start && end
-                                        ? 'Thêm combo vào giỏ'
-                                        : 'Chọn ngày'}
-                                </button>
+
+                                {start &&
+                                    end &&
+                                    (checking ? (
+                                        <div
+                                            className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
+                                            style={{
+                                                background: '#f1f4ea',
+                                                color: '#5a6b47',
+                                            }}
+                                        >
+                                            Đang kiểm tra tồn kho…
+                                        </div>
+                                    ) : avail && avail.available > 0 ? (
+                                        <div
+                                            className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
+                                            style={{
+                                                background: '#dcebc4',
+                                                color: '#3a5a1f',
+                                            }}
+                                        >
+                                            Còn đủ {avail.available} bộ combo
+                                            cho khoảng này
+                                        </div>
+                                    ) : soldOut && avail ? (
+                                        /* Case 4 — combo hết một phần: món nào hết + gợi ý (PRD 5.5) */
+                                        <div
+                                            className="rounded-[10px] px-3.5 py-3 text-[13px]"
+                                            style={{ background: '#f6ddd6' }}
+                                        >
+                                            <div className="mb-1.5 font-bold text-[#b3493a]">
+                                                Combo tạm hết trong khoảng này
+                                            </div>
+                                            {avail.insufficient.map((it) => (
+                                                <div
+                                                    key={it.product_id}
+                                                    className="text-[#8a3328]"
+                                                >
+                                                    ·{' '}
+                                                    <span className="font-semibold">
+                                                        {it.name}
+                                                    </span>{' '}
+                                                    đã được thuê hết
+                                                    {start && end
+                                                        ? ` trong ${ddmm(start)}–${ddmm(end)}`
+                                                        : ''}{' '}
+                                                    (còn {it.available}, cần{' '}
+                                                    {it.required})
+                                                </div>
+                                            ))}
+                                            {avail.next_window && (
+                                                <button
+                                                    onClick={applyNextWindow}
+                                                    className="mt-2.5 rounded-[9px] bg-white px-3 py-2 text-[12.5px] font-bold text-grass transition hover:bg-[#f1f4ea]"
+                                                >
+                                                    Gần nhất còn đủ:{' '}
+                                                    {ddmm(
+                                                        avail.next_window.start,
+                                                    )}{' '}
+                                                    →{' '}
+                                                    {ddmm(
+                                                        avail.next_window.end,
+                                                    )}{' '}
+                                                    — chọn khoảng này
+                                                </button>
+                                            )}
+                                            {avail.substitutes.length > 0 && (
+                                                <div className="mt-3 border-t border-[#eec7bc] pt-2.5">
+                                                    <div className="mb-1.5 text-[12px] font-semibold text-[#8a3328]">
+                                                        Hoặc thuê lẻ món thay
+                                                        thế còn hàng:
+                                                    </div>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {avail.substitutes.map(
+                                                            (s) => (
+                                                                <Link
+                                                                    key={s.id}
+                                                                    href={`/thiet-bi/${s.slug}`}
+                                                                    className="flex items-center gap-2 rounded-[9px] bg-white px-2.5 py-1.5 text-[12.5px] font-semibold text-pine transition hover:text-grass"
+                                                                >
+                                                                    {s.thumbnail ? (
+                                                                        <img
+                                                                            src={
+                                                                                s.thumbnail
+                                                                            }
+                                                                            alt=""
+                                                                            className="h-6 w-6 rounded-[6px] object-cover"
+                                                                        />
+                                                                    ) : (
+                                                                        <span className="grid h-6 w-6 place-items-center rounded-[6px] bg-[#f1f4ea] text-[11px]">
+                                                                            ⛺
+                                                                        </span>
+                                                                    )}
+                                                                    {s.name}
+                                                                    <span className="font-mono text-[11px] text-moss">
+                                                                        {money(
+                                                                            s.price_per_day,
+                                                                        )}
+                                                                        /ngày
+                                                                    </span>
+                                                                </Link>
+                                                            ),
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : null)}
+
+                                {durationTiers.length > 0 &&
+                                    rentMode !== 'session' && (
+                                        <div className="mt-3 rounded-[10px] border border-[#e2e9d3] bg-[#f7faf1] px-3 py-2.5">
+                                            <div className="mb-1 text-[12px] font-semibold text-pine">
+                                                🏕️ Thuê dài ngày càng giảm
+                                            </div>
+                                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
+                                                {durationTiers.map((t) => {
+                                                    const on =
+                                                        tierPct === t.percent &&
+                                                        days >= t.minDays;
+
+                                                    return (
+                                                        <span
+                                                            key={t.minDays}
+                                                            className={
+                                                                on
+                                                                    ? 'font-bold text-grass'
+                                                                    : 'text-moss'
+                                                            }
+                                                        >
+                                                            ≥{t.minDays} ngày −
+                                                            {t.percent}%
+                                                            {on ? ' ✓' : ''}
+                                                        </span>
+                                                    );
+                                                })}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                <div className="mt-3.5 flex items-center justify-between gap-3">
+                                    <div>
+                                        <div className="text-[12px] text-[#8a967a]">
+                                            Tạm tính{' '}
+                                            {days > 0 ? `(${days} ngày)` : ''}
+                                        </div>
+                                        <div className="font-mono text-[20px] font-bold text-grass">
+                                            {money(subtotal)}
+                                        </div>
+                                        <div className="font-mono text-[11px] text-campfire">
+                                            + cọc {money(subDeposit)}
+                                        </div>
+                                    </div>
+                                    {/* Chưa chọn ngày: nút mở lịch (trước đây bị khoá xám). */}
+                                    <button
+                                        onClick={
+                                            rentMode === null
+                                                ? focusBooking
+                                                : hasRange
+                                                  ? add
+                                                  : openCalendar
+                                        }
+                                        disabled={
+                                            rentMode !== null &&
+                                            hasRange &&
+                                            !canAdd
+                                        }
+                                        className="h-[50px] rounded-control px-6 font-bold text-white transition disabled:cursor-not-allowed"
+                                        style={{
+                                            background:
+                                                canAdd ||
+                                                !hasRange ||
+                                                rentMode === null
+                                                    ? '#557A2B'
+                                                    : '#c4cfae',
+                                        }}
+                                    >
+                                        {rentMode === null
+                                            ? 'Chọn cách thuê'
+                                            : hasRange
+                                              ? 'Thêm combo vào giỏ'
+                                              : 'Chọn ngày'}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    {/* Bộ này gồm gì — điện thoại: sau khối giá + đặt thuê. */}
+                    <div className="lg:hidden">{includesCard}</div>
                 </div>
 
                 {/* Đánh giá combo (bopcamping-saeb) — cuối trang như trang sản phẩm,
@@ -1138,6 +1209,15 @@ export default function ComboDetail({
                     />
                 </section>
             </main>
+
+            <MobileBookingBar
+                watchRef={bookingRef}
+                price={bar.price}
+                note={bar.note}
+                actionLabel={bar.label}
+                onAction={bar.action}
+                disabled={bar.disabled}
+            />
 
             {/* Lightbox */}
             {lightboxOpen &&

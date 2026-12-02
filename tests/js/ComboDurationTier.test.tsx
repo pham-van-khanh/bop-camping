@@ -1,5 +1,5 @@
 import ComboDetail from '@/Pages/ComboDetail';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -83,6 +83,10 @@ const combo = {
     early_return_pct: 10,
 } as unknown as Parameters<typeof ComboDetail>[0]['combo'];
 
+/** Khối đặt thuê trong trang. Thanh đặt thuê dính đáy (MobileBookingBar, ngoài <main>)
+ *  cũng in tạm tính — tìm trong <main> để không bị trùng (bopcamping-kks0). */
+const inPage = () => within(screen.getByRole('main'));
+
 describe('bậc giảm dài ngày trên trang combo (bopcamping-4j3h)', () => {
     beforeEach(() => {
         // Ngày thuê gợi ý ở trên ghi cứng (2026-09-01). Không ghim đồng hồ thì qua ngày
@@ -111,8 +115,14 @@ describe('bậc giảm dài ngày trên trang combo (bopcamping-4j3h)', () => {
     it('tạm tính đã trừ bậc giảm, khớp với giỏ và server', () => {
         render(<ComboDetail combo={combo} />);
 
-        expect(screen.getByText('800.000đ')).toBeInTheDocument();
-        expect(screen.queryByText('1.000.000đ')).not.toBeInTheDocument();
+        expect(inPage().getByText('800.000đ')).toBeInTheDocument();
+        expect(inPage().queryByText('1.000.000đ')).not.toBeInTheDocument();
+        // Thanh đặt thuê dính đáy (điện thoại) phải nói cùng một giá với khối trong trang
+        // — sau khi khách chọn "Thuê theo ngày" (chưa chọn thì thanh mời chọn cách thuê).
+        fireEvent.click(screen.getByRole('radio', { name: /Thuê theo ngày/ }));
+        const bar = screen.getByRole('region', { name: 'Đặt thuê nhanh' });
+        expect(bar).toHaveTextContent('800.000đ');
+        expect(bar).not.toHaveTextContent('1.000.000đ');
     });
 
     it('hiện bảng bậc giảm để khách biết thuê thêm ngày thì rẻ hơn', () => {
@@ -167,6 +177,6 @@ describe('bậc giảm dài ngày trên trang combo (bopcamping-4j3h)', () => {
     it('tiền cọc không bị trừ bậc giảm', () => {
         render(<ComboDetail combo={combo} />);
 
-        expect(screen.getByText(/\+ cọc 400\.000đ/)).toBeInTheDocument();
+        expect(inPage().getByText(/\+ cọc 400\.000đ/)).toBeInTheDocument();
     });
 });

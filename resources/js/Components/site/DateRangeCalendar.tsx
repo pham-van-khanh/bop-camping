@@ -52,6 +52,11 @@ type Props = {
      * hiện làm khách tưởng có ngày hết hàng. Mặc định true để 5 chỗ đang dùng không đổi.
      */
     showUnavailableLegend?: boolean;
+    /**
+     * 'single' = thuê theo buổi (bopcamping-ir2y): bấm MỘT ngày là xong, ngày trả = ngày
+     * nhận → onChange(iso, iso). Mặc định 'range' (ngày nhận → ngày trả) như cũ.
+     */
+    mode?: 'range' | 'single';
 };
 
 export default function DateRangeCalendar({
@@ -61,6 +66,7 @@ export default function DateRangeCalendar({
     onChange,
     size = 'md',
     showUnavailableLegend = true,
+    mode = 'range',
 }: Props) {
     const sz = SIZES[size];
     const now = new Date();
@@ -77,6 +83,7 @@ export default function DateRangeCalendar({
     };
 
     const click = (iso: string) => {
+        if (mode === 'single') return onChange(iso, iso);
         if (!start || (start && end)) onChange(iso, null);
         else if (iso < start) onChange(iso, null);
         else onChange(start, iso);
@@ -94,7 +101,9 @@ export default function DateRangeCalendar({
         <div className="rounded-card border border-cardBorder bg-card p-[18px]">
             <div className="mb-3.5 flex items-center justify-between">
                 <div className={`${sz.title} font-bold text-ink`}>
-                    Chọn ngày nhận và trả
+                    {mode === 'single'
+                        ? 'Chọn ngày thuê'
+                        : 'Chọn ngày nhận và trả'}
                 </div>
                 <div className="flex gap-1.5">
                     <button
@@ -206,13 +215,15 @@ export default function DateRangeCalendar({
                     />
                     Đã chọn
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                    <span
-                        className="h-[11px] w-[11px] rounded-[4px]"
-                        style={{ background: '#dbe6c4' }}
-                    />
-                    Trong khoảng
-                </span>
+                {mode === 'range' && (
+                    <span className="inline-flex items-center gap-1.5">
+                        <span
+                            className="h-[11px] w-[11px] rounded-[4px]"
+                            style={{ background: '#dbe6c4' }}
+                        />
+                        Trong khoảng
+                    </span>
+                )}
                 {showUnavailableLegend && (
                     <span className="inline-flex items-center gap-1.5">
                         <span

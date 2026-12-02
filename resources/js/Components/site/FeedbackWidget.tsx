@@ -40,7 +40,7 @@ export default function FeedbackWidget() {
                 onClick={() => setOpen(true)}
                 aria-label="Gửi góp ý"
                 title="Gửi góp ý cho BỐP CAMPING"
-                className="fixed bottom-5 right-5 z-[80] flex h-12 items-center gap-2 rounded-pill bg-pine px-4 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-grass"
+                className="fixed bottom-[calc(20px+var(--float-offset,0px))] right-5 z-[80] flex h-12 items-center gap-2 rounded-pill bg-pine px-4 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-grass"
             >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path
