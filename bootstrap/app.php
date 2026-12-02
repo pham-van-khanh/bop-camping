@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureShipper;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RecordVisit;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -33,6 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
             CaptureAttribution::class,
             // Thống kê truy cập nội bộ (visit_events) — đứng SAU CaptureAttribution.
             RecordVisit::class,
+            // Header bảo mật cơ bản (HSTS, nosniff, X-Frame-Options...) — bopcamping-18s4.
+            SecurityHeaders::class,
         ]);
 
         $middleware->alias([
