@@ -68,3 +68,35 @@ Feature (PHPUnit): thêm lẻ · đổi SL · bỏ món · thêm/bớt combo · 
 mình · chặn đơn đã xác nhận (khách) / đã giao (admin) · không cho bỏ hết · giữ giá cũ · scale
 voucher % + bỏ voucher dưới min_order · đơn con tính lại cha · khách sửa đơn người khác → 403 ·
 gửi mail.
+
+## Bổ sung — Thuê trải nghiệm (bopcamping-8v5k, 02/12/2026)
+
+Chủ shop muốn cho khách thuê thử một số món, giá tự đặt (mặc định 0đ). Đã chốt:
+
+| Câu hỏi | Chốt |
+|---|---|
+| Ai thêm / sửa giá | **Chỉ admin**, ở trang Sửa món (tab "Trải nghiệm"). Khách chỉ xem. |
+| Giá nhập là gì | **Giá cả đợt cho 1 món** — không nhân số ngày. Đổi lịch đơn: giá giữ nguyên. |
+| Cọc | **Admin tự nhập**, mặc định = cọc của sản phẩm. |
+| Chọn SP nào | **Mọi SP, kể cả đang ẩn trên web** (vẫn phải phục vụ ở cửa hàng của đơn). |
+
+Luật:
+
+- Lưu là dòng `order_items` riêng: `is_trial = true`, `trial_price` (giá cả đợt / 1 món),
+  `trial_deposit` (cọc / 1 món), `subtotal = trial_price × quantity`, `price_per_day = 0`.
+  Cùng SP có thể vừa là món thường vừa là món trải nghiệm — hai dòng tách biệt.
+- **Tồn kho tính chung** với món thường theo SP (AvailabilityService đếm mọi dòng).
+- **Không áp voucher**: nền giảm giá (scale %, `min_order_amount`, trần %) chỉ tính phần
+  không phải trải nghiệm — ở cả sửa món lẫn đổi lịch.
+- Đơn phải còn ít nhất 1 món **thường** — không để đơn chỉ còn món trải nghiệm.
+- Khách tự sửa đơn: dòng trải nghiệm giữ nguyên; trường `trials` khách gửi lên bị bỏ qua.
+- "Đặt lại" (khách) bỏ qua món trải nghiệm.
+- Hiển thị nhãn "Trải nghiệm" ở: trang đơn admin (khối riêng), tài khoản khách, tra cứu đơn,
+  mail (giá "/món cả đợt"), hợp đồng (dòng "… (thuê trải nghiệm)", đơn giá/ngày = giá cả đợt ÷
+  số ngày), lịch giao/tin nhắn shipper.
+
+Hạn chế đã biết: đơn con của đơn gộp — `ParentOrderTotals` scale voucher % của cha theo tổng
+thuê các con, nên giá trải nghiệm > 0 trên đơn con vẫn làm phần giảm của cha nhích theo.
+Hiếm (đơn gộp + món trải nghiệm có giá), ghi vào bopcamping-ovv7.
+
+Test: `tests/Feature/OrderTrialItemsTest.php` (10 test) + `tests/js/OrderItemsEditor.test.tsx`.

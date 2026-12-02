@@ -203,7 +203,8 @@ class AccountController extends Controller
 
         foreach ($order->items->whereNull('combo_group_uuid') as $item) {
             $groups[] = [
-                'kind' => 'product',
+                // Món shop cho thuê trải nghiệm (bopcamping-8v5k) — FE gắn nhãn riêng.
+                'kind' => $item->is_trial ? 'trial' : 'product',
                 'name' => $item->product?->name ?? '(sản phẩm đã xoá)',
                 'quantity' => (int) $item->quantity,
                 'days' => (int) $item->days,
@@ -261,6 +262,9 @@ class AccountController extends Controller
         $productQty = []; // product_id => tổng qty thuê lẻ
         $comboUuids = []; // combo_id => set uuid (số bộ)
         foreach ($order->items as $item) {
+            if ($item->is_trial) {
+                continue; // món shop cho thuê trải nghiệm (bopcamping-8v5k) — khách không tự đặt lại
+            }
             if ($item->combo_group_uuid !== null) {
                 $comboUuids[$item->combo_id][$item->combo_group_uuid] = true;
             } else {

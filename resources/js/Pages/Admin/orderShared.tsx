@@ -26,12 +26,18 @@ export type OrderItem = {
     combo_group_uuid: string | null;
     combo_name: string | null;
     allocated_price: number | null;
+    // Thuê trải nghiệm (bopcamping-8v5k): giá CẢ ĐỢT + cọc cho 1 món do admin đặt.
+    is_trial: boolean;
+    trial_price: number | null;
+    trial_deposit: number | null;
 };
 
-// Nhóm items chi tiết đơn: mỗi combo_group_uuid = 1 khối combo, còn lại là dòng lẻ.
+// Nhóm items chi tiết đơn: mỗi combo_group_uuid = 1 khối combo, món trải nghiệm gom 1 khối
+// cuối bảng, còn lại là dòng lẻ.
 export type ItemGroup = {
     key: string;
     combo: string | null;
+    trial?: boolean;
     items: OrderItem[];
 };
 
@@ -193,8 +199,16 @@ export const NEXT_STATUSES: Record<string, string[]> = {
 export function groupItems(items: OrderItem[]): ItemGroup[] {
     const groups: ItemGroup[] = [];
     const byUuid = new Map<string, ItemGroup>();
+    const trial: ItemGroup = {
+        key: 'trial',
+        combo: null,
+        trial: true,
+        items: [],
+    };
     items.forEach((it, i) => {
-        if (it.combo_group_uuid) {
+        if (it.is_trial) {
+            trial.items.push(it);
+        } else if (it.combo_group_uuid) {
             let g = byUuid.get(it.combo_group_uuid);
             if (!g) {
                 g = {
@@ -210,7 +224,48 @@ export function groupItems(items: OrderItem[]): ItemGroup[] {
             groups.push({ key: `single-${i}`, combo: null, items: [it] });
         }
     });
-    return groups;
+    return trial.items.length > 0 ? [...groups, trial] : groups;
+}
+
+/** Khối "Thuê trải nghiệm" trong bảng thiết bị — giá cả đợt, không nhân ngày. */
+function TrialItemRows({ items }: { items: OrderItem[] }) {
+    return (
+        <>
+            <tr
+                className="border-t border-[#eef2e3]"
+                style={{ background: '#fbf8ef' }}
+            >
+                <td className="px-3 py-2" colSpan={3}>
+                    <span className="mr-1.5 rounded-pill bg-[#b8863f] px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-white">
+                        TRẢI NGHIỆM
+                    </span>
+                    <span className="font-bold text-pine">
+                        Thuê trải nghiệm
+                    </span>
+                    <span className="ml-1.5 text-[11px] text-moss">
+                        giá cả đợt, không áp voucher
+                    </span>
+                </td>
+            </tr>
+            {items.map((item, i) => (
+                <tr key={i} className="border-t border-[#f3f7ec]">
+                    <td className="py-1.5 pl-7 pr-3 text-ink">
+                        {item.name}
+                        <div className="text-[11px] text-moss">
+                            {money(item.trial_price ?? 0)}/món cả đợt · cọc{' '}
+                            {money(item.trial_deposit ?? 0)}/món
+                        </div>
+                    </td>
+                    <td className="px-3 py-1.5 text-center text-moss">
+                        {item.quantity} · cả đợt
+                    </td>
+                    <td className="px-3 py-1.5 text-right font-mono font-bold text-ink">
+                        {money(item.subtotal)}
+                    </td>
+                </tr>
+            ))}
+        </>
+    );
 }
 
 /** Nhãn buổi kèm giờ theo setting shop; null nếu đơn không có buổi (nhiều ngày). */
@@ -788,7 +843,11 @@ function DatesChanger({
         newDays > 0
             ? order.items.reduce(
                   (sum, it) =>
-                      sum + Math.round((it.subtotal * newDays) / oldDays),
+                      sum +
+                      // Món trải nghiệm: giá cả đợt, đổi lịch không đổi giá.
+                      (it.is_trial
+                          ? it.subtotal
+                          : Math.round((it.subtotal * newDays) / oldDays)),
                   0,
               )
             : 0;
@@ -1237,7 +1296,12 @@ export function OrderDetailPanel({
                         </thead>
                         <tbody>
                             {groupItems(order.items).map((g) =>
-                                g.combo === null ? (
+                                g.trial ? (
+                                    <TrialItemRows
+                                        key={g.key}
+                                        items={g.items}
+                                    />
+                                ) : g.combo === null ? (
                                     <tr
                                         key={g.key}
                                         className="border-t border-[#eef2e3]"
@@ -1390,10 +1454,13 @@ export function OrderDetailPanel({
                         const grossRental = order.items.reduce(
                             (s, it) =>
                                 s +
-                                (it.combo_group_uuid
-                                    ? (it.allocated_price ?? it.price_per_day)
-                                    : it.price_per_day * it.quantity) *
-                                    it.days,
+                                (it.is_trial
+                                    ? it.subtotal
+                                    : (it.combo_group_uuid
+                                          ? (it.allocated_price ??
+                                            it.price_per_day)
+                                          : it.price_per_day * it.quantity) *
+                                      it.days),
                             0,
                         );
                         const durSaved = grossRental - order.total_price;

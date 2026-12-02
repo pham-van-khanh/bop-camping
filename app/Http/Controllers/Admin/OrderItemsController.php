@@ -15,7 +15,8 @@ use Inertia\Response;
 use RuntimeException;
 
 /**
- * Admin sửa món của đơn chưa giao (bopcamping-3oky): thêm sản phẩm/combo, đổi SL, bỏ món.
+ * Admin sửa món của đơn chưa giao (bopcamping-3oky): thêm sản phẩm/combo, đổi SL, bỏ món,
+ * và thêm/sửa món THUÊ TRẢI NGHIỆM với giá + cọc tự đặt (bopcamping-8v5k — chỉ admin).
  * Logic ở OrderItemsEditor; controller chỉ lo quyền (middleware admin), trang và mail.
  */
 class OrderItemsController extends Controller
@@ -32,7 +33,7 @@ class OrderItemsController extends Controller
                 ->withErrors(['items' => 'Chỉ sửa món được đơn chưa giao (chờ xác nhận / đã xác nhận), trên từng đợt nếu là đơn gộp.']);
         }
 
-        return Inertia::render('Admin/Orders/EditItems', $this->presenter->props($order) + [
+        return Inertia::render('Admin/Orders/EditItems', $this->presenter->props($order, forAdmin: true) + [
             'back_url' => route('admin.orders.show', $order),
             'submit_url' => route('admin.orders.items.update', $order),
         ]);
@@ -43,7 +44,7 @@ class OrderItemsController extends Controller
         [$items, $combos] = $request->lines();
 
         try {
-            $changes = $this->editor->edit($order, $items, $combos, OrderItemsEditor::ADMIN_EDITABLE);
+            $changes = $this->editor->edit($order, $items, $combos, OrderItemsEditor::ADMIN_EDITABLE, $request->trialLines());
         } catch (RuntimeException $e) {
             return back()->withErrors(['items' => $e->getMessage()]);
         }

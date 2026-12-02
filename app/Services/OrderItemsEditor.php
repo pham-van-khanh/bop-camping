@@ -24,6 +24,9 @@ use RuntimeException;
  *  - Món cũ GIỮ giá đã chốt lúc đặt (price_per_day / allocated_price + % giảm đã lưu).
  *  - Món/combo mới lấy giá hiện tại qua RentalPricingService (nguồn chân lý).
  *  - Tồn kho qua AvailabilityService, loại chính đơn này; chỉ kiểm món có nhu cầu TĂNG.
+ *  - Món THUÊ TRẢI NGHIỆM (bopcamping-8v5k, chỉ admin): SP bất kỳ kể cả đang ẩn, giá CẢ ĐỢT
+ *    + cọc cho 1 món do admin đặt (mặc định 0đ / cọc SP). Vẫn giữ kho như món thường, nhưng
+ *    KHÔNG tính vào nền voucher/trần giảm — giá đó là giá chốt riêng.
  *
  * Lỗi nghiệp vụ ném RuntimeException với câu hiển thị được cho người dùng.
  */
@@ -64,12 +67,13 @@ class OrderItemsEditor
      * @param  array<int,array{product_id:int,quantity:int}>  $itemLines  SL cuối của từng sản phẩm lẻ
      * @param  array<int,array{combo_id:int,quantity:int}>  $comboLines  số suất cuối của từng combo
      * @param  array<int,string>  $allowedStatuses
+     * @param  array<int,array{product_id:int,quantity:int,price:int,deposit:int}>|null  $trialLines  món thuê trải nghiệm (chỉ admin); null = không đụng tới
      * @return array<int,string> danh sách thay đổi, dạng câu ngắn ("+2 Lều 4P", "Bếp gas: 1 → 3").
      *                           Rỗng = không có gì thay đổi (không ghi gì).
      *
      * @throws RuntimeException
      */
-    public function edit(Order $order, array $itemLines, array $comboLines, array $allowedStatuses): array
+    public function edit(Order $order, array $itemLines, array $comboLines, array $allowedStatuses, ?array $trialLines = null): array
     {
         if ($order->is_parent) {
             throw new RuntimeException('Đơn gộp: sửa món trên từng đợt (đơn con).');
@@ -81,7 +85,9 @@ class OrderItemsEditor
             throw new RuntimeException('Đơn phải còn ít nhất 1 món. Muốn bỏ hết thì huỷ đơn.');
         }
 
-        $changes = DB::transaction(function () use ($order, $wantItems, $wantCombos, $allowedStatuses) {
+        $wantTrials = $trialLines === null ? null : $this->trialsBy($trialLines);
+
+        $changes = DB::transaction(function () use ($order, $wantItems, $wantCombos, $wantTrials, $allowedStatuses) {
             // Khoá đơn + đọc lại trạng thái: admin vừa bấm xác nhận thì khách không sửa lọt.
             $locked = Order::whereKey($order->id)->lockForUpdate()->first();
             if (! $locked || ! in_array($locked->status, $allowedStatuses, true)) {
@@ -89,7 +95,7 @@ class OrderItemsEditor
             }
             $locked->load('items.product', 'serviceLocation');
 
-            return $this->apply($locked, $wantItems, $wantCombos);
+            return $this->apply($locked, $wantItems, $wantCombos, $wantTrials);
         });
 
         if ($changes !== [] && $order->parent_id) {
@@ -105,12 +111,15 @@ class OrderItemsEditor
     /**
      * @param  array<int,int>  $wantItems  product_id => qty
      * @param  array<int,int>  $wantCombos  combo_id => số suất
+     * @param  array<int,array{qty:int,price:int,deposit:int}>|null  $wantTrials  null = giữ nguyên
      * @return array<int,string>
      */
-    private function apply(Order $order, array $wantItems, array $wantCombos): array
+    private function apply(Order $order, array $wantItems, array $wantCombos, ?array $wantTrials): array
     {
+        /** @var Collection<int,OrderItem> $trialItems */
+        $trialItems = $order->items->filter(fn (OrderItem $i) => $i->is_trial)->values();
         /** @var Collection<int,OrderItem> $loose */
-        $loose = $order->items->whereNull('combo_id')->values();
+        $loose = $order->items->whereNull('combo_id')->reject(fn (OrderItem $i) => $i->is_trial)->values();
         /** @var Collection<int,OrderItem> $comboItems */
         $comboItems = $order->items->whereNotNull('combo_id')->values();
 
@@ -118,15 +127,27 @@ class OrderItemsEditor
         // Suất combo = một combo_group_uuid (dữ liệu cũ thiếu uuid → mỗi dòng là một suất).
         $instances = $comboItems->groupBy(fn (OrderItem $i) => $i->combo_id.'|'.($i->combo_group_uuid ?? 'item-'.$i->id));
         $haveCombos = $instances->groupBy(fn ($g) => (int) $g->first()->combo_id)->map->count()->all();
+        $haveTrials = $trialItems->groupBy('product_id')->map(fn ($g) => [
+            'qty' => (int) $g->sum('quantity'),
+            'price' => (int) $g->first()->trial_price,
+            'deposit' => (int) $g->first()->trial_deposit,
+        ])->all();
+        $wantTrials ??= $haveTrials;
 
         // Món MỚI phải còn cho thuê; món đã có trong đơn thì cho giữ / đổi SL dù đã ẩn.
         $newProductIds = array_keys(array_filter($wantItems, fn ($q, $id) => $q > 0 && ! isset($haveItems[$id]), ARRAY_FILTER_USE_BOTH));
-        $products = Product::whereIn('id', array_merge(array_keys($wantItems), array_keys($haveItems)))
+        $products = Product::whereIn('id', array_merge(array_keys($wantItems), array_keys($haveItems), array_keys($wantTrials), array_keys($haveTrials)))
             ->with('serviceLocations')->get()->keyBy('id');
         foreach ($newProductIds as $id) {
             $p = $products->get($id);
             if (! $p || $p->status !== 'active') {
                 throw new RuntimeException('Có sản phẩm không còn cho thuê — tải lại trang rồi chọn lại giúp nhé.');
+            }
+        }
+        // Trải nghiệm: SP đang ẩn vẫn được, chỉ cần còn tồn tại.
+        foreach (array_keys($wantTrials) as $id) {
+            if (! $products->has($id)) {
+                throw new RuntimeException('Có sản phẩm trải nghiệm đã bị xoá — tải lại trang rồi chọn lại giúp nhé.');
             }
         }
 
@@ -144,9 +165,15 @@ class OrderItemsEditor
             }
         }
 
-        $this->assertStock($order, $haveItems, $wantItems, $haveCombos, $wantCombos, $instances, $combos, $products);
+        $this->assertStock(
+            $order,
+            $this->addQty($haveItems, array_map(fn ($t) => $t['qty'], $haveTrials)),
+            $this->addQty($wantItems, array_map(fn ($t) => $t['qty'], $wantTrials)),
+            $haveCombos, $wantCombos, $instances, $combos, $products,
+        );
 
-        $oldTotal = (int) $order->total_price;
+        // Nền giảm giá KHÔNG gồm món trải nghiệm (giá chốt riêng, không áp voucher).
+        $oldTotal = (int) $order->total_price - (int) $trialItems->sum('subtotal');
         $oldRegular = (int) $loose->sum('subtotal');
         $depositDelta = 0;
         $changes = [];
@@ -212,13 +239,67 @@ class OrderItemsEditor
             };
         }
 
+        // ── Thuê trải nghiệm (giá cả đợt + cọc / 1 món do admin đặt) ──────────────────
+        foreach (array_unique(array_merge(array_keys($haveTrials), array_keys($wantTrials))) as $pid) {
+            $have = $haveTrials[$pid] ?? null;
+            $want = $wantTrials[$pid] ?? null;
+            if ($have == $want) {
+                continue;
+            }
+            $name = ($products->get($pid)?->name ?? '(sản phẩm đã xoá)').' (trải nghiệm)';
+            $depositDelta += ($want ? $want['qty'] * $want['deposit'] : 0) - ($have ? $have['qty'] * $have['deposit'] : 0);
+            $lines = $trialItems->where('product_id', $pid)->values();
+
+            if ($want === null) {
+                $lines->each->delete();
+                $changes[] = "Bỏ {$name} (×{$have['qty']})";
+
+                continue;
+            }
+            $fields = [
+                'quantity' => $want['qty'],
+                'subtotal' => $want['price'] * $want['qty'],
+                'trial_price' => $want['price'],
+                'trial_deposit' => $want['deposit'],
+            ];
+            if ($have === null) {
+                $order->items()->create($fields + [
+                    'product_id' => $pid,
+                    'is_trial' => true,
+                    // Giá cả đợt nằm ở trial_price; price_per_day = 0 để không công thức "giá/ngày" nào tính ra tiền.
+                    'price_per_day' => 0,
+                    'days' => $order->days,
+                    'start_date' => $order->start_date,
+                    'end_date' => $order->end_date,
+                    'duration_discount_percent' => 0,
+                ]);
+                $changes[] = "+{$want['qty']} {$name}, giá ".$this->vnd($want['price']).' cả đợt';
+
+                continue;
+            }
+            $lines->slice(1)->each->delete();
+            $lines->first()->update($fields);
+            $parts = [];
+            if ($have['qty'] !== $want['qty']) {
+                $parts[] = "{$have['qty']} → {$want['qty']}";
+            }
+            if ($have['price'] !== $want['price']) {
+                $parts[] = 'giá '.$this->vnd($have['price']).' → '.$this->vnd($want['price']);
+            }
+            if ($have['deposit'] !== $want['deposit']) {
+                $parts[] = 'cọc '.$this->vnd($have['deposit']).' → '.$this->vnd($want['deposit']);
+            }
+            $changes[] = "{$name}: ".implode(', ', $parts);
+        }
+
         if ($changes === []) {
             return [];
         }
 
         $items = $order->items()->get();
+        $newTrial = (int) $items->filter(fn (OrderItem $i) => $i->is_trial)->sum('subtotal');
         $newTotal = (int) $items->sum('subtotal');
-        $newRegular = (int) $items->whereNull('combo_id')->sum('subtotal');
+        $newRegular = (int) $items->whereNull('combo_id')->reject(fn (OrderItem $i) => $i->is_trial)->sum('subtotal');
 
         $update = [
             'total_price' => $newTotal,
@@ -227,7 +308,7 @@ class OrderItemsEditor
         // Đơn con: dòng giảm là 'parent_alloc' — để ParentOrderTotals tính lại ở CHA.
         if (! $order->parent_id) {
             [$update['discount_total'], $update['discount_breakdown']] =
-                $this->rescaleDiscount($order, $oldTotal, $newTotal, $oldRegular, $newRegular);
+                $this->rescaleDiscount($order, $oldTotal, $newTotal - $newTrial, $oldRegular, $newRegular);
         }
         $order->update($update);
 
@@ -340,6 +421,27 @@ class OrderItemsEditor
         return $deposit;
     }
 
+    private function vnd(int $amount): string
+    {
+        return number_format($amount, 0, ',', '.').'đ';
+    }
+
+    /**
+     * Cộng SL theo product_id của hai bảng (lẻ + trải nghiệm) — tồn kho tính chung theo SP.
+     *
+     * @param  array<int,int>  $a
+     * @param  array<int,int>  $b
+     * @return array<int,int>
+     */
+    private function addQty(array $a, array $b): array
+    {
+        foreach ($b as $pid => $qty) {
+            $a[$pid] = ($a[$pid] ?? 0) + $qty;
+        }
+
+        return $a;
+    }
+
     /** Thành tiền theo giá + % giảm ĐÃ CHỐT (không tra lại bậc giảm hiện tại). */
     private function lockedNet(int $perDay, int $qty, int $days, float $percent): int
     {
@@ -423,5 +525,27 @@ class OrderItemsEditor
         }
 
         return array_filter($out, fn (int $q) => $q > 0);
+    }
+
+    /**
+     * Dòng trải nghiệm → [product_id => {qty, price, deposit}]; trùng SP thì cộng SL, giá/cọc
+     * lấy dòng sau. Bỏ dòng SL ≤ 0.
+     *
+     * @param  array<int,array<string,int>>  $lines
+     * @return array<int,array{qty:int,price:int,deposit:int}>
+     */
+    private function trialsBy(array $lines): array
+    {
+        $out = [];
+        foreach ($lines as $line) {
+            $id = (int) $line['product_id'];
+            $out[$id] = [
+                'qty' => ($out[$id]['qty'] ?? 0) + max(0, (int) $line['quantity']),
+                'price' => max(0, (int) ($line['price'] ?? 0)),
+                'deposit' => max(0, (int) ($line['deposit'] ?? 0)),
+            ];
+        }
+
+        return array_filter($out, fn (array $t) => $t['qty'] > 0);
     }
 }

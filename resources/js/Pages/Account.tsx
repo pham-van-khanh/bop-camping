@@ -22,9 +22,10 @@ import type { PageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 
-// Dòng hiển thị trong đơn: thuê lẻ, hoặc combo đã gộp (children = món trong 1 bộ).
+// Dòng hiển thị trong đơn: thuê lẻ, combo đã gộp (children = món trong 1 bộ), hoặc món
+// shop cho thuê trải nghiệm (bopcamping-8v5k).
 type OrderGroup = {
-    kind: 'product' | 'combo';
+    kind: 'product' | 'combo' | 'trial';
     name: string;
     quantity: number;
     days: number;
@@ -791,6 +792,17 @@ function OrderDetail({
                                             }}
                                         >
                                             Combo
+                                        </span>
+                                    )}
+                                    {g.kind === 'trial' && (
+                                        <span
+                                            className="mr-1.5 rounded-pill px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em]"
+                                            style={{
+                                                background: '#f6efd8',
+                                                color: '#6b5a2e',
+                                            }}
+                                        >
+                                            Trải nghiệm
                                         </span>
                                     )}
                                     {g.name}{' '}

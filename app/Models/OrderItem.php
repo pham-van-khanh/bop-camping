@@ -21,6 +21,9 @@ class OrderItem extends Model
         'duration_discount_percent',
         'allocated_price',
         'allocated_deposit',
+        'is_trial',
+        'trial_price',
+        'trial_deposit',
     ];
 
     protected $casts = [
@@ -33,6 +36,9 @@ class OrderItem extends Model
         'duration_discount_percent' => 'decimal:2',
         'allocated_price' => 'integer',
         'allocated_deposit' => 'integer',
+        'is_trial' => 'boolean',
+        'trial_price' => 'integer',
+        'trial_deposit' => 'integer',
     ];
 
     public function order(): BelongsTo

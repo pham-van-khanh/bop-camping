@@ -247,6 +247,10 @@ class OrderController extends Controller
                 'combo_group_uuid' => $i->combo_group_uuid,
                 'combo_name' => $i->combo_id ? ($i->combo?->name ?? 'Combo (đã xoá)') : null,
                 'allocated_price' => $i->allocated_price !== null ? (int) $i->allocated_price : null,
+                // Thuê trải nghiệm (bopcamping-8v5k): giá cả đợt + cọc / 1 món do admin đặt.
+                'is_trial' => (bool) $i->is_trial,
+                'trial_price' => $i->is_trial ? (int) $i->trial_price : null,
+                'trial_deposit' => $i->is_trial ? (int) $i->trial_deposit : null,
             ]),
             'vouchers' => $o->vouchers->map(fn ($v) => [
                 'code' => $v->code,
@@ -378,10 +382,17 @@ class OrderController extends Controller
             // dài ngày được tái xác định theo newDays (KHÔNG scale tuyến tính, vì % bậc đổi theo
             // ngày). Combo dùng allocated_price (đã gồm qty); lẻ dùng price_per_day × qty.
             $newTotal = 0;
+            $trialTotal = 0;
             foreach ($order->items as $item) {
-                $line = $item->combo_id
-                    ? $this->pricing->priceLine((int) $item->allocated_price, 1, $newDays)
-                    : $this->pricing->priceLine((int) $item->price_per_day, (int) $item->quantity, $newDays);
+                $line = match (true) {
+                    // Thuê trải nghiệm (bopcamping-8v5k): giá CẢ ĐỢT admin đặt — đổi lịch không đổi giá.
+                    (bool) $item->is_trial => ['net' => (int) $item->subtotal, 'percent' => 0],
+                    $item->combo_id !== null => $this->pricing->priceLine((int) $item->allocated_price, 1, $newDays),
+                    default => $this->pricing->priceLine((int) $item->price_per_day, (int) $item->quantity, $newDays),
+                };
+                if ($item->is_trial) {
+                    $trialTotal += $line['net'];
+                }
                 $item->update([
                     'days' => $newDays,
                     // Đổi lịch cấp ĐƠN → mọi món về cùng khoảng mới (bopcamping-u1nb).
@@ -395,7 +406,8 @@ class OrderController extends Controller
 
             // Giảm giá theo tổng thuê mới: dòng % scale theo ngày, dòng tiền cố định giữ nguyên,
             // rồi áp LẠI trần % giá trị đơn (van an toàn) trên tổng mới — không vượt tổng, không âm.
-            [$discountTotal, $breakdown] = $this->rescaleDiscount($order, $oldDays, $newDays, $newTotal);
+            // Trần % tính trên phần áp được giảm — món trải nghiệm không nằm trong nền giảm.
+            [$discountTotal, $breakdown] = $this->rescaleDiscount($order, $oldDays, $newDays, $newTotal - $trialTotal);
 
             $order->update([
                 'start_date' => $start,
