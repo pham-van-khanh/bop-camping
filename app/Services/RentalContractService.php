@@ -151,6 +151,23 @@ class RentalContractService
 
         // Duyệt theo thứ tự món trong đơn để bảng hợp đồng giống màn admin.
         foreach ($items as $item) {
+            // Thuê trải nghiệm (bopcamping-8v5k): dòng riêng, thành tiền = giá cả đợt admin đặt;
+            // đơn giá/ngày suy ra từ đó để khớp cột "Đơn giá thuê/ngày".
+            if ($item->is_trial) {
+                $key = 't'.$item->product_id;
+                $rows[$key] ??= [
+                    'name' => ($item->product?->name ?? '(sản phẩm đã xoá)').' (thuê trải nghiệm)',
+                    'is_combo' => false,
+                    'quantity' => 0,
+                    'line_total' => 0,
+                    'unit_price' => (int) round((int) $item->trial_price / max(1, (int) $item->days)),
+                ];
+                $rows[$key]['quantity'] += (int) $item->quantity;
+                $rows[$key]['line_total'] += (int) $item->subtotal;
+
+                continue;
+            }
+
             if ($item->combo_group_uuid === null) {
                 $key = 'p'.$item->product_id;
                 $line = $halfDay

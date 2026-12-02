@@ -26,6 +26,21 @@ class UpdateOrderItemsRequest extends FormRequest
             'combos' => ['nullable', 'array', 'max:20'],
             'combos.*.combo_id' => ['required', 'integer', 'exists:combos,id'],
             'combos.*.quantity' => ['required', 'integer', 'min:0', 'max:10'],
+            // Thuê trải nghiệm (bopcamping-8v5k) — chỉ controller admin đọc; khách gửi lên cũng bị bỏ qua.
+            'trials' => ['nullable', 'array', 'max:30'],
+            'trials.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'trials.*.quantity' => ['required', 'integer', 'min:0', 'max:99'],
+            'trials.*.price' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'trials.*.deposit' => ['required', 'integer', 'min:0', 'max:100000000'],
+        ];
+    }
+
+    /** @return array<string,string> */
+    public function messages(): array
+    {
+        return [
+            'trials.*.price.*' => 'Giá thuê trải nghiệm phải là số tiền từ 0đ trở lên.',
+            'trials.*.deposit.*' => 'Tiền cọc món trải nghiệm phải là số tiền từ 0đ trở lên.',
         ];
     }
 
@@ -35,5 +50,15 @@ class UpdateOrderItemsRequest extends FormRequest
         $data = $this->validated();
 
         return [$data['items'] ?? [], $data['combos'] ?? []];
+    }
+
+    /**
+     * Trạng thái cuối của món trải nghiệm; null = request không gửi trường này → giữ nguyên.
+     *
+     * @return array<int,array{product_id:int,quantity:int,price:int,deposit:int}>|null
+     */
+    public function trialLines(): ?array
+    {
+        return $this->has('trials') ? ($this->validated()['trials'] ?? []) : null;
     }
 }

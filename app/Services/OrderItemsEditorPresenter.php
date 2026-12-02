@@ -13,6 +13,9 @@ use App\Models\Product;
  * Số còn cho thuê chỉ để HIỂN THỊ (giới hạn nút +); lúc lưu OrderItemsEditor kiểm lại chính xác.
  * Giá xem trước: món cũ theo giá đã chốt, món mới theo giá hiện tại + % giảm theo số ngày
  * của đơn — cùng công thức server sẽ tính, nên con số khách thấy khớp con số sau khi lưu.
+ *
+ * Thuê trải nghiệm (bopcamping-8v5k): `trials` = món trải nghiệm đang có (khách cũng thấy, chỉ
+ * xem); `trial_products` = danh mục để admin chọn thêm — MỌI SP kể cả đang ẩn, chỉ gửi cho admin.
  */
 class OrderItemsEditorPresenter
 {
@@ -22,21 +25,25 @@ class OrderItemsEditorPresenter
     ) {}
 
     /** @return array<string,mixed> */
-    public function props(Order $order): array
+    public function props(Order $order, bool $forAdmin = false): array
     {
         $order->loadMissing('items.product', 'items.combo', 'serviceLocation');
         $location = $order->serviceLocation;
         $days = $order->days;
         $halfDay = $order->is_half_day && $days === 1;
 
-        $loose = $order->items->whereNull('combo_id');
+        $trialItems = $order->items->filter(fn (OrderItem $i) => $i->is_trial);
+        $loose = $order->items->whereNull('combo_id')->reject(fn (OrderItem $i) => $i->is_trial);
         $comboItems = $order->items->whereNotNull('combo_id');
         $haveProduct = $loose->groupBy('product_id')->map(fn ($g) => (int) $g->sum('quantity'));
         $instances = $comboItems->groupBy(fn (OrderItem $i) => $i->combo_id.'|'.($i->combo_group_uuid ?? 'item-'.$i->id));
         $haveCombo = $instances->groupBy(fn ($g) => (int) $g->first()->combo_id)->map->count();
+        $haveTrial = $trialItems->groupBy('product_id')->map(fn ($g) => (int) $g->sum('quantity'));
 
         // Catalog: sản phẩm/combo đang cho thuê + những món đã có trong đơn (dù đã ẩn).
-        $products = Product::where(fn ($q) => $q->where('status', 'active')->orWhereIn('id', $haveProduct->keys()))
+        // Admin: lấy MỌI SP — trải nghiệm chọn được cả SP đang ẩn.
+        $products = Product::query()
+            ->when(! $forAdmin, fn ($q) => $q->where(fn ($q) => $q->where('status', 'active')->orWhereIn('id', $haveProduct->keys())))
             ->with('category:id,name', 'serviceLocations')
             ->orderBy('name')
             ->get();
@@ -51,11 +58,15 @@ class OrderItemsEditorPresenter
         // lại cho chính nó; đơn pending chưa giữ gì nên không cộng. Gần đúng — server kiểm lại khi lưu.
         $holdsStock = in_array($order->status, Order::activeStatuses(), true);
         $held = fn (int $have): int => $holdsStock ? $have : 0;
+        // Món thường + trải nghiệm cùng SP dùng chung kho: mỗi bên trừ phần bên kia đang có.
+        $spare = fn (Product $p, int $mine, int $other): int => max(0, (int) ($availP[$p->id] ?? 0) + $held($mine + $other) - $other);
+
+        $atLocation = fn (Product $p) => $location === null
+            || $p->serviceLocations->contains('id', $location->id) || $p->serviceLocations->isEmpty();
 
         $productRows = $products
-            ->filter(fn (Product $p) => $haveProduct->has($p->id) || $location === null
-                || $p->serviceLocations->contains('id', $location->id) || $p->serviceLocations->isEmpty())
-            ->map(function (Product $p) use ($haveProduct, $availP, $loose, $days, $halfDay, $held) {
+            ->filter(fn (Product $p) => $haveProduct->has($p->id) || ($p->status === 'active' && $atLocation($p)))
+            ->map(function (Product $p) use ($haveProduct, $haveTrial, $loose, $days, $halfDay, $spare) {
                 $have = (int) ($haveProduct[$p->id] ?? 0);
                 $line = $loose->firstWhere('product_id', $p->id);
                 // Giá 1 đơn vị cho cả khoảng: món cũ theo giá + % đã chốt, món mới theo giá hiện tại.
@@ -70,7 +81,7 @@ class OrderItemsEditorPresenter
                     'unit_total' => $unit,
                     'deposit' => (int) $p->deposit,
                     'in_order' => $have,
-                    'max' => $p->status === 'active' ? (int) ($availP[$p->id] ?? 0) + $held($have) : $have,
+                    'max' => $p->status === 'active' ? $spare($p, $have, (int) ($haveTrial[$p->id] ?? 0)) : $have,
                     'active' => $p->status === 'active',
                 ];
             })->values();
@@ -112,6 +123,26 @@ class OrderItemsEditorPresenter
             ],
             'products' => $productRows,
             'combos' => $comboRows,
+            'trials' => $trialItems->groupBy('product_id')->map(fn ($g) => [
+                'product_id' => (int) $g->first()->product_id,
+                'name' => $g->first()->product?->name ?? '(sản phẩm đã xoá)',
+                'quantity' => (int) $g->sum('quantity'),
+                'price' => (int) $g->first()->trial_price,
+                'deposit' => (int) $g->first()->trial_deposit,
+            ])->values(),
+            'trial_products' => $forAdmin
+                ? $products
+                    ->filter(fn (Product $p) => $haveTrial->has($p->id) || $atLocation($p))
+                    ->map(fn (Product $p) => [
+                        'id' => $p->id,
+                        'name' => $p->name,
+                        'category' => $p->category?->name,
+                        'deposit' => (int) $p->deposit,
+                        'max' => $spare($p, (int) ($haveTrial[$p->id] ?? 0), (int) ($haveProduct[$p->id] ?? 0)),
+                        'active' => $p->status === 'active',
+                    ])->values()
+                : [],
+            'can_edit_trials' => $forAdmin,
         ];
     }
 
