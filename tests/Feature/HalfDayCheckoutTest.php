@@ -30,6 +30,7 @@ class HalfDayCheckoutTest extends TestCase
 
         $cat = Category::create(['name' => 'Ghế', 'slug' => 'ghe']);
         $this->chair = Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $cat->id, 'name' => 'Ghế Test', 'slug' => 'ghe-test',
             'price_per_day' => 100000, 'quantity' => 5, 'early_return_discount_pct' => 10,
         ]);

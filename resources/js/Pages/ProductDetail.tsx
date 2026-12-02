@@ -161,7 +161,12 @@ export default function ProductDetail({
     // Buổi khách chọn KHI THUÊ 1 NGÀY (spec 2026-07-26) — mặc định "cả ngày".
     // Hình thức thuê (bopcamping-ir2y): theo ngày = trọn ngày; theo buổi = 1 ngày + sáng/chiều.
     // null = chưa chọn: ô chọn ngày ẩn cho tới khi khách chọn (chủ shop 02/12/2026).
-    const [rentMode, setRentMode] = useState<RentMode | null>(null);
+    // Món TẮT thuê theo buổi (bopcamping-0gd4, mặc định): không hỏi ngày/buổi, cố định theo
+    // ngày → ô chọn ngày hiện ngay như trước khi có tính năng này.
+    const allowsHalfDay = product.allows_half_day === true;
+    const [rentMode, setRentMode] = useState<RentMode | null>(
+        allowsHalfDay ? null : 'day',
+    );
     // Buổi đã chọn ở chế độ theo buổi — null = chưa chọn (bắt buộc chọn, không mặc định).
     const [halfSession, setHalfSession] = useState<HalfSession | null>(null);
     const session: Session | null =
@@ -1052,11 +1057,13 @@ export default function ProductDetail({
 
                         {/* Khối đặt thuê — MobileBookingBar ẩn khi khối này đang trên màn hình. */}
                         <div ref={bookingRef}>
-                            <RentModeToggle
-                                mode={rentMode}
-                                onChange={changeRentMode}
-                                earlyPct={earlyPct}
-                            />
+                            {allowsHalfDay && (
+                                <RentModeToggle
+                                    mode={rentMode}
+                                    onChange={changeRentMode}
+                                    earlyPct={earlyPct}
+                                />
+                            )}
                             {/* Ô chọn ngày chỉ hiện sau khi chọn theo ngày / theo buổi (bopcamping-ir2y). */}
                             {rentMode !== null && (
                                 <>

@@ -422,6 +422,8 @@ class ProductController extends Controller
                 'setup_content' => $p->setup_content,
                 // FAQ riêng của sản phẩm — cùng mảng này sinh FAQPage ở 'seo.jsonld' bên dưới.
                 'faqs' => $p->faqs ?? [],
+                // Tắt = chỉ có ô chọn ngày, không có lựa chọn ngày/buổi (bopcamping-0gd4).
+                'allows_half_day' => (bool) $p->allows_half_day,
             ]),
             // "You may also like" (Epic 1, 1.6) — admin tự chọn, chỉ sản phẩm đang bán
             'related_products' => $p->related()->where('status', 'active')

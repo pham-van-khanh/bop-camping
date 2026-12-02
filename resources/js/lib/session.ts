@@ -14,6 +14,17 @@ export type HalfSession = 'morning' | 'afternoon';
 export const isHalfDaySession = (s: Session | null | undefined): boolean =>
     s === 'morning' || s === 'afternoon';
 
+/**
+ * Buổi của một dòng giỏ sau khi làm tươi (bopcamping-0gd4): món đã TẮT thuê theo buổi mà
+ * dòng cũ còn sáng/chiều → về cả ngày, để giá trong giỏ khớp cái server nhận (checkout từ
+ * chối buổi của món đang tắt). `allowsHalfDay` undefined (server cũ chưa gửi) → giữ nguyên.
+ */
+export const sessionForCart = (
+    s: Session | null | undefined,
+    allowsHalfDay: boolean | undefined,
+): Session | null =>
+    allowsHalfDay === false && isHalfDaySession(s) ? 'full' : (s ?? null);
+
 // Khung giờ shop (feedback 2026-07-27): sáng = pickup→morningEnd, chiều = afternoonStart→close,
 // có khoảng nghỉ giữa morningEnd và afternoonStart để chuẩn bị/ship.
 export type ShopHours = {

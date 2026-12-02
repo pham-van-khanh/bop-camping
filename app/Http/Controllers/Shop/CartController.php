@@ -132,6 +132,8 @@ class CartController extends Controller
                     'price_per_day' => (int) $p->price_per_day,
                     'deposit' => (int) ($p->deposit ?? 0),
                     'early_return_pct' => (int) $p->early_return_discount_pct,
+                    // Món đã tắt thuê buổi → giỏ đưa dòng sáng/chiều cũ về cả ngày (bopcamping-0gd4).
+                    'allows_half_day' => (bool) $p->allows_half_day,
                     'locations' => $open->map(fn (ServiceLocation $l) => ['slug' => $l->slug, 'name' => $l->name])->values(),
                     'all_locations' => $openCount > 0 && $open->count() === $openCount,
                 ]];
@@ -154,6 +156,7 @@ class CartController extends Controller
                     'combo_price' => (int) $c->combo_price,
                     // Ưu đãi trả sớm riêng của combo (bopcamping-w7gi) — giỏ cần để mirror giá.
                     'early_return_pct' => (int) $c->early_return_discount_pct,
+                    'allows_half_day' => (bool) $c->allows_half_day,
                     'deposit' => (int) ($c->deposit ?? 0),
                     'items' => $c->items->map(fn ($i) => ['name' => $i->product?->name ?? '', 'qty' => $i->quantity])->values(),
                     'locations' => $locations,

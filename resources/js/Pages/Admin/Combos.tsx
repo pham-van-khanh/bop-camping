@@ -44,6 +44,7 @@ type Combo = {
     combo_price: number;
     deposit: number | null;
     early_return_discount_pct?: number;
+    allows_half_day?: boolean;
     suitable_for: number | null;
     is_active: boolean;
     sort_order: number;
@@ -63,6 +64,8 @@ type ComboFormData = {
     combo_price: number | '';
     deposit: number | null;
     early_return_discount_pct: number;
+    // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — tắt thì khách chỉ chọn ngày.
+    allows_half_day: boolean;
     suitable_for: number | null;
     is_active: boolean;
     sort_order: number;
@@ -107,6 +110,7 @@ export default function AdminCombos({
         combo_price: '',
         deposit: null,
         early_return_discount_pct: 0,
+        allows_half_day: false,
         suitable_for: null,
         is_active: true,
         sort_order: 0,
@@ -176,6 +180,7 @@ export default function AdminCombos({
             combo_price: '',
             deposit: null,
             early_return_discount_pct: 0,
+            allows_half_day: false,
             suitable_for: null,
             is_active: true,
             sort_order: 0,
@@ -198,6 +203,7 @@ export default function AdminCombos({
             combo_price: c.combo_price,
             deposit: c.deposit ?? null,
             early_return_discount_pct: c.early_return_discount_pct ?? 0,
+            allows_half_day: c.allows_half_day ?? false,
             suitable_for: c.suitable_for ?? null,
             is_active: c.is_active,
             sort_order: c.sort_order,
@@ -779,40 +785,6 @@ export default function AdminCombos({
                                 </div>
                                 <div>
                                     <label className="mb-1.5 block text-[13px] font-semibold text-pine">
-                                        Giảm khi trả sớm nửa ngày (%)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="50"
-                                        value={
-                                            form.data.early_return_discount_pct
-                                        }
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'early_return_discount_pct',
-                                                Math.min(
-                                                    50,
-                                                    Math.max(
-                                                        0,
-                                                        Number(
-                                                            e.target.value,
-                                                        ) || 0,
-                                                    ),
-                                                ),
-                                            )
-                                        }
-                                        className="w-full rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
-                                        placeholder="0"
-                                    />
-                                    <p className="mt-1 text-[11.5px] text-moss">
-                                        Để <b>0</b> là không giảm. Chỉ áp khi
-                                        khách thuê đúng 1 ngày và chọn buổi
-                                        sáng/chiều.
-                                    </p>
-                                </div>
-                                <div>
-                                    <label className="mb-1.5 block text-[13px] font-semibold text-pine">
                                         Số người phù hợp
                                     </label>
                                     <input
@@ -832,6 +804,73 @@ export default function AdminCombos({
                                         placeholder="4"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Thuê theo buổi (bopcamping-0gd4) — hàng riêng, ngoài lưới giá/cọc. */}
+                            <div className="grid grid-cols-2 items-start gap-3">
+                                <div>
+                                    <label className="flex cursor-pointer items-start gap-2.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.data.allows_half_day}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'allows_half_day',
+                                                    e.target.checked,
+                                                )
+                                            }
+                                            className="mt-0.5 h-4 w-4 rounded border-cardBorder text-grass focus:ring-grass"
+                                        />
+                                        <span>
+                                            <span className="block text-[13px] font-semibold text-pine">
+                                                Cho thuê theo buổi (sáng/chiều)
+                                            </span>
+                                            <span className="block text-[12px] text-moss">
+                                                Tắt: khách chỉ chọn ngày thuê.
+                                                Bật: khách chọn thuê theo ngày
+                                                hoặc theo buổi.
+                                            </span>
+                                        </span>
+                                    </label>
+                                </div>
+                                {/* % giảm chỉ áp cho đơn theo buổi → tắt thuê buổi thì ẩn ô này (giá trị vẫn giữ). */}
+                                {form.data.allows_half_day && (
+                                    <div>
+                                        <label className="mb-1.5 block text-[13px] font-semibold text-pine">
+                                            Giảm khi trả sớm nửa ngày (%)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max="50"
+                                            value={
+                                                form.data
+                                                    .early_return_discount_pct
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'early_return_discount_pct',
+                                                    Math.min(
+                                                        50,
+                                                        Math.max(
+                                                            0,
+                                                            Number(
+                                                                e.target.value,
+                                                            ) || 0,
+                                                        ),
+                                                    ),
+                                                )
+                                            }
+                                            className="w-full rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                            placeholder="0"
+                                        />
+                                        <p className="mt-1 text-[11.5px] text-moss">
+                                            Để <b>0</b> là không giảm. Chỉ áp
+                                            khi khách thuê đúng 1 ngày và chọn
+                                            buổi sáng/chiều.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Preview tiết kiệm (PRD 5.2 — tự tính, không nhập tay) */}

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Controller;
 use App\Mail\NewOrderAdminMail;
 use App\Mail\OrderPlacedMail;
+use App\Models\Combo;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\PromotionSetting;
 use App\Models\User;
 use App\Services\AttributionService;
@@ -85,6 +87,13 @@ class OrderController extends Controller
 
         $itemLines = $validated['items'] ?? [];
         $comboLines = $validated['combos'] ?? [];
+
+        // Món đang TẮT thuê theo buổi (bopcamping-0gd4) không được đặt sáng/chiều — giỏ đã tự
+        // đưa dòng cũ về cả ngày, nên tới đây là client cũ/giả: từ chối rõ ràng, đừng âm thầm
+        // đổi sang cả ngày (giá sẽ khác cái khách vừa thấy).
+        if ($blocked = $this->halfDayNotAllowed($itemLines, $comboLines)) {
+            return back()->withErrors(['items' => "\"{$blocked}\" hiện không cho thuê theo buổi. Bạn tải lại giỏ hàng rồi đặt lại theo ngày nhé."])->withInput();
+        }
 
         // Cửa hàng khách chọn (per-store): id đầu tiên khác null; 2 store khác nhau → lỗi (giỏ 1 cơ sở).
         $chosenIds = collect($itemLines)->concat($comboLines)
@@ -185,6 +194,31 @@ class OrderController extends Controller
             'order_value' => max(0, $order->rental_due),
             'order_items' => count($itemLines) + count($comboLines),
         ]);
+    }
+
+    /**
+     * Tên món đầu tiên đặt buổi sáng/chiều (thuê 1 ngày) trong khi món đó đang tắt thuê
+     * theo buổi; null = hợp lệ. Dòng nhiều ngày bỏ qua — server vốn bỏ buổi của chúng.
+     */
+    private function halfDayNotAllowed(array $itemLines, array $comboLines): ?string
+    {
+        $isHalf = fn (array $l) => in_array($l['session'] ?? null, ['morning', 'afternoon'], true)
+            && $l['start'] === $l['end'];
+
+        $productIds = collect($itemLines)->filter($isHalf)->pluck('product_id')->unique();
+        if ($productIds->isNotEmpty()) {
+            $name = Product::whereIn('id', $productIds)->where('allows_half_day', false)->value('name');
+            if ($name !== null) {
+                return $name;
+            }
+        }
+
+        $comboIds = collect($comboLines)->filter($isHalf)->pluck('combo_id')->unique();
+        if ($comboIds->isNotEmpty()) {
+            return Combo::whereIn('id', $comboIds)->where('allows_half_day', false)->value('name');
+        }
+
+        return null;
     }
 
     /**
