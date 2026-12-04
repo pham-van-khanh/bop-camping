@@ -49,6 +49,8 @@ export type DiscountLine = {
     percent?: boolean;
     // Lý do admin ghi khi giảm tay lúc tạo đơn hộ (source = 'admin', bopcamping-yv2w).
     note?: string;
+    // Mức % admin nhập (chỉ dòng admin dạng %), để hiện "10%" thay vì chỉ số tiền.
+    rate?: number;
 };
 
 /** 1 mốc việc trên đơn: đã làm chưa, ai làm, lúc nào. */
@@ -166,7 +168,9 @@ const DISCOUNT_SOURCE_LABEL: Record<string, string> = {
     // bopcamping-wtuv: phần giảm phân bổ từ voucher tính trên TỔNG đơn gộp (cha)
     parent_alloc: 'Giảm phân bổ từ đơn gộp',
     // Admin giảm tay khi tạo đơn hộ khách (bopcamping-yv2w)
-    admin: 'Giảm giá (admin)',
+    admin: 'Ưu đãi (admin)',
+    // Đơn cũ không có nguồn chi tiết, giữ số giảm có sẵn khi admin thêm ưu đãi mới
+    legacy: 'Giảm giá có sẵn (đơn cũ)',
 };
 
 // Hoàn cọc — chỉ dùng khi đơn ĐÃ TRẢ (bopcamping-7be).
@@ -572,6 +576,116 @@ function RefundControl({ order }: { order: Order }) {
                 </div>
             </div>
         </>
+    );
+}
+
+/**
+ * Admin thêm ưu đãi tay (% hoặc số tiền) vào đơn — hiện ngay trong "Ưu đãi đã dùng".
+ * Server kẹp theo trần giảm giá/đơn và báo lại nếu bị kẹp.
+ */
+function DiscountAdder({ order }: { order: Order }) {
+    const errors = usePage().props.errors as Record<string, string>;
+    const [mode, setMode] = useState<'percent' | 'amount'>('percent');
+    const [value, setValue] = useState('');
+    const [note, setNote] = useState('');
+    const [saving, setSaving] = useState(false);
+
+    const num = Number(value);
+    const preview =
+        num > 0
+            ? mode === 'percent'
+                ? Math.round((order.total_price * num) / 100)
+                : num
+            : 0;
+
+    const submit = () => {
+        setSaving(true);
+        router.post(
+            route('admin.orders.discount.add', order.id),
+            { mode, value: num, note: note.trim() },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setValue('');
+                    setNote('');
+                },
+                onFinish: () => setSaving(false),
+            },
+        );
+    };
+
+    return (
+        <div className="mt-2 rounded-[10px] border border-dashed border-cardBorder bg-[#fbfcf6] p-3">
+            <div className="mb-2 text-[12px] font-bold text-grass">
+                + Thêm ưu đãi
+            </div>
+            <div className="flex flex-wrap items-end gap-2">
+                <div className="flex overflow-hidden rounded-[8px] border border-cardBorder text-[12.5px] font-semibold">
+                    {(
+                        [
+                            ['percent', '%'],
+                            ['amount', 'Số tiền'],
+                        ] as const
+                    ).map(([k, label]) => (
+                        <button
+                            key={k}
+                            type="button"
+                            onClick={() => setMode(k)}
+                            className={`px-3 py-1.5 ${mode === k ? 'bg-grass text-white' : 'bg-white text-pine'}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                <input
+                    type="number"
+                    min={0}
+                    max={mode === 'percent' ? 100 : undefined}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    placeholder={mode === 'percent' ? 'VD: 10' : 'VD: 50000'}
+                    aria-label={
+                        mode === 'percent'
+                            ? 'Phần trăm ưu đãi'
+                            : 'Số tiền ưu đãi'
+                    }
+                    className="w-[110px] rounded-[8px] border border-cardBorder px-2 py-1.5 text-[13px]"
+                />
+                <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    maxLength={120}
+                    placeholder="Lý do (khách quen, tặng sinh nhật…)"
+                    aria-label="Lý do ưu đãi"
+                    className="min-w-[160px] flex-1 rounded-[8px] border border-cardBorder px-2 py-1.5 text-[13px]"
+                />
+                <button
+                    type="button"
+                    onClick={submit}
+                    disabled={saving || !(num > 0) || note.trim() === ''}
+                    className="rounded-[8px] bg-grass px-3 py-1.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
+                >
+                    {saving ? 'Đang lưu…' : 'Thêm'}
+                </button>
+            </div>
+            {preview > 0 && (
+                <p className="mt-1.5 text-[11.5px] text-moss">
+                    Giảm khoảng −{money(preview)} trên tiền thuê{' '}
+                    {money(order.total_price)}.
+                </p>
+            )}
+            {errors.discount && (
+                <p className="mt-1.5 text-[12px] text-[#b3493a]">
+                    {errors.discount}
+                </p>
+            )}
+            {errors.note && (
+                <p className="mt-1.5 text-[12px] text-[#b3493a]">
+                    {errors.note}
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -1538,22 +1652,55 @@ export function OrderDetailPanel({
                                         {d.code}
                                     </span>
                                 )}
+                                {d.rate !== undefined && (
+                                    <span className="ml-1 font-semibold text-grass">
+                                        {d.rate}%
+                                    </span>
+                                )}
                                 {d.note && (
                                     <span className="ml-1 text-moss">
                                         — {d.note}
                                     </span>
                                 )}
                             </span>
-                            <span
-                                className="font-mono font-bold"
-                                style={{
-                                    color:
-                                        d.amount >= 0 ? '#3a5a1f' : '#b3493a',
-                                }}
-                            >
-                                {d.amount >= 0
-                                    ? `−${money(d.amount)}`
-                                    : `+${money(-d.amount)}`}
+                            <span className="flex items-center gap-2">
+                                <span
+                                    className="font-mono font-bold"
+                                    style={{
+                                        color:
+                                            d.amount >= 0
+                                                ? '#3a5a1f'
+                                                : '#b3493a',
+                                    }}
+                                >
+                                    {d.amount >= 0
+                                        ? `−${money(d.amount)}`
+                                        : `+${money(-d.amount)}`}
+                                </span>
+                                {d.source === 'admin' &&
+                                    !order.parent &&
+                                    order.status !== 'cancelled' && (
+                                        <button
+                                            type="button"
+                                            title="Gỡ ưu đãi này"
+                                            aria-label="Gỡ ưu đãi này"
+                                            onClick={() =>
+                                                confirm(
+                                                    'Gỡ ưu đãi này khỏi đơn?',
+                                                ) &&
+                                                router.delete(
+                                                    route(
+                                                        'admin.orders.discount.remove',
+                                                        [order.id, i],
+                                                    ),
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                            className="text-[14px] leading-none text-[#b3493a] hover:text-red-700"
+                                        >
+                                            ×
+                                        </button>
+                                    )}
                             </span>
                         </div>
                     ))}
@@ -1605,6 +1752,10 @@ export function OrderDetailPanel({
                             <span className="text-moss">Không có</span>
                         )}
                 </div>
+
+                {!order.parent && order.status !== 'cancelled' && (
+                    <DiscountAdder order={order} />
+                )}
 
                 {/* Thu tiền: 3 khoản ĐỘC LẬP (bopcamping-q7i0; phụ phí tách ra ở
                     bopcamping-urqo) — khách có thể chuyển tiền thuê trước, cọc trả khi nhận

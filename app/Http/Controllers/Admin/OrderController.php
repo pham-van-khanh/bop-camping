@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\PromotionSetting;
 use App\Models\ServiceLocation;
+use App\Services\AdminDiscountService;
 use App\Services\AttributionService;
 use App\Services\AvailabilityService;
 use App\Services\ParentOrderTotals;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class OrderController extends Controller
 {
@@ -618,6 +620,42 @@ class OrderController extends Controller
         ]);
 
         return back()->with('success', "Đơn {$order->code}: đã cập nhật phụ phí");
+    }
+
+    /** Thêm ưu đãi tay (% hoặc số tiền) vào "Ưu đãi đã dùng" của đơn. */
+    public function addDiscount(Request $request, Order $order, AdminDiscountService $discounts): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mode' => ['required', 'in:'.implode(',', AdminDiscountService::MODES)],
+            'value' => ['required', 'numeric', 'gt:0', 'max:100000000'],
+            'note' => ['required', 'string', 'max:120'],
+        ], [
+            'note.required' => 'Nhập lý do ưu đãi (VD: khách quen, tặng sinh nhật).',
+            'value.gt' => 'Giá trị ưu đãi phải lớn hơn 0.',
+        ]);
+        if ($validated['mode'] === 'percent' && (float) $validated['value'] > 100) {
+            return back()->withErrors(['discount' => 'Ưu đãi % không quá 100.']);
+        }
+
+        try {
+            $message = $discounts->add($order, $validated['mode'], (float) $validated['value'], trim($validated['note']));
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['discount' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Đơn {$order->code}: {$message}");
+    }
+
+    /** Gỡ 1 ưu đãi do admin thêm (theo vị trí trong discount_breakdown). */
+    public function removeDiscount(Order $order, int $index, AdminDiscountService $discounts): RedirectResponse
+    {
+        try {
+            $discounts->remove($order, $index);
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['discount' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Đơn {$order->code}: đã gỡ ưu đãi");
     }
 
     /**
