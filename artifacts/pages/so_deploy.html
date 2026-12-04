@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Phiếu thuê — sửa ảnh PNG mờ / lỗi điện thoại</td>
+            <td class="desc">Ảnh PNG phiếu thuê nét hơn (x3, chụp bản sao cố định 420px), hết lỗi hình chữ nhật trên iPhone, điện thoại mở bảng chia sẻ thay vì tải file, cảnh báo khi thiếu QR, ô "Thanh toán khi nhận" nhỏ gọn hơn. Không có migration. Revert: <code>git revert -m 1 d49fc94</code>.</td>
+            <td class="branch"><code>fix/phieu-thue-png-net-mobile</code></td>
+            <td class="date">04/12/2026</td>
+            <td class="sha"><code>d49fc94</code></td>
+          </tr>
+          <tr>
             <td class="feature">Phiếu thuê gửi khách + ưu đãi tay</td>
             <td class="desc">Admin xuất phiếu thuê (mẫu C) tải ảnh PNG / in PDF, đơn nhiều đợt gộp một phiếu, QR chuyển khoản bật/tắt được. Thêm ưu đãi tay (% hoặc số tiền) vào mục "Ưu đãi đã dùng" của đơn. Thêm thư viện <code>html-to-image</code> (cần <code>npm ci</code> + build khi deploy). Không có migration. Revert: <code>git revert -m 1 8ebb878</code>.</td>
             <td class="branch"><code>feature/xuat-hoa-don-va-uu-dai-tay</code></td>
