@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
 use App\Http\Controllers\Admin\OrderContractController as AdminOrderContractController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderCreateController as AdminOrderCreateController;
+use App\Http\Controllers\Admin\OrderInvoiceController as AdminOrderInvoiceController;
 use App\Http\Controllers\Admin\OrderItemsController as AdminOrderItemsController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ProductContentController as AdminProductContentController;
@@ -175,6 +176,8 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     // In hợp đồng thuê (bopcamping-45ga) — trang A4 để In / Lưu PDF trên trình duyệt.
     Route::get('/orders/{order}/hop-dong', [AdminOrderContractController::class, 'show'])->name('orders.contract');
+    // Phiếu thuê gửi khách (mẫu C) — PNG/in PDF. Đơn gộp ra 1 phiếu cho cả cụm.
+    Route::get('/orders/{order}/phieu-thue', [AdminOrderInvoiceController::class, 'show'])->name('orders.invoice');
     Route::patch('/orders/{order}', [AdminOrderController::class, 'updateStatus'])->name('orders.update');
     // Per-store: đổi cửa hàng của đơn (kiểm tồn store đích)
     Route::patch('/orders/{order}/location', [AdminOrderController::class, 'changeLocation'])->name('orders.location')->middleware('throttle:30,1');
@@ -186,6 +189,8 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // Đánh dấu tình trạng chuyển tiền (đã chuyển cọc / chuyển hết / chưa chuyển) — bopcamping-7be
     Route::patch('/orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])->name('orders.payment');
     // Phụ phí giao/trả ngoài khung giờ — admin nhập tay (Phase 2 turnaround, bopcamping-h4to)
+    Route::post('/orders/{order}/discount', [AdminOrderController::class, 'addDiscount'])->name('orders.discount.add')->middleware('throttle:30,1');
+    Route::delete('/orders/{order}/discount/{index}', [AdminOrderController::class, 'removeDiscount'])->whereNumber('index')->name('orders.discount.remove')->middleware('throttle:30,1');
     Route::patch('/orders/{order}/extra-fee', [AdminOrderController::class, 'updateExtraFee'])->name('orders.fee')->middleware('throttle:30,1');
     // Hoàn cọc khi đơn đã trả (đã hoàn / chưa hoàn + lý do) — bopcamping-7be
     Route::patch('/orders/{order}/refund', [AdminOrderController::class, 'updateRefund'])->name('orders.refund');

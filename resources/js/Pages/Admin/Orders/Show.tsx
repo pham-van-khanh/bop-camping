@@ -109,6 +109,18 @@ export default function AdminOrderShow({
                     <div className="flex flex-wrap gap-1.5">
                         {/* Hợp đồng thuê (bopcamping-45ga): trang A4 riêng → In / Lưu PDF.
                             Thẻ <a> thường (không phải Inertia Link) vì đó là trang Blade độc lập. */}
+                        {/* Phiếu thuê gửi khách (mẫu C): tải PNG gửi Zalo / in PDF. Đơn gộp ra 1 phiếu
+                            cho cả cụm; đơn con thì in ở đơn cha. */}
+                        {!order.parent && (
+                            <a
+                                href={route('admin.orders.invoice', order.id)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="rounded-[9px] border border-grass bg-[#eef2e3] px-3 py-1.5 text-[12.5px] font-semibold text-pine transition hover:bg-grass hover:text-white"
+                            >
+                                Phiếu thuê (PNG)
+                            </a>
+                        )}
                         {!order.is_parent && (
                             <a
                                 href={route('admin.orders.contract', order.id)}
