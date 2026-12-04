@@ -144,7 +144,8 @@ class AdminOrderInvoiceTest extends TestCase
             ->assertOk()
             ->assertSee('toggle-qr')
             ->assertSee('data:image/png;base64,'.base64_encode('PNGDATA'), false)
-            ->assertSee('Hoặc chuyển khoản trước');
+            ->assertSee('Hoặc chuyển khoản trước')
+            ->assertSee('data-embedded="1"', false);
     }
 
     /** @test */

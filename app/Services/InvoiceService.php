@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -96,13 +97,17 @@ class InvoiceService
 
         $src = $qr['url'];
         try {
-            $res = Http::timeout(5)->get($qr['url']);
+            $res = Http::timeout(10)->retry(2, 300, throw: false)->get($qr['url']);
             $type = (string) $res->header('Content-Type');
             if ($res->successful() && str_starts_with($type, 'image/')) {
                 $src = 'data:'.explode(';', $type)[0].';base64,'.base64_encode($res->body());
             }
-        } catch (Throwable) {
-            // giữ URL gốc
+            if (! str_starts_with($src, 'data:')) {
+                Log::warning('Phiếu thuê: không nhúng được ảnh QR', ['status' => $res->status(), 'type' => $type]);
+            }
+        } catch (Throwable $e) {
+            // giữ URL gốc — ảnh PNG sẽ thiếu QR, trang phiếu cảnh báo admin
+            Log::warning('Phiếu thuê: lỗi tải ảnh QR', ['error' => $e->getMessage()]);
         }
 
         return [

@@ -20,15 +20,16 @@
         .bar a.alt { background:#fff; color:var(--brand); border:1px solid var(--line); }
         .bar button:disabled { opacity:.6; cursor:wait; }
         .wrap { display:flex; justify-content:center; padding:0 12px 40px; }
-        .card { width:420px; background:#fffdf8; border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(70,45,10,.2); }
+        @media (max-width:460px) { .wrap { justify-content:flex-start; overflow-x:auto; } }
+        .card { width:420px; flex:none; background:#fffdf8; border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(70,45,10,.2); }
         .hero { position:relative; background:linear-gradient(160deg,var(--dk),var(--brand) 60%,#9a7549); color:#fff; padding:12px 18px 34px; text-align:center; overflow:hidden; }
         .hero svg { position:absolute; left:0; right:0; bottom:-1px; width:100%; height:28px; }
-        .hero .lg { width:44px; height:44px; border-radius:50%; background:#fff; padding:3px; box-shadow:0 0 0 3px rgba(255,255,255,.35); }
+        .hero .lg { width:44px; height:44px; border-radius:50%; background:#fff; padding:3px; border:3px solid rgba(255,255,255,.35); box-sizing:content-box; }
         .hero .nm { font-weight:800; letter-spacing:2px; font-size:14px; margin-top:4px; }
         .hero .tg { font-size:10.5px; opacity:.85; letter-spacing:1px; }
         .hero .ph { display:inline-block; margin-top:6px; background:rgba(255,255,255,.16); border-radius:999px; padding:3px 12px; font-size:13px; font-weight:600; }
         .code { display:flex; justify-content:center; margin-top:-16px; position:relative; z-index:2; }
-        .code span { background:#fff; border:2px solid var(--gold); color:var(--dk); border-radius:999px; padding:6px 18px; font-weight:800; letter-spacing:1px; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+        .code span { background:#fff; border:2px solid var(--gold); color:var(--dk); border-radius:999px; padding:6px 18px; font-weight:800; letter-spacing:1px; }
         .body { padding:16px 22px 6px; }
         .cust { background:var(--soft); border-radius:14px; padding:14px 16px; margin-bottom:6px; }
         .cust .n { font-size:21px; font-weight:800; line-height:1.2; }
@@ -71,7 +72,7 @@
     <div class="wrap">
     <div class="card" id="invoice-card">
         <div class="hero">
-            <img class="lg" src="{{ asset('images/logo-128.png') }}" alt="">
+            <img class="lg" src="{{ asset('images/logo-256.png') }}" alt="">
             <div class="nm">BOPCAMPING</div>
             <div class="tg">CHO THUÊ THIẾT BỊ CẮM TRẠI</div>
             <div class="ph">📞 {{ $v['phone'] }}</div>
@@ -113,7 +114,7 @@
             </div>
             <div class="big"><small>Thanh toán khi nhận thiết bị</small><b>{{ $m($money['pay_on_receive']) }}đ</b></div>
             @if ($qr)
-                <div class="qr" id="qr-block" hidden>
+                <div class="qr" id="qr-block" hidden data-embedded="{{ str_starts_with($qr['src'], 'data:') ? '1' : '0' }}">
                     <div class="qr-t">Hoặc chuyển khoản trước</div>
                     <img src="{{ $qr['src'] }}" alt="QR chuyển khoản {{ $m($qr['amount']) }}đ" referrerpolicy="no-referrer">
                     <div class="qr-i">
