@@ -364,6 +364,81 @@ sudo supervisorctl status         # phải thấy RUNNING
 
 ---
 
+## Giai đoạn 5.1 — Inertia SSR (cho SEO, từ 11/2026 — bopcamping-zvrx)
+
+Mục đích: HTML gửi về trang khách có sẵn `h1`, nội dung, link nội bộ, nên Google, Bing
+và Cốc Cốc không phải chạy JS mới thấy. Chỉ áp dụng cho các trang trong
+`App\Ssr\PublicPagesGateway::PAGES`; admin, shipper, giỏ và tài khoản không SSR.
+
+**Không bắt buộc.** SSR tắt, chết hay treo thì trang tự rơi về render phía client như
+trước (timeout 1s kết nối, 3s render).
+
+> ⚠️ **Chạy bằng user sở hữu code**, tức user deploy mà GitHub Actions SSH vào, không
+> phải user cá nhân. Chạy `php artisan` sai user sẽ báo `Permission denied` ở
+> `bootstrap/cache/config.php`, và config KHÔNG được cache lại (đã gặp thật ngày
+> 11/11/2026). Trong file supervisor, `user=` cũng phải là user đó. Node phải nằm ở
+> đường dẫn hệ thống (`which node` → `/usr/bin/node`), không phải bản nvm trong home.
+
+Chạy nguyên khối dưới đây trên server. Khối này tự lấy đúng user sở hữu code:
+
+```bash
+cd /var/www/production/current
+OWNER=$(stat -c '%U' artisan); echo "User sở hữu code: $OWNER"
+which node && node -v            # phải ra /usr/bin/node, v20.x
+
+# 1) .env: thêm 3 dòng (dòng đầu là công tắc) nếu chưa có
+grep INERTIA_SSR /var/www/production/shared/.env
+#   INERTIA_SSR_ENABLED=true
+#   INERTIA_SSR_URL=http://127.0.0.1:13714
+#   INERTIA_SSR_PORT=13714
+
+# 2) Chương trình supervisor. PHẢI tạo file này, nếu không sẽ báo
+#    "bopcamping-ssr: ERROR (no such process)".
+#    Đường dẫn đi qua symlink `current`, nên lần restart nào cũng nạp release mới.
+#    NODE_ENV=production để React render bằng bản production (nhanh hơn).
+sudo tee /etc/supervisor/conf.d/bopcamping-ssr.conf >/dev/null <<CONF
+[program:bopcamping-ssr]
+command=php /var/www/production/current/artisan inertia:start-ssr
+directory=/var/www/production/current
+environment=INERTIA_SSR_PORT="13714",NODE_ENV="production"
+autostart=true
+autorestart=true
+user=$OWNER
+numprocs=1
+redirect_stderr=true
+stdout_logfile=/var/www/production/shared/storage/logs/ssr.log
+stopwaitsecs=10
+CONF
+
+# 3) Cache config BẰNG USER SỞ HỮU CODE rồi reload PHP-FPM để nạp config mới.
+#    Phải làm TRƯỚC khi bật supervisor: inertia:start-ssr từ chối chạy khi SSR chưa bật.
+sudo -u "$OWNER" php artisan config:cache
+sudo systemctl reload php8.3-fpm
+
+# 4) Bật process SSR và kiểm tra
+sudo supervisorctl reread && sudo supervisorctl update
+sleep 3
+sudo supervisorctl status bopcamping-ssr        # phải thấy RUNNING
+sudo -u "$OWNER" php artisan inertia:check-ssr  # "Inertia SSR server is running."
+curl -s https://bopcamping.com/thiet-bi | grep -c '<h1'   # phải ra 1 (trước đây 0)
+```
+
+Nếu `status` không phải RUNNING, xem: `tail -30 /var/www/production/shared/storage/logs/ssr.log`.
+
+**Deploy về sau:** `deploy.sh` tự gọi `inertia:stop-ssr` (cờ `SSR_RESTART=true` trong
+`scripts/environments/production.conf`), rồi supervisor tự bật lại trên release mới.
+
+**Tắt khẩn cấp:** đặt `INERTIA_SSR_ENABLED=false` → `sudo -u "$OWNER" php artisan config:cache`
+→ `sudo systemctl reload php8.3-fpm`. Trang về render client ngay, không cần deploy.
+
+**Staging dùng chung máy:** phải có program supervisor riêng (`bopcamping-ssr-staging`,
+đường dẫn `/var/www/staging/...`) và **cổng riêng**, ví dụ 13715, đặt cho cả
+`INERTIA_SSR_URL` lẫn `INERTIA_SSR_PORT` trong `.env` staging. Nếu dùng chung cổng,
+deploy staging sẽ tắt nhầm SSR của production. Chỉ bật `SSR_RESTART=true` trong
+`staging.conf` sau khi đã tách cổng.
+
+---
+
 ## Giai đoạn 5.5 — Cron scheduler (BẮT BUỘC cho email nhắc nhận đồ)
 
 > Từ 15/07/2026 (bopcamping-sdy8) app có tác vụ định kỳ: **email nhắc nhận đồ trước 1

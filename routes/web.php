@@ -12,7 +12,11 @@ use App\Http\Controllers\Admin\EditorImageController as AdminEditorImageControll
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
+use App\Http\Controllers\Admin\OrderContractController as AdminOrderContractController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\OrderCreateController as AdminOrderCreateController;
+use App\Http\Controllers\Admin\OrderInvoiceController as AdminOrderInvoiceController;
+use App\Http\Controllers\Admin\OrderItemsController as AdminOrderItemsController;
 use App\Http\Controllers\Admin\PostController as AdminPostController;
 use App\Http\Controllers\Admin\ProductContentController as AdminProductContentController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -23,6 +27,7 @@ use App\Http\Controllers\Admin\ServiceLocationController as AdminServiceLocation
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Admin\StaticPageController as AdminStaticPageController;
 use App\Http\Controllers\Admin\StatsController as AdminStatsController;
+use App\Http\Controllers\Admin\TrafficController as AdminTrafficController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
 use App\Http\Controllers\ImpersonationController;
@@ -35,6 +40,7 @@ use App\Http\Controllers\Shop\FeedbackController;
 use App\Http\Controllers\Shop\GuestAuthController;
 use App\Http\Controllers\Shop\LocalLandingController;
 use App\Http\Controllers\Shop\OrderController;
+use App\Http\Controllers\Shop\OrderItemsController;
 use App\Http\Controllers\Shop\OrderLookupController;
 use App\Http\Controllers\Shop\PostController;
 use App\Http\Controllers\Shop\ProductController;
@@ -42,11 +48,15 @@ use App\Http\Controllers\Shop\ReviewController;
 use App\Http\Controllers\Shop\ReviewInviteController;
 use App\Http\Controllers\Shop\SitemapController;
 use App\Http\Controllers\Shop\StaticPageController;
+use App\Http\Controllers\Shop\TrackController;
 use App\Models\StaticPage;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [ProductController::class, 'home'])->name('home');
+
+// Beacon khách bấm Zalo/gọi/Messenger → ghi visit_events + báo Telegram
+Route::post('/track/lien-he', [TrackController::class, 'contact'])->name('track.contact')->middleware('throttle:30,1');
 
 // Sitemap động cho bot tìm kiếm (Epic 3) — sinh từ DB, cache 1h
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -140,6 +150,9 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // Thống kê đơn + doanh thu theo ngày (bopcamping-h1s)
     Route::get('/stats', [AdminStatsController::class, 'index'])->name('stats');
 
+    // Thống kê truy cập + số lần khách bấm Zalo/gọi/Messenger
+    Route::get('/truy-cap', [AdminTrafficController::class, 'index'])->name('traffic');
+
     // Tài chính: vốn, thu-chi, lợi nhuận, hoàn vốn + quản lý khoản chi (bopcamping-n4qy).
     // Route chi phí chuyển từ StatsController sang đây cùng với form nhập — giữ nguyên
     // tên route admin.expenses.* nên FE và test cũ không phải sửa đường dẫn.
@@ -155,15 +168,29 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     Route::delete('/von-gop/{capital}', [AdminFinanceController::class, 'destroyCapital'])->name('capital.destroy');
 
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders');
+    // Admin tự tạo đơn hộ khách (bopcamping-yv2w) — đặt TRƯỚC /orders/{order} để không bị nuốt.
+    Route::get('/orders/create', [AdminOrderCreateController::class, 'create'])->name('orders.create');
+    Route::get('/orders/create/kha-dung', [AdminOrderCreateController::class, 'availability'])->name('orders.create.availability')->middleware('throttle:120,1');
+    Route::get('/orders/create/khach', [AdminOrderCreateController::class, 'customer'])->name('orders.create.customer')->middleware('throttle:60,1');
+    Route::post('/orders', [AdminOrderCreateController::class, 'store'])->name('orders.store')->middleware('throttle:30,1');
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    // In hợp đồng thuê (bopcamping-45ga) — trang A4 để In / Lưu PDF trên trình duyệt.
+    Route::get('/orders/{order}/hop-dong', [AdminOrderContractController::class, 'show'])->name('orders.contract');
+    // Phiếu thuê gửi khách (mẫu C) — PNG/in PDF. Đơn gộp ra 1 phiếu cho cả cụm.
+    Route::get('/orders/{order}/phieu-thue', [AdminOrderInvoiceController::class, 'show'])->name('orders.invoice');
     Route::patch('/orders/{order}', [AdminOrderController::class, 'updateStatus'])->name('orders.update');
     // Per-store: đổi cửa hàng của đơn (kiểm tồn store đích)
     Route::patch('/orders/{order}/location', [AdminOrderController::class, 'changeLocation'])->name('orders.location')->middleware('throttle:30,1');
     // Đổi lịch thuê (kiểm tồn kho khoảng mới + tính lại tiền + mail báo khách) — bopcamping-5hjm
     Route::patch('/orders/{order}/dates', [AdminOrderController::class, 'changeDates'])->name('orders.dates')->middleware('throttle:30,1');
+    // Sửa món: thêm sản phẩm/combo, đổi SL, bỏ món (đơn chưa giao) — bopcamping-3oky
+    Route::get('/orders/{order}/mon', [AdminOrderItemsController::class, 'edit'])->name('orders.items.edit');
+    Route::put('/orders/{order}/mon', [AdminOrderItemsController::class, 'update'])->name('orders.items.update')->middleware('throttle:30,1');
     // Đánh dấu tình trạng chuyển tiền (đã chuyển cọc / chuyển hết / chưa chuyển) — bopcamping-7be
     Route::patch('/orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])->name('orders.payment');
     // Phụ phí giao/trả ngoài khung giờ — admin nhập tay (Phase 2 turnaround, bopcamping-h4to)
+    Route::post('/orders/{order}/discount', [AdminOrderController::class, 'addDiscount'])->name('orders.discount.add')->middleware('throttle:30,1');
+    Route::delete('/orders/{order}/discount/{index}', [AdminOrderController::class, 'removeDiscount'])->whereNumber('index')->name('orders.discount.remove')->middleware('throttle:30,1');
     Route::patch('/orders/{order}/extra-fee', [AdminOrderController::class, 'updateExtraFee'])->name('orders.fee')->middleware('throttle:30,1');
     // Hoàn cọc khi đơn đã trả (đã hoàn / chưa hoàn + lý do) — bopcamping-7be
     Route::patch('/orders/{order}/refund', [AdminOrderController::class, 'updateRefund'])->name('orders.refund');
@@ -305,6 +332,9 @@ Route::middleware('auth')->group(function () {
     // Tài khoản của tôi (khách) — thống kê đơn + mã giới thiệu
     Route::get('/tai-khoan', [AccountController::class, 'index'])->name('account');
     Route::get('/tai-khoan/dat-lai/{order}/kha-dung', [AccountController::class, 'reorderAvailability'])->name('account.reorder.availability')->middleware('throttle:60,1');
+    // Khách tự sửa món đơn CHƯA xác nhận (bopcamping-3oky)
+    Route::get('/tai-khoan/don/{order}/sua', [OrderItemsController::class, 'edit'])->name('account.orders.items.edit');
+    Route::put('/tai-khoan/don/{order}/mon', [OrderItemsController::class, 'update'])->name('account.orders.items.update')->middleware('throttle:20,1');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

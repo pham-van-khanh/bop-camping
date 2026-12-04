@@ -1,7 +1,8 @@
 import Logo from '@/Components/Logo';
+import { registerAdminServiceWorker } from '@/lib/adminPwa';
 import type { PageProps } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 const NAV = [
     {
@@ -61,6 +62,28 @@ const NAV = [
                     strokeWidth="1.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                />
+            </svg>
+        ),
+    },
+    {
+        href: '/admin/truy-cap',
+        name: 'admin.traffic',
+        label: 'Truy cập',
+        icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                />
+                <circle
+                    cx="12"
+                    cy="12"
+                    r="3"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
                 />
             </svg>
         ),
@@ -473,115 +496,258 @@ const NAV = [
     },
 ];
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
-    const { auth, pending_reviews, pending_orders, pending_feedback } =
-        usePage<PageProps>().props;
-    const currentRoute = usePage().url;
+type NavCounts = Partial<Record<string, number | null>>;
 
-    const logout = () => {
-        router.post('/admin/logout');
-    };
+function NavBadge({
+    count,
+    active,
+}: {
+    count?: number | null;
+    active: boolean;
+}) {
+    if (!count) return null;
+    return (
+        <span
+            className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-mono text-[11px] font-bold ${active ? 'bg-white text-grass' : 'bg-campfire text-white'}`}
+        >
+            {count}
+        </span>
+    );
+}
 
-    const isActive = (href: string) => currentRoute.startsWith(href);
+/**
+ * Nội dung sidebar (logo · menu · người dùng + đăng xuất). Dùng chung cho sidebar cố
+ * định trên máy tính và menu trượt trên điện thoại — một nguồn, không lặp NAV.
+ */
+function SidebarContent({
+    counts,
+    isActive,
+    onNavigate,
+}: {
+    counts: NavCounts;
+    isActive: (href: string) => boolean;
+    onNavigate?: () => void;
+}) {
+    const { auth } = usePage<PageProps>().props;
 
     return (
-        <div className="flex min-h-screen" style={{ background: '#f4f6ef' }}>
-            {/* Sidebar */}
+        <>
+            {/* Logo */}
+            <div className="flex h-[60px] flex-none items-center gap-2.5 border-b border-cardBorder px-5">
+                <Logo size={32} />
+                <div>
+                    <div className="text-[13px] font-extrabold leading-none text-pine">
+                        BopCamping
+                    </div>
+                    <div className="mt-0.5 font-mono text-[10px] text-moss">
+                        ADMIN
+                    </div>
+                </div>
+            </div>
+
+            {/* Nav */}
+            <nav className="flex-1 px-3 py-4">
+                {NAV.map((item) => {
+                    const active = isActive(item.href);
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={onNavigate}
+                            aria-current={active ? 'page' : undefined}
+                            className={`mb-1 flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13.5px] font-semibold transition ${
+                                active
+                                    ? 'bg-grass text-white'
+                                    : 'text-pine hover:bg-[#f1f4ea] hover:text-pine'
+                            }`}
+                        >
+                            {item.icon}
+                            <span className="flex-1">{item.label}</span>
+                            <NavBadge
+                                count={counts[item.name]}
+                                active={active}
+                            />
+                        </Link>
+                    );
+                })}
+            </nav>
+
+            {/* User + logout */}
+            <div className="flex-none border-t border-cardBorder p-3">
+                <div className="mb-2 px-2 text-[12px] text-moss">
+                    <div className="font-semibold text-pine">
+                        {auth.user?.name}
+                    </div>
+                    <div className="font-mono">{auth.user?.phone}</div>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => router.post('/admin/logout')}
+                    className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-[#b3493a] transition hover:bg-red-50"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+                    </svg>
+                    Đăng xuất
+                </button>
+            </div>
+        </>
+    );
+}
+
+/**
+ * Layout admin. Từ `lg` (≥1024px) trở lên: sidebar cố định bên trái như cũ.
+ * Dưới `lg` (điện thoại, tablet dọc): thanh trên cùng có nút ☰ mở menu trượt từ trái —
+ * trước đây sidebar 220px luôn hiện nên trên điện thoại nội dung chỉ còn ~150px.
+ */
+export default function AdminLayout({ children }: { children: ReactNode }) {
+    const { pending_reviews, pending_orders, pending_feedback } =
+        usePage<PageProps>().props;
+    const currentRoute = usePage().url;
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const isActive = (href: string) => currentRoute.startsWith(href);
+    const counts: NavCounts = {
+        'admin.reviews': pending_reviews,
+        'admin.orders': pending_orders,
+        'admin.feedbacks': pending_feedback,
+    };
+    const totalPending =
+        (pending_reviews ?? 0) +
+        (pending_orders ?? 0) +
+        (pending_feedback ?? 0);
+    const currentLabel =
+        NAV.find((item) => isActive(item.href))?.label ?? 'Quản trị';
+
+    // Cài được như app trên điện thoại (PWA) — xem resources/js/lib/adminPwa.ts.
+    useEffect(() => {
+        registerAdminServiceWorker();
+    }, []);
+
+    // Menu trượt: Esc để đóng, khoá cuộn trang phía sau khi đang mở.
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setMenuOpen(false);
+        };
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [menuOpen]);
+
+    // Đóng menu khi chuyển trang theo đường khác (nút back, redirect sau khi lưu...).
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [currentRoute]);
+
+    return (
+        <div
+            className="flex min-h-screen flex-col lg:flex-row"
+            style={{ background: '#f4f6ef' }}
+        >
+            {/* Thanh trên — chỉ điện thoại/tablet */}
+            <header
+                className="sticky top-0 z-30 flex h-14 flex-none items-center gap-2 border-b border-cardBorder bg-white px-2 lg:hidden"
+                style={{ paddingTop: 'env(safe-area-inset-top)' }}
+            >
+                <button
+                    type="button"
+                    onClick={() => setMenuOpen(true)}
+                    aria-label="Mở menu quản trị"
+                    aria-expanded={menuOpen}
+                    aria-controls="admin-mobile-menu"
+                    className="relative grid h-11 w-11 place-items-center rounded-[10px] text-pine transition hover:bg-[#f1f4ea]"
+                >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path
+                            d="M4 6h16M4 12h16M4 18h16"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                        />
+                    </svg>
+                    {totalPending > 0 && (
+                        <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-campfire ring-2 ring-white" />
+                    )}
+                </button>
+                <Logo size={28} />
+                <div className="min-w-0 flex-1 truncate text-[15px] font-extrabold text-pine">
+                    {currentLabel}
+                </div>
+            </header>
+
+            {/* Sidebar — máy tính */}
             <aside
-                className="flex w-[220px] flex-none flex-col border-r border-cardBorder"
+                className="sticky top-0 hidden h-screen w-[220px] flex-none flex-col overflow-y-auto border-r border-cardBorder lg:flex"
                 style={{ background: '#fff' }}
             >
-                {/* Logo */}
-                <div className="flex h-[60px] items-center gap-2.5 border-b border-cardBorder px-5">
-                    <Logo size={32} />
-                    <div>
-                        <div className="text-[13px] font-extrabold leading-none text-pine">
-                            BopCamping
-                        </div>
-                        <div className="mt-0.5 font-mono text-[10px] text-moss">
-                            ADMIN
-                        </div>
-                    </div>
-                </div>
-
-                {/* Nav */}
-                <nav className="flex-1 px-3 py-4">
-                    {NAV.map((item) => {
-                        const active = isActive(item.href);
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={`mb-1 flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-[13.5px] font-semibold transition ${
-                                    active
-                                        ? 'bg-grass text-white'
-                                        : 'text-pine hover:bg-[#f1f4ea] hover:text-pine'
-                                }`}
-                            >
-                                {item.icon}
-                                <span className="flex-1">{item.label}</span>
-                                {item.name === 'admin.reviews' &&
-                                    !!pending_reviews && (
-                                        <span
-                                            className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-mono text-[11px] font-bold ${active ? 'bg-white text-grass' : 'bg-campfire text-white'}`}
-                                        >
-                                            {pending_reviews}
-                                        </span>
-                                    )}
-                                {item.name === 'admin.orders' &&
-                                    !!pending_orders && (
-                                        <span
-                                            className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-mono text-[11px] font-bold ${active ? 'bg-white text-grass' : 'bg-campfire text-white'}`}
-                                        >
-                                            {pending_orders}
-                                        </span>
-                                    )}
-                                {item.name === 'admin.feedbacks' &&
-                                    !!pending_feedback && (
-                                        <span
-                                            className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-mono text-[11px] font-bold ${active ? 'bg-white text-grass' : 'bg-campfire text-white'}`}
-                                        >
-                                            {pending_feedback}
-                                        </span>
-                                    )}
-                            </Link>
-                        );
-                    })}
-                </nav>
-
-                {/* User + logout */}
-                <div className="border-t border-cardBorder p-3">
-                    <div className="mb-2 px-2 text-[12px] text-moss">
-                        <div className="font-semibold text-pine">
-                            {auth.user?.name}
-                        </div>
-                        <div className="font-mono">{auth.user?.phone}</div>
-                    </div>
-                    <button
-                        onClick={logout}
-                        className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-[#b3493a] transition hover:bg-red-50"
-                    >
-                        <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                        >
-                            <path
-                                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            />
-                        </svg>
-                        Đăng xuất
-                    </button>
-                </div>
+                <SidebarContent counts={counts} isActive={isActive} />
             </aside>
 
-            {/* Main content */}
-            <main className="flex-1 overflow-auto">{children}</main>
+            {/* Menu trượt — điện thoại/tablet */}
+            {menuOpen && (
+                <div className="fixed inset-0 z-50 lg:hidden">
+                    <div
+                        className="absolute inset-0 bg-black/40"
+                        onClick={() => setMenuOpen(false)}
+                        aria-hidden="true"
+                    />
+                    <div
+                        id="admin-mobile-menu"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Menu quản trị"
+                        className="absolute inset-y-0 left-0 flex w-[270px] max-w-[85vw] flex-col overflow-y-auto bg-white shadow-xl"
+                        style={{
+                            paddingTop: 'env(safe-area-inset-top)',
+                            paddingBottom: 'env(safe-area-inset-bottom)',
+                        }}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen(false)}
+                            aria-label="Đóng menu"
+                            className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-[10px] text-moss transition hover:bg-[#f1f4ea]"
+                            style={{ marginTop: 'env(safe-area-inset-top)' }}
+                        >
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <path
+                                    d="M6 6l12 12M18 6 6 18"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                />
+                            </svg>
+                        </button>
+                        <SidebarContent
+                            counts={counts}
+                            isActive={isActive}
+                            onNavigate={() => setMenuOpen(false)}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Main content. min-w-0: cho phép co hẹp hơn nội dung (flex mặc định không
+                co nhỏ hơn min-content) — bảng rộng tự cuộn trong khung overflow-x-auto
+                của nó. KHÔNG đặt overflow ở <main>: nó biến main thành khung cuộn và làm
+                hỏng `sticky` trong trang (vd thanh Lưu dính đáy ở ProductForm). */}
+            <main className="min-w-0 flex-1">{children}</main>
         </div>
     );
 }

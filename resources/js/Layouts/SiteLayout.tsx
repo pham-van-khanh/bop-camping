@@ -3,6 +3,7 @@ import FeedbackWidget from '@/Components/site/FeedbackWidget';
 import Footer from '@/Components/site/Footer';
 import Header from '@/Components/site/Header';
 import LoginModal from '@/Components/site/LoginModal';
+import SiteCreatures from '@/Components/site/SiteCreatures';
 import Toast from '@/Components/site/Toast';
 import ZaloFloatButton from '@/Components/site/ZaloFloatButton';
 import { EVENTS, on } from '@/lib/bus';
@@ -44,11 +45,14 @@ export function SeoTitle() {
 }
 
 /**
- * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập.
+ * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập
+ * + chim, bướm, đom đóm bay khắp trang (SiteCreatures).
  * Dùng làm persistent layout của Inertia để giỏ/toast/đăng nhập sống xuyên suốt điều hướng.
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
     const { auth, impersonating } = usePage<PageProps>().props;
+    // Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures.
+    const pageComponent = usePage().component;
     const [count, setCount] = useState(0);
 
     useEffect(() => {
@@ -68,6 +72,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
             <Footer />
+            <SiteCreatures butterflies={pageComponent === 'Welcome'} />
             <Toast />
             <LoginModal />
             <ZaloFloatButton />

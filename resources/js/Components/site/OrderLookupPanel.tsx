@@ -19,7 +19,17 @@ type OrderItem = {
     quantity: number;
     days: number;
     subtotal: number;
+    // Món shop cho thuê trải nghiệm (bopcamping-8v5k).
+    is_trial?: boolean;
 };
+
+function TrialTag({ item }: { item: OrderItem }) {
+    return item.is_trial ? (
+        <span className="ml-1.5 rounded-pill bg-[#f6efd8] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#6b5a2e]">
+            Trải nghiệm
+        </span>
+    ) : null;
+}
 
 export type LookupOrder = {
     code: string;
@@ -323,6 +333,9 @@ export default function OrderLookupPanel({
                                                     >
                                                         <td className="px-3 py-2 text-ink">
                                                             {item.name}
+                                                            <TrialTag
+                                                                item={item}
+                                                            />
                                                         </td>
                                                         <td className="px-3 py-2 text-center text-moss">
                                                             ×{item.quantity}
@@ -431,6 +444,7 @@ export default function OrderLookupPanel({
                                         >
                                             <td className="px-3 py-2 text-ink">
                                                 {item.name}
+                                                <TrialTag item={item} />
                                             </td>
                                             <td className="px-3 py-2 text-center text-moss">
                                                 {item.quantity}

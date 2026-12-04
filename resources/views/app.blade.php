@@ -32,7 +32,20 @@
         <meta name="author" content="{{ $brand }}">
         {{-- seo.robots: SeoService::noindex() cho trang mỏng (vd điểm cắm trại chưa có mô tả/ảnh). --}}
         <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}">
-        <meta name="theme-color" content="#557A2B">
+        {{-- Khu admin cài được như app trên điện thoại (PWA, bopcamping-7ubn): manifest
+             riêng scope /admin/ — cài từ trang admin thì mở thẳng /admin/dashboard, tách
+             hẳn khỏi trang khách. Service worker đăng ký trong AdminLayout. --}}
+        @php
+            $isAdminArea = request()->is('admin', 'admin/*');
+        @endphp
+        <meta name="theme-color" content="{{ $isAdminArea ? '#ffffff' : '#557A2B' }}">
+        @if ($isAdminArea)
+            <link rel="manifest" href="/admin-manifest.json">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="Bốp Admin">
+            <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        @endif
         <meta name="thumbnail" content="{{ $seoImage }}">
         <link rel="canonical" href="{{ $seoUrl }}">
 
@@ -55,7 +68,7 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-        <link rel="apple-touch-icon" href="/favicon-180.png">
+        <link rel="apple-touch-icon" href="{{ $isAdminArea ? '/pwa/admin-apple-180.png' : '/favicon-180.png' }}">
 
         {{-- Open Graph (Facebook, Zalo, Messenger...) --}}
         <meta property="og:type" content="website">
@@ -132,7 +145,18 @@
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
-        @inertiaHead
+        {{-- SSR (bopcamping-zvrx) — thay cho @inertiaHead. Gọi SSR một lần ở đây rồi đặt
+             đúng hai biến mà @inertia bên dưới kiểm, để nó dùng lại kết quả thay vì gọi
+             lần nữa. Head do <Head> của React sinh ra BỎ thẻ <title>: title đã in ở đầu
+             trang từ SeoService (nguồn duy nhất) — để cả hai là có 2 thẻ <title>.
+             Không có SSR (tắt/lỗi/trang admin) → $__inertiaSsrResponse = null, như cũ. --}}
+        @php
+            $__inertiaSsrDispatched = true;
+            $__inertiaSsrResponse = app(\Inertia\Ssr\Gateway::class)->dispatch($page);
+        @endphp
+        @if ($__inertiaSsrResponse)
+            {!! preg_replace('#<title\b[^>]*>.*?</title>#is', '', $__inertiaSsrResponse->head) !!}
+        @endif
     </head>
     <body class="font-sans antialiased">
         @inertia

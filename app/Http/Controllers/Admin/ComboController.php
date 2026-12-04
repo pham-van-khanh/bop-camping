@@ -9,6 +9,7 @@ use App\Models\ComboImage;
 use App\Models\ComboItem;
 use App\Models\Product;
 use App\Models\ServiceLocation;
+use App\Support\FaqRows;
 use App\Support\MediaRef;
 use App\Support\MediaType;
 use App\Support\Slug;
@@ -36,10 +37,13 @@ class ComboController extends Controller
                     'id' => $combo->id,
                     'name' => $combo->name,
                     'slug' => $combo->slug,
+                    'subtitle' => $combo->subtitle,
+                    'faqs' => $combo->faqs ?? [],
                     'description' => $combo->description,
                     'combo_price' => $combo->combo_price,
                     'deposit' => $combo->deposit,
                     'early_return_discount_pct' => (int) $combo->early_return_discount_pct,
+                    'allows_half_day' => (bool) $combo->allows_half_day,
                     'suitable_for' => $combo->suitable_for,
                     'is_active' => $combo->is_active,
                     'sort_order' => $combo->sort_order,
@@ -260,12 +264,16 @@ class ComboController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|min:2|max:150',
+            'subtitle' => 'nullable|string|max:120',
+            ...FaqRows::RULES,
             'description' => 'nullable|string',
             'combo_price' => 'required|numeric|min:0',
             'deposit' => 'nullable|numeric|min:0',
             // Ưu đãi trả sớm (nửa ngày) riêng cho combo — trần 50% giống sản phẩm lẻ
             // (adr_pricing_models). Để 0 = không giảm (bopcamping-w7gi).
             'early_return_discount_pct' => 'nullable|integer|min:0|max:50',
+            // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — mặc định tắt.
+            'allows_half_day' => 'sometimes|boolean',
             'suitable_for' => 'nullable|integer|min:1|max:100',
             'is_active' => 'sometimes|boolean',
             'sort_order' => 'nullable|integer|min:0',
@@ -318,10 +326,14 @@ class ComboController extends Controller
         return [
             'attributes' => [
                 'name' => $data['name'],
+                'subtitle' => filled($data['subtitle'] ?? null) ? trim($data['subtitle']) : null,
+                'faqs' => array_key_exists('faqs', $data) ? FaqRows::clean($data['faqs']) : $ignore?->faqs,
                 'description' => $data['description'] ?? null,
                 'combo_price' => $comboPrice,
                 'deposit' => isset($data['deposit']) ? (int) $data['deposit'] : null,
                 'early_return_discount_pct' => (int) ($data['early_return_discount_pct'] ?? 0),
+                // Không gửi khoá này thì: combo mới = tắt, combo đang sửa = giữ nguyên.
+                'allows_half_day' => array_key_exists('allows_half_day', $data) ? (bool) $data['allows_half_day'] : (bool) ($ignore?->allows_half_day ?? false),
                 'suitable_for' => $data['suitable_for'] ?? null,
                 'is_active' => $data['is_active'] ?? true,
                 'sort_order' => $data['sort_order'] ?? 0,

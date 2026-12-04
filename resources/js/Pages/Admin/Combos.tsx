@@ -1,5 +1,7 @@
+import FaqRowsEditor from '@/Components/admin/FaqRowsEditor';
 import MediaGallery from '@/Components/admin/MediaGallery';
 import SeoLengthHint from '@/Components/admin/SeoLengthHint';
+import type { ItemFaqRow } from '@/Components/site/ItemFaq';
 import AdminLayout from '@/Layouts/AdminLayout';
 import ComboLocationPicker, {
     type PickerLocation,
@@ -36,10 +38,13 @@ type Combo = {
     id: number;
     name: string;
     slug: string;
+    subtitle?: string | null;
+    faqs?: ItemFaqRow[];
     description: string | null;
     combo_price: number;
     deposit: number | null;
     early_return_discount_pct?: number;
+    allows_half_day?: boolean;
     suitable_for: number | null;
     is_active: boolean;
     sort_order: number;
@@ -53,10 +58,14 @@ type Combo = {
 
 type ComboFormData = {
     name: string;
+    subtitle: string;
+    faqs: ItemFaqRow[];
     description: string;
     combo_price: number | '';
     deposit: number | null;
     early_return_discount_pct: number;
+    // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — tắt thì khách chỉ chọn ngày.
+    allows_half_day: boolean;
     suitable_for: number | null;
     is_active: boolean;
     sort_order: number;
@@ -95,10 +104,13 @@ export default function AdminCombos({
 
     const form = useForm<ComboFormData>({
         name: '',
+        subtitle: '',
+        faqs: [],
         description: '',
         combo_price: '',
         deposit: null,
         early_return_discount_pct: 0,
+        allows_half_day: false,
         suitable_for: null,
         is_active: true,
         sort_order: 0,
@@ -162,10 +174,13 @@ export default function AdminCombos({
     const openCreate = () => {
         form.setData({
             name: '',
+            subtitle: '',
+            faqs: [],
             description: '',
             combo_price: '',
             deposit: null,
             early_return_discount_pct: 0,
+            allows_half_day: false,
             suitable_for: null,
             is_active: true,
             sort_order: 0,
@@ -182,10 +197,13 @@ export default function AdminCombos({
     const openEdit = (c: Combo) => {
         form.setData({
             name: c.name,
+            subtitle: c.subtitle ?? '',
+            faqs: c.faqs ?? [],
             description: c.description ?? '',
             combo_price: c.combo_price,
             deposit: c.deposit ?? null,
             early_return_discount_pct: c.early_return_discount_pct ?? 0,
+            allows_half_day: c.allows_half_day ?? false,
             suitable_for: c.suitable_for ?? null,
             is_active: c.is_active,
             sort_order: c.sort_order,
@@ -236,7 +254,7 @@ export default function AdminCombos({
                 </div>
             )}
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <div className="mb-6 flex items-center justify-between">
                     <div>
                         <h1 className="text-[22px] font-extrabold text-pine">
@@ -268,7 +286,7 @@ export default function AdminCombos({
                     </button>
                 </div>
 
-                <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
+                <div className="overflow-x-auto rounded-[16px] border border-cardBorder bg-white">
                     {combos.length === 0 ? (
                         <div className="py-16 text-center text-moss">
                             <div className="mb-2 text-[32px]">🎒</div>
@@ -281,7 +299,7 @@ export default function AdminCombos({
                             </button>
                         </div>
                     ) : (
-                        <table className="w-full text-[13px]">
+                        <table className="w-full min-w-[640px] text-[13px]">
                             <thead>
                                 <tr
                                     className="border-b border-[#eef2e3]"
@@ -511,13 +529,45 @@ export default function AdminCombos({
                                     placeholder="VD: Combo Gia Đình 4 người"
                                     autoFocus
                                 />
-                                <SeoLengthHint
-                                    kind="title"
-                                    value={comboTitle(form.data.name)}
-                                />
                                 {form.errors.name && (
                                     <p className="mt-1 text-[12px] text-[#b3493a]">
                                         {form.errors.name}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="combo-subtitle"
+                                    className="mb-1.5 block text-[13px] font-semibold text-pine"
+                                >
+                                    Phụ đề (cho Google)
+                                </label>
+                                <input
+                                    id="combo-subtitle"
+                                    type="text"
+                                    maxLength={120}
+                                    value={form.data.subtitle}
+                                    onChange={(e) =>
+                                        form.setData('subtitle', e.target.value)
+                                    }
+                                    className="w-full rounded-[10px] border border-cardBorder px-3.5 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                    placeholder="VD: Combo cắm trại gia đình 4 người"
+                                />
+                                <p className="mt-1 text-[12px] leading-[1.5] text-moss">
+                                    Câu mô tả đúng thứ khách hay tìm. Hiện dưới
+                                    tên combo và đứng đầu tiêu đề trên Google.
+                                </p>
+                                <SeoLengthHint
+                                    kind="title"
+                                    value={comboTitle(
+                                        form.data.name,
+                                        form.data.subtitle,
+                                    )}
+                                />
+                                {form.errors.subtitle && (
+                                    <p className="mt-1 text-[12px] text-[#b3493a]">
+                                        {form.errors.subtitle}
                                     </p>
                                 )}
                             </div>
@@ -735,40 +785,6 @@ export default function AdminCombos({
                                 </div>
                                 <div>
                                     <label className="mb-1.5 block text-[13px] font-semibold text-pine">
-                                        Giảm khi trả sớm nửa ngày (%)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="50"
-                                        value={
-                                            form.data.early_return_discount_pct
-                                        }
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'early_return_discount_pct',
-                                                Math.min(
-                                                    50,
-                                                    Math.max(
-                                                        0,
-                                                        Number(
-                                                            e.target.value,
-                                                        ) || 0,
-                                                    ),
-                                                ),
-                                            )
-                                        }
-                                        className="w-full rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
-                                        placeholder="0"
-                                    />
-                                    <p className="mt-1 text-[11.5px] text-moss">
-                                        Để <b>0</b> là không giảm. Chỉ áp khi
-                                        khách thuê đúng 1 ngày và chọn buổi
-                                        sáng/chiều.
-                                    </p>
-                                </div>
-                                <div>
-                                    <label className="mb-1.5 block text-[13px] font-semibold text-pine">
                                         Số người phù hợp
                                     </label>
                                     <input
@@ -788,6 +804,73 @@ export default function AdminCombos({
                                         placeholder="4"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Thuê theo buổi (bopcamping-0gd4) — hàng riêng, ngoài lưới giá/cọc. */}
+                            <div className="grid grid-cols-2 items-start gap-3">
+                                <div>
+                                    <label className="flex cursor-pointer items-start gap-2.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.data.allows_half_day}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'allows_half_day',
+                                                    e.target.checked,
+                                                )
+                                            }
+                                            className="mt-0.5 h-4 w-4 rounded border-cardBorder text-grass focus:ring-grass"
+                                        />
+                                        <span>
+                                            <span className="block text-[13px] font-semibold text-pine">
+                                                Cho thuê theo buổi (sáng/chiều)
+                                            </span>
+                                            <span className="block text-[12px] text-moss">
+                                                Tắt: khách chỉ chọn ngày thuê.
+                                                Bật: khách chọn thuê theo ngày
+                                                hoặc theo buổi.
+                                            </span>
+                                        </span>
+                                    </label>
+                                </div>
+                                {/* % giảm chỉ áp cho đơn theo buổi → tắt thuê buổi thì ẩn ô này (giá trị vẫn giữ). */}
+                                {form.data.allows_half_day && (
+                                    <div>
+                                        <label className="mb-1.5 block text-[13px] font-semibold text-pine">
+                                            Giảm khi trả sớm nửa ngày (%)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max="50"
+                                            value={
+                                                form.data
+                                                    .early_return_discount_pct
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'early_return_discount_pct',
+                                                    Math.min(
+                                                        50,
+                                                        Math.max(
+                                                            0,
+                                                            Number(
+                                                                e.target.value,
+                                                            ) || 0,
+                                                        ),
+                                                    ),
+                                                )
+                                            }
+                                            className="w-full rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                            placeholder="0"
+                                        />
+                                        <p className="mt-1 text-[11.5px] text-moss">
+                                            Để <b>0</b> là không giảm. Chỉ áp
+                                            khi khách thuê đúng 1 ngày và chọn
+                                            buổi sáng/chiều.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Preview tiết kiệm (PRD 5.2 — tự tính, không nhập tay) */}
@@ -924,6 +1007,19 @@ export default function AdminCombos({
                                 <SeoLengthHint
                                     kind="description"
                                     value={form.data.description}
+                                />
+                            </div>
+
+                            <div>
+                                <div className="mb-1.5 text-[13px] font-semibold text-pine">
+                                    Câu hỏi thường gặp
+                                </div>
+                                <FaqRowsEditor
+                                    rows={form.data.faqs}
+                                    onChange={(rows) =>
+                                        form.setData('faqs', rows)
+                                    }
+                                    errors={form.errors}
                                 />
                             </div>
 

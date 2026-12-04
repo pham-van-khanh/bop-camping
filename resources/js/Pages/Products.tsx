@@ -10,6 +10,8 @@ type Sort = 'pop' | 'low' | 'high';
 interface Props {
     products: ProductResource[];
     categories: { id: number; name: string; slug: string }[];
+    /** Chỉ có khi đang lọc theo danh mục (?cat=) — h1 + giới thiệu riêng cho SEO. */
+    category?: { name: string; heading: string; intro: string } | null;
     service_locations: { name: string; slug: string }[];
     filters: {
         cat: string;
@@ -24,11 +26,19 @@ interface Props {
 }
 
 const chipBtn = (active: boolean) =>
-    `rounded-pill border px-3.5 py-2 text-[13.5px] font-semibold transition ${
+    `flex-none whitespace-nowrap rounded-pill border px-3.5 py-2 text-[13.5px] font-semibold transition ${
         active
             ? 'border-grass bg-grass text-white'
             : 'border-[#d6ddc4] bg-card text-pine hover:border-grass'
     }`;
+
+/**
+ * Hàng chip: điện thoại = MỘT hàng vuốt ngang, tràn sát mép màn hình (bopcamping-dmuh —
+ * trước đây 8 chip danh mục xuống 4 dòng, cùng các bộ lọc khác chiếm hết màn hình đầu,
+ * khách không thấy sản phẩm nào). Từ `sm` trở lên xuống dòng như cũ.
+ */
+const chipRow =
+    '-mx-5 flex flex-nowrap items-center gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0';
 
 /**
  * Địa chỉ CANONICAL của một danh mục — sạch query, khớp đúng thứ sitemap khai và đúng
@@ -41,6 +51,7 @@ const chipHref = (slug: string) =>
 export default function Products({
     products,
     categories,
+    category,
     service_locations,
     filters,
     range_summary,
@@ -103,8 +114,8 @@ export default function Products({
 
     return (
         <>
-            <main className="mx-auto max-w-[1400px] px-5 pb-10 pt-[34px]">
-                <div className="mb-6">
+            <main className="mx-auto max-w-[1400px] px-5 pb-10 pt-5 sm:pt-[34px]">
+                <div className="mb-4 sm:mb-6">
                     <div className="mb-[7px] font-mono text-[12px] tracking-[0.1em] text-campfire">
                         KHO THIẾT BỊ
                     </div>
@@ -112,8 +123,13 @@ export default function Products({
                         className="font-extrabold tracking-tight text-ink"
                         style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}
                     >
-                        Chọn đồ cho chuyến đi
+                        {category?.heading ?? 'Chọn đồ cho chuyến đi'}
                     </h1>
+                    {category?.intro && (
+                        <p className="mt-2 max-w-[760px] whitespace-pre-line text-[14.5px] leading-relaxed text-pine">
+                            {category.intro}
+                        </p>
+                    )}
                 </div>
 
                 {/* Thanh khoảng ngày — nguồn chân lý là URL (?start=&end=), không giữ state riêng. */}
@@ -129,8 +145,8 @@ export default function Products({
 
                 {/* location filter — chỉ hiện khi có >1 vị trí phục vụ */}
                 {service_locations.length > 1 && (
-                    <div className="mb-4 flex flex-wrap items-center gap-2">
-                        <span className="mr-0.5 text-[13px] font-semibold text-moss">
+                    <div className={`mb-3 sm:mb-4 ${chipRow}`}>
+                        <span className="mr-0.5 flex-none text-[13px] font-semibold text-moss">
                             Thuê tại:
                         </span>
                         <button
@@ -177,8 +193,8 @@ export default function Products({
                 )}
 
                 {/* toolbar */}
-                <div className="mb-[18px] flex flex-wrap items-center gap-3">
-                    <div className="flex min-w-[220px] flex-1 items-center gap-2.5 rounded-control border border-cardBorder bg-card px-3.5 py-[11px]">
+                <div className="mb-3 flex items-center gap-2 sm:mb-[18px] sm:flex-wrap sm:gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control border border-cardBorder bg-card px-3.5 py-[11px] sm:min-w-[220px]">
                         <svg
                             width="18"
                             height="18"
@@ -204,14 +220,14 @@ export default function Products({
                             onChange={(e) => handleSearch(e.target.value)}
                             placeholder="Tìm lều, tăng bạt, ghế..."
                             aria-label="Tìm thiết bị"
-                            className="flex-1 border-none bg-transparent text-[15px] text-ink outline-none"
+                            className="min-w-0 flex-1 border-none bg-transparent text-[15px] text-ink outline-none"
                         />
                     </div>
                     <select
                         value={sort}
                         onChange={(e) => applyFilters({ sort: e.target.value })}
                         aria-label="Sắp xếp"
-                        className="h-11 cursor-pointer rounded-control border border-cardBorder bg-card px-3.5 text-[14px] font-semibold text-pine"
+                        className="h-11 w-[150px] flex-none cursor-pointer rounded-control border border-cardBorder bg-card pl-3 pr-8 text-[14px] font-semibold text-pine sm:w-auto sm:pl-3.5"
                     >
                         <option value="pop">Phổ biến nhất</option>
                         <option value="low">Giá: thấp đến cao</option>
@@ -220,7 +236,7 @@ export default function Products({
                 </div>
 
                 {/* category chips */}
-                <div className="mb-[22px] flex flex-wrap gap-2">
+                <div className={`mb-4 sm:mb-[22px] ${chipRow}`}>
                     <a
                         href={chipHref('')}
                         onClick={chipClick('')}

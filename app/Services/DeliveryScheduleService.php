@@ -215,7 +215,7 @@ class DeliveryScheduleService
         $lines[] = '';
         $lines[] = 'Sản phẩm:';
         foreach ($o->items as $item) {
-            $lines[] = $item->quantity.' x '.($item->product?->name ?? '(đã xoá)');
+            $lines[] = $item->quantity.' x '.($item->product?->name ?? '(đã xoá)').($item->is_trial ? ' (thuê trải nghiệm)' : '');
         }
 
         // Lượt đang giao việc để TRƯỚC, lượt còn lại để sau cho shipper biết cả hai mốc.
@@ -372,7 +372,7 @@ class DeliveryScheduleService
             'actions' => $o->actionLog(),
             'todo' => $this->todo($o, $leg),
             'items' => $o->items->map(fn ($i) => [
-                'name' => $i->product?->name ?? '(đã xoá)',
+                'name' => ($i->product?->name ?? '(đã xoá)').($i->is_trial ? ' (thuê trải nghiệm)' : ''),
                 'quantity' => $i->quantity,
             ])->values(),
         ];

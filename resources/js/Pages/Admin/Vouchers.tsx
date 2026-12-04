@@ -94,7 +94,7 @@ export default function AdminVouchers() {
     return (
         <>
             <Head title="Admin · Voucher" />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <h1 className="mb-4 text-[22px] font-extrabold text-ink">
                     Voucher
                 </h1>

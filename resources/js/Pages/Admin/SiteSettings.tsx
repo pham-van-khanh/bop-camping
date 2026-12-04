@@ -23,6 +23,13 @@ type Settings = {
     google_site_verification: string | null;
     meta_pixel_id: string | null;
     tiktok_pixel_id: string | null;
+    contract_business_name: string | null;
+    contract_representative: string | null;
+    contract_representative_title: 'Ông' | 'Bà' | null;
+    contract_business_code: string | null;
+    contract_address: string | null;
+    contract_phone: string | null;
+    contract_email: string | null;
 };
 
 type Props = PageProps<{
@@ -59,6 +66,14 @@ export default function AdminSiteSettings() {
         google_site_verification: settings.google_site_verification ?? '',
         meta_pixel_id: settings.meta_pixel_id ?? '',
         tiktok_pixel_id: settings.tiktok_pixel_id ?? '',
+        contract_business_name: settings.contract_business_name ?? '',
+        contract_representative: settings.contract_representative ?? '',
+        contract_representative_title:
+            settings.contract_representative_title ?? '',
+        contract_business_code: settings.contract_business_code ?? '',
+        contract_address: settings.contract_address ?? '',
+        contract_phone: settings.contract_phone ?? '',
+        contract_email: settings.contract_email ?? '',
     });
 
     useEffect(() => {
@@ -100,7 +115,7 @@ export default function AdminSiteSettings() {
     return (
         <>
             <Head title="Admin · Cài đặt shop" />
-            <div className="mx-auto max-w-[820px] p-6">
+            <div className="mx-auto max-w-[820px] p-4 sm:p-6">
                 <h1 className="mb-1 text-[22px] font-extrabold text-ink">
                     Cài đặt shop
                 </h1>
@@ -367,6 +382,84 @@ export default function AdminSiteSettings() {
                             thêm vào giỏ, bắt đầu đặt, đặt đơn thành công và bấm
                             liên hệ — không gửi tên, SĐT hay email của khách.
                         </p>
+                    </section>
+
+                    {/* Bên A trên hợp đồng thuê (bopcamping-45ga) */}
+                    <section className="rounded-card border border-cardBorder bg-card p-5">
+                        <h2 className="mb-1 text-[15px] font-bold text-pine">
+                            Thông tin trên hợp đồng thuê (Bên A)
+                        </h2>
+                        <p className="mb-3 text-[12.5px] text-moss">
+                            In vào mục &quot;Bên cho thuê&quot; và chữ ký đại
+                            diện khi bấm{' '}
+                            <span className="font-semibold">In hợp đồng</span> ở
+                            chi tiết đơn. Ô nào để trống sẽ in dòng chấm để viết
+                            tay. Không hiện trên web cho khách.
+                        </p>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {field(
+                                'contract_business_name',
+                                'Tên hộ kinh doanh',
+                                'VD: BỐP CAMPING',
+                            )}
+                            {/* Danh xưng in ở "(đại diện: Ông …)"; dòng chữ ký chỉ in họ tên. */}
+                            <div>
+                                <label
+                                    htmlFor="contract_representative"
+                                    className="mb-1.5 block text-[13px] font-semibold text-pine"
+                                >
+                                    Người đại diện (ký hợp đồng)
+                                </label>
+                                <div className="flex gap-2">
+                                    <select
+                                        aria-label="Danh xưng người đại diện"
+                                        value={
+                                            data.contract_representative_title
+                                        }
+                                        onChange={(e) =>
+                                            setData(
+                                                'contract_representative_title',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="rounded-[10px] border border-cardBorder px-2.5 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                    >
+                                        <option value="">—</option>
+                                        <option value="Ông">Ông</option>
+                                        <option value="Bà">Bà</option>
+                                    </select>
+                                    <input
+                                        id="contract_representative"
+                                        value={data.contract_representative}
+                                        onChange={(e) =>
+                                            setData(
+                                                'contract_representative',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="Họ và tên"
+                                        className={inputCls}
+                                    />
+                                </div>
+                                {(errors.contract_representative ||
+                                    errors.contract_representative_title) && (
+                                    <p className="mt-1 text-[12px] text-[#b3493a]">
+                                        {errors.contract_representative ||
+                                            errors.contract_representative_title}
+                                    </p>
+                                )}
+                            </div>
+                            {field(
+                                'contract_business_code',
+                                'Mã số hộ kinh doanh',
+                            )}
+                            {field('contract_phone', 'Điện thoại')}
+                            {field(
+                                'contract_address',
+                                'Địa chỉ đăng ký kinh doanh',
+                            )}
+                            {field('contract_email', 'Email / Fanpage')}
+                        </div>
                     </section>
 
                     {/* Địa chỉ (read-only, lấy từ Điểm cắm trại) */}

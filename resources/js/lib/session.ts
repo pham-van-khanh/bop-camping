@@ -3,9 +3,27 @@
 // client chỉ gửi Session (enum) và mirror giá để hiển thị.
 export type Session = 'morning' | 'afternoon' | 'full';
 
+/** Hình thức thuê khách chọn trước khi chọn ngày (bopcamping-ir2y):
+ *  'day' = theo ngày (chọn ngày nhận + ngày trả, tính cả ngày);
+ *  'session' = theo buổi (chọn 1 ngày + buổi sáng/chiều). */
+export type RentMode = 'day' | 'session';
+/** Buổi nửa ngày — chỉ có ở chế độ thuê theo buổi. */
+export type HalfSession = 'morning' | 'afternoon';
+
 /** Buổi sáng/chiều = nửa ngày (áp ưu đãi trả sớm). Cả ngày = giá đầy đủ. */
 export const isHalfDaySession = (s: Session | null | undefined): boolean =>
     s === 'morning' || s === 'afternoon';
+
+/**
+ * Buổi của một dòng giỏ sau khi làm tươi (bopcamping-0gd4): món đã TẮT thuê theo buổi mà
+ * dòng cũ còn sáng/chiều → về cả ngày, để giá trong giỏ khớp cái server nhận (checkout từ
+ * chối buổi của món đang tắt). `allowsHalfDay` undefined (server cũ chưa gửi) → giữ nguyên.
+ */
+export const sessionForCart = (
+    s: Session | null | undefined,
+    allowsHalfDay: boolean | undefined,
+): Session | null =>
+    allowsHalfDay === false && isHalfDaySession(s) ? 'full' : (s ?? null);
 
 // Khung giờ shop (feedback 2026-07-27): sáng = pickup→morningEnd, chiều = afternoonStart→close,
 // có khoảng nghỉ giữa morningEnd và afternoonStart để chuẩn bị/ship.

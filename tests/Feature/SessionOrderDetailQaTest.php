@@ -32,6 +32,7 @@ class SessionOrderDetailQaTest extends TestCase
         PromotionSetting::current()->update(['email_bonus_enabled' => false, 'max_discount_percent_per_order' => 50]);
         $cat = Category::create(['name' => 'Ghế', 'slug' => 'ghe']);
         $this->chair = Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $cat->id, 'name' => 'Ghế QA', 'slug' => 'ghe-qa',
             'price_per_day' => 100000, 'quantity' => 10, 'deposit' => 50000, 'early_return_discount_pct' => 10,
         ]);
@@ -125,7 +126,7 @@ class SessionOrderDetailQaTest extends TestCase
     public function combo_only_same_day_order_has_no_session(): void
     {
         // Combo không mang buổi (không có ưu đãi trả sớm) → đơn combo-only cùng ngày = full/null.
-        $combo = Combo::create(['name' => 'Combo QA', 'slug' => 'combo-qa-'.uniqid(), 'combo_price' => 80000, 'is_active' => true]);
+        $combo = Combo::create(['allows_half_day' => true, 'name' => 'Combo QA', 'slug' => 'combo-qa-'.uniqid(), 'combo_price' => 80000, 'is_active' => true]);
         $combo->items()->create(['product_id' => $this->chair->id, 'quantity' => 1]);
         // bopcamping-v5ig: combo phải được gán cơ sở, không thì checkout từ chối (trên prod
         // migration backfill + admin validate min:1 đảm bảo combo luôn có >= 1 cơ sở).

@@ -64,7 +64,7 @@ export default function AdminFeedbacks({
         );
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <Head title="Góp ý của khách" />
             <div className="mb-5">
                 <h1 className="text-[22px] font-extrabold tracking-tight text-pine">

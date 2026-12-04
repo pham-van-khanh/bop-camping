@@ -108,6 +108,160 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Hợp đồng thuê — sửa mất viền phải khi lưu PDF</td>
+            <td class="desc">Bảng trong hợp đồng mất viền phải khi lưu PDF bằng Chrome/Edge: trình duyệt làm tròn bề rộng vùng in rồi cắt đúng mép, viền phải chỉ còn ~1/7 nét. Sửa: khi in, trang chừa 2px mép phải. Chỉ đổi CSS, không có migration. <b>Lưu ý:</b> đây là commit thường, vào thẳng <code>feat/scaffold-laravel</code>, không có merge commit, vì thư mục làm việc đang bị một phiên khác để ở nhánh chính. Revert bằng <code>git revert 7e08f22</code> (không có <code>-m 1</code>). Trên nhánh feature, commit tương ứng là <code>eda8889</code>.</td>
+            <td class="branch"><code>feature/xuat-hop-dong</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>7e08f22</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Thuê trải nghiệm</td>
+            <td class="desc">Bổ sung cho “Sửa món đơn hàng”. Trang <b>Sửa món</b> (admin) có tab <b>Trải nghiệm</b> + mục <b>Thuê trải nghiệm</b>: chọn sản phẩm bất kỳ, kể cả đang ẩn; <b>giá cả đợt cho 1 món</b> (mặc định 0đ, không nhân số ngày) và <b>cọc 1 món</b> (mặc định = cọc SP) sửa được. Trừ kho như món thường, <b>không áp voucher</b>, đổi lịch không đổi giá, đơn phải còn ≥ 1 món thường. Khách chỉ xem. Nhãn “Trải nghiệm” ở trang đơn admin, tài khoản, tra cứu, email, hợp đồng, lịch giao. Có 1 migration (3 cột <code>is_trial</code>, <code>trial_price</code>, <code>trial_deposit</code> ở <code>order_items</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước; đơn đã có món trải nghiệm sẽ hiện như món thường giá 0đ/ngày sau khi revert. Đi thẳng production.</td>
+            <td class="branch"><code>feature/thue-trai-nghiem</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>5c15b6b</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Hợp đồng thuê — sửa đợt 2</td>
+            <td class="desc">Bổ sung cho dòng “In hợp đồng thuê thiết bị” ngay dưới. <b>Không in tên khách</b> (Bên B và Phụ lục A để dòng chấm cho khách tự viết). <b>Thông tin Bên A điền sẵn</b> (BỐP CAMPING, đại diện Ông Phạm Văn Khánh, mã số, địa chỉ, SĐT, email) — chỉ vào ô còn trống ở <b>Cài đặt shop</b>, không ghi đè thứ đã nhập; thêm ô chọn <b>Ông/Bà</b> cạnh tên người đại diện. <b>Phụ lục B</b> có ô ☐ trước từng phụ kiện để tích khi nhận lại. Sửa bảng <b>mất viền phải</b> khi in. Có 1 migration (cột <code>site_settings.contract_representative_title</code> + điền Bên A) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước; dữ liệu Bên A đã điền thì giữ nguyên. Gỡ cả tính năng hợp đồng: revert dòng này trước rồi tới dòng dưới. Đi thẳng production.</td>
+            <td class="branch"><code>feature/xuat-hop-dong</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>b0dd435</code></td>
+          </tr>
+          <tr>
+            <td class="feature">In hợp đồng thuê thiết bị</td>
+            <td class="desc">Chi tiết đơn admin có nút <b>In hợp đồng</b> → trang A4 tự điền từ đơn theo mẫu hợp đồng của chủ shop: Bên A/B, món/combo (combo 1 dòng giá combo, đơn theo buổi in giá/buổi), ngày giờ + nơi giao nhận, tiền thuê – giảm giá – phụ phí – tổng (kèm bằng chữ) – cọc; Phụ lục A/B tách combo ra từng món kèm thành phần bàn giao. Bấm <b>In / Lưu PDF</b> trên trình duyệt, không dính header ngày giờ. Mỗi đơn con 1 hợp đồng. Chủ shop cần nhập: thông tin Bên A ở <b>Cài đặt shop</b>, ô <b>Thành phần bàn giao</b> ở từng sản phẩm. Cột bồi thường giữ nguyên câu chữ mẫu; không lưu CCCD. Có 2 migration (cột <code>products.handover_parts</code>, 6 cột <code>contract_*</code> ở <code>site_settings</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=2</code> trước. Đi thẳng production.</td>
+            <td class="branch"><code>feature/xuat-hop-dong</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>a7b2e3c</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Bật/tắt thuê theo buổi theo từng SP/combo</td>
+            <td class="desc">Admin có ô tích “Cho thuê theo buổi (sáng/chiều)” ở form sản phẩm và combo, <b>mặc định tắt</b>. Tắt: trang chi tiết chỉ có ô chọn ngày, không hỏi ngày/buổi. Bật: như dòng “thuê theo ngày/buổi” bên dưới. Checkout từ chối sáng/chiều của món đang tắt; giỏ cũ tự đưa dòng đó về cả ngày. Có 1 migration (cột <code>allows_half_day</code> ở <code>products</code>, <code>combos</code>) — revert code không gỡ cột, cần thì <code>php artisan migrate:rollback --step=1</code> trước. Đi thẳng production.</td>
+            <td class="branch"><code>feature/half-day-toggle</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>c92ac51</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Header bảo mật</td>
+            <td class="desc">Mọi trang do Laravel trả về có thêm: HSTS 1 năm (chỉ bopcamping.com, không gồm tên miền phụ), chặn site khác nhúng trang vào khung (X-Frame-Options), nosniff, Referrer-Policy, tắt camera/micro/định vị/thanh toán (site không dùng). Chưa làm CSP. Không có migration. Lưu ý: revert code thì trình duyệt khách đã vào vẫn nhớ "chỉ HTTPS" 1 năm — vô hại vì site vốn chỉ chạy HTTPS. Đi thẳng production.</td>
+            <td class="branch"><code>feature/security-headers</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>6f99c54</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Trang SP/combo/danh sách gọn cho điện thoại + thuê theo ngày/buổi</td>
+            <td class="desc">Điện thoại: tên + giá sản phẩm/combo lên ngay màn hình đầu (thông số / “Bộ này gồm” chuyển xuống sau khối đặt thuê); thanh đặt thuê dính đáy (Chọn cách thuê → Chọn ngày → Thêm vào giỏ). Trước ô chọn ngày khách phải chọn <b>Thuê theo ngày</b> (như cũ) hoặc <b>Thuê theo buổi</b> (lịch chọn 1 ngày + bắt buộc chọn sáng/chiều); bỏ lựa chọn “Cả ngày” trong ô buổi. Trang Thiết bị: bộ lọc 1 hàng vuốt ngang, sản phẩm hiện ở màn hình đầu. Bướm chỉ còn ở trang chủ (chim vẫn mọi trang). Máy tính giữ bố cục cũ. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/mobile-product-ux</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>65c437e</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Admin trên điện thoại + cài như app</td>
+            <td class="desc">Trang admin dùng được trên điện thoại: thanh trên có nút ☰ mở menu trượt; Đơn thuê hiện dạng thẻ; sửa 6 trang bị cắt mất cột phải (giờ cuộn ngang); Tổng quan có lề; biểu đồ Tài chính không tràn. Cài ra màn hình chính như app "Bốp Admin" (PWA, chỉ khu /admin) — không lưu dữ liệu xuống máy, chỉ hiện trang báo mất mạng. Máy tính: sidebar đứng yên khi cuộn, thanh Lưu form sản phẩm dính đáy. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/admin-mobile-pwa</code></td>
+            <td class="date">02/12/2026</td>
+            <td class="sha"><code>431e9bb</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Sửa món đơn hàng</td>
+            <td class="desc">Thêm sản phẩm/combo, đổi số lượng, bỏ món trong đơn đã đặt. Khách sửa được đơn <b>chờ xác nhận</b> của mình (Tài khoản → Sửa món); admin sửa được đơn chờ xác nhận + đã xác nhận (trang đơn → ✎ Sửa món). Món cũ giữ giá lúc đặt, kiểm tồn kho, tính lại cọc + giảm giá (voucher dưới mức tối thiểu thì bỏ và trả lại khách). Mail báo khách; khách tự sửa thì báo Telegram. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/sua-don-hang</code></td>
+            <td class="date">01/12/2026</td>
+            <td class="sha"><code>865cdbc</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Đom đóm chỉ trên banner, bướm 6 con</td>
+            <td class="desc">Đom đóm chỉ còn trong banner đầu trang chủ (trôi theo banner khi cuộn, cắt theo mép; 16 con máy tính / 9 điện thoại); trang khác không có đom đóm. Bướm tăng từ 3 lên 6 con (điện thoại 4). Chim giữ nguyên. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/dom-dom-banner-6-buom</code></td>
+            <td class="date">17/11/2026</td>
+            <td class="sha"><code>0ba8400</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Chim, bướm, đom đóm bay khắp site</td>
+            <td class="desc">Một lớp canvas trong layout trang khách: chim bay theo đàn ở dải trời trên (mờ khi đi ngang khối chữ), bướm né chữ/nút và đậu lên thẻ sản phẩm/combo, đom đóm trôi khắp màn hình. Mọi trang khách, mọi lúc (không còn phân ngày/đêm). Tắt khi người dùng bật "giảm chuyển động", dừng khi tab ẩn. Logic bay lấy từ nhánh cũ <code>feature/hero-creatures</code> (chưa từng merge). Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/sinh-vat-bay-khap-site</code></td>
+            <td class="date">17/11/2026</td>
+            <td class="sha"><code>b81a2af</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Nhập FAQ soạn sẵn (124 câu)</td>
+            <td class="desc">Migration chạy một lần, điền FAQ cho 11 sản phẩm và 9 combo <b>chưa có câu nào</b> từ <code>item_faqs.json</code> (bản đọc: <code>artifacts/faq_san_pham_combo_2026-11.md</code>). Khách thấy ngay, kèm <code>FAQPage</code>. Không ghi đè nội dung admin đã nhập; sửa/xoá về sau trong admin không bị điền lại. Revert code không gỡ FAQ đã nhập — gỡ bằng <code>migrate:rollback --step=1</code> (chỉ gỡ món còn nguyên bản) hoặc xoá trong admin.</td>
+            <td class="branch"><code>feature/faq-noi-dung</code></td>
+            <td class="date">12/11/2026</td>
+            <td class="sha"><code>439a0a0</code></td>
+          </tr>
+          <tr>
+            <td class="feature">FAQ riêng cho sản phẩm và combo</td>
+            <td class="desc">Form sản phẩm và form combo trong admin có mục <b>Câu hỏi thường gặp</b> (tối đa 12 cặp hỏi–đáp). Trang chi tiết hiện mục FAQ phía trên phần đánh giá và xuất <code>FAQPage</code> JSON-LD từ đúng các câu đang hiện; chưa nhập câu nào thì không hiện, không xuất schema. 1 migration (cột <code>faqs</code> trên <code>products</code> và <code>combos</code>); revert code không gỡ migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/faq-san-pham-combo</code></td>
+            <td class="date">12/11/2026</td>
+            <td class="sha"><code>01919ab</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Link mời đánh giá trong đơn admin</td>
+            <td class="desc">Chi tiết đơn <i>đã trả đồ</i> có khối <b>Mời đánh giá</b>: link đánh giá của đơn + nút sao chép lời nhắn / sao chép link để dán vào Zalo. Dành cho đơn không có email (mail mời không tới). Dùng chung token với mail mời. Không có migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/moi-danh-gia-link</code></td>
+            <td class="date">12/11/2026</td>
+            <td class="sha"><code>dee5ba6</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Deploy tự tạo bài Cẩm nang nháp</td>
+            <td class="desc"><code>deploy.sh</code> chạy <code>PostSeeder</code> sau bước migrate (cờ <code>SEED_POSTS=true</code> trong <code>production.conf</code>): bài mới trong <code>cam_nang_posts.json</code> tự vào admin dạng <b>nháp</b>, không hiện với khách. Chỉ tạo bài chưa có slug; lỗi seeder không chặn deploy. Lưu ý: bản nháp bị xoá trong admin sẽ được tạo lại ở lần deploy sau — muốn bỏ hẳn thì xoá khỏi file JSON. Staging chưa bật.</td>
+            <td class="branch"><code>chore/deploy-seed-cam-nang</code></td>
+            <td class="date">11/11/2026</td>
+            <td class="sha"><code>29dbd7b</code></td>
+          </tr>
+          <tr>
+            <td class="feature">12 bài Cẩm nang đợt 2</td>
+            <td class="desc">Thêm 12 bài vào <code>cam_nang_posts.json</code> (tăng bạt ×2, ngủ ngon, picnic, nhóm đông, chi phí, mùa lạnh, mùa hè, không để lại rác, cặp đôi, dựng lều, quy trình thuê). <b>Chưa hiện với khách</b>: bài vào admin dạng nháp (từ <code>29dbd7b</code> deploy tự chạy <code>PostSeeder</code>), chủ shop đọc lại, thêm ảnh bìa, bấm đăng. Không có migration. Revert code không xoá bài đã seed. Đi thẳng production.</td>
+            <td class="branch"><code>feature/cam-nang-dot-2</code></td>
+            <td class="date">11/11/2026</td>
+            <td class="sha"><code>a30c555</code></td>
+          </tr>
+          <tr>
+            <td class="feature">SEO on-page: danh mục, combo, chính sách</td>
+            <td class="desc">Trang <code>/thiet-bi?cat=…</code> có h1 “Thuê {danh mục}” + đoạn giới thiệu (ô Mô tả của Danh mục; trống thì tự sinh từ số mẫu và giá thấp nhất). Combo thêm ô <b>Phụ đề (cho Google)</b>: hiện dưới tên combo, đứng đầu thẻ title; chưa nhập thì giữ như cũ. h1 trang chính sách bỏ đuôi “— BỐP CAMPING”. 1 migration (cột <code>combos.subtitle</code>); revert code không gỡ migration. Đi thẳng production.</td>
+            <td class="branch"><code>feature/seo-onpage</code></td>
+            <td class="date">11/11/2026</td>
+            <td class="sha"><code>6562f31</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Inertia SSR cho trang khách (SEO)</td>
+            <td class="desc">Server render sẵn HTML (h1, nội dung, link nội bộ) cho 12 loại trang công khai trong sitemap; admin/shipper/giỏ/tài khoản không SSR. <b>Đã bật trên production 11/11/2026</b> (supervisor <code>bopcamping-ssr</code> + <code>INERTIA_SSR_ENABLED=true</code> trong <code>.env</code>, runbook mục 5.1); staging chưa bật. SSR chết/treo thì trang tự rơi về render client sau ≤3s. Tắt khẩn: <code>INERTIA_SSR_ENABLED=false</code> + <code>config:cache</code>, không cần deploy. Kèm sửa <code>MagazineContent</code> (bỏ DOMParser). Không có migration. Đi thẳng production, không qua staging.</td>
+            <td class="branch"><code>feature/inertia-ssr</code></td>
+            <td class="date">11/11/2026</td>
+            <td class="sha"><code>6240f0d</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Admin tự tạo đơn</td>
+            <td class="desc">Nút <b>+ Tạo đơn</b> ở trang Đơn thuê → <code>/admin/orders/create</code>: admin tạo đơn hộ khách (Zalo/điện thoại/tại shop). Tra SĐT điền sẵn khách cũ, cho phép ngày quá khứ, hết hàng chặn cứng, giá hệ thống tính + giảm tay có lý do. Đơn vào thẳng <i>Đã xác nhận</i>, mail khách nếu có email, không báo đơn mới. Checkout khách dùng chung <code>OrderPlacementService</code>. 1 migration (cột <code>orders.created_by</code>); revert code không gỡ migration. Đi thẳng production, không qua staging.</td>
+            <td class="branch"><code>feature/admin-tao-don</code></td>
+            <td class="date">10/11/2026</td>
+            <td class="sha"><code>0880c5a</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Thống kê truy cập + báo Telegram</td>
+            <td class="desc">Ghi lượt xem trang/sản phẩm và lần bấm Zalo/gọi/Messenger vào bảng <code>visit_events</code> (cookie <code>bop_vid</code>, giữ 180 ngày); trang admin <code>/admin/truy-cap</code>. Báo Telegram khi khách bấm liên hệ, có đơn mới, có khách mới (qua queue). Cần <code>TELEGRAM_BOT_TOKEN</code> + <code>TELEGRAM_CHAT_ID</code> trong <code>.env</code> server và queue worker; thiếu thì chỉ tắt phần báo tin. Có 2 migration (bảng <code>visit_events</code>, dòng cookie trong Chính sách bảo mật); revert code không gỡ migration.</td>
+            <td class="branch"><code>feature/thong-ke-truy-cap-telegram</code></td>
+            <td class="date">02/11/2026</td>
+            <td class="sha"><code>9d98bd8</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Ảnh bìa mặc định Cẩm nang</td>
+            <td class="desc">Bài Cẩm nang chưa có ảnh bìa hiện ảnh bìa chung + tiêu đề bài in lên ảnh (thẻ bài <code>/cam-nang</code>, Bài liên quan, đầu trang chi tiết). og:image dự phòng của Cẩm nang đổi sang ảnh này. Ảnh ở <code>public/images/cam-nang/</code>. Không có migration.</td>
+            <td class="branch"><code>feature/cam-nang-anh-bia-mac-dinh</code></td>
+            <td class="date">23/10/2026</td>
+            <td class="sha"><code>d4a55d1</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Nút Zalo nổi mở Zalo theo số</td>
+            <td class="desc">Nút Zalo nổi cạnh “Góp ý” mở thẳng Zalo số <code>0373655008</code> thay cho OA. Zalo OA chuyển xuống footer: thêm dòng “Zalo OA BỐP CAMPING” ở đầu cột Liên hệ Zalo (icon OA ở hàng mạng xã hội vẫn giữ). Form đăng nhập và trang khu vực vẫn trỏ OA. Không có migration.</td>
+            <td class="branch"><code>feature/zalo-float-so-dien-thoai</code></td>
+            <td class="date">23/10/2026</td>
+            <td class="sha"><code>588ff34</code></td>
+          </tr>
+          <tr>
             <td class="feature">Bỏ “túi ngủ, đèn trại” khỏi câu chữ</td>
             <td class="desc">Mô tả Google, LocalBusiness, câu hero trang chủ, ô tìm kiếm chỉ nêu món shop thật sự cho thuê. Bổ sung cho đợt dưới, cùng nhánh gộp.</td>
             <td class="branch"><code>release/seo-marketing-2026-10</code></td>
@@ -235,7 +389,7 @@
   </section>
 
   <footer>
-    <span>Cập nhật lần cuối: 14/10/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
+    <span>Cập nhật lần cuối: 02/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
     <span>Tra lại nếu nghi sổ lạc hậu: <code>git branch -r --merged origin/develop --no-merged origin/feat/scaffold-laravel</code></span>
   </footer>
 

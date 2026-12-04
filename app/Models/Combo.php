@@ -17,20 +17,25 @@ class Combo extends Model
 
     protected $fillable = [
         'name',
+        'subtitle',
+        'faqs',
         'slug',
         'description',
         'combo_price',
         'deposit',
         'early_return_discount_pct',
+        'allows_half_day',
         'suitable_for',
         'is_active',
         'sort_order',
     ];
 
     protected $casts = [
+        'faqs' => 'array',
         'combo_price' => 'integer',
         'deposit' => 'integer',
         'early_return_discount_pct' => 'integer',
+        'allows_half_day' => 'boolean',
         'suitable_for' => 'integer',
         'is_active' => 'boolean',
         'sort_order' => 'integer',

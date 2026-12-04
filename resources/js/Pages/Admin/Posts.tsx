@@ -78,7 +78,7 @@ export default function AdminPosts({ posts }: { posts: Paginator<PostRow> }) {
                 </div>
             )}
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h1 className="text-[22px] font-extrabold text-pine">

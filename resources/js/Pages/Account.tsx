@@ -22,9 +22,10 @@ import type { PageProps } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Fragment, ReactNode, useEffect, useMemo, useState } from 'react';
 
-// Dòng hiển thị trong đơn: thuê lẻ, hoặc combo đã gộp (children = món trong 1 bộ).
+// Dòng hiển thị trong đơn: thuê lẻ, combo đã gộp (children = món trong 1 bộ), hoặc món
+// shop cho thuê trải nghiệm (bopcamping-8v5k).
 type OrderGroup = {
-    kind: 'product' | 'combo';
+    kind: 'product' | 'combo' | 'trial';
     name: string;
     quantity: number;
     days: number;
@@ -100,6 +101,8 @@ type AccountOrder = {
     groups: OrderGroup[];
     discounts: OrderDiscount[];
     reorder: ReorderPayload | null;
+    // Khách tự sửa món khi shop chưa xác nhận (bopcamping-3oky).
+    can_edit_items: boolean;
     review_token: string | null;
     review_submitted: boolean;
 };
@@ -134,8 +137,16 @@ const BUCKET_TABS: { key: Voucher['bucket']; label: string }[] = [
 ];
 
 export default function Account() {
-    const { auth, stats, orders, referralCode, vouchers, lookup } =
-        usePage<Props>().props;
+    const {
+        auth,
+        stats,
+        orders,
+        referralCode,
+        vouchers,
+        lookup,
+        flash,
+        errors,
+    } = usePage<Props>().props;
     const [copied, setCopied] = useState(false);
     const [tab, setTab] = useState<Voucher['bucket']>('active');
 
@@ -218,6 +229,24 @@ export default function Account() {
                     Chào {auth.user?.name ?? 'bạn'} 👋 — tổng quan đơn thuê,
                     voucher và mã giới thiệu của bạn.
                 </p>
+
+                {/* Kết quả sửa món đơn (bopcamping-3oky) */}
+                {flash.success && (
+                    <div
+                        role="status"
+                        className="mb-4 rounded-control border border-[#cdd6b6] bg-[#eef2e3] px-4 py-3 text-[13.5px] font-semibold text-grass"
+                    >
+                        {flash.success}
+                    </div>
+                )}
+                {errors.items && (
+                    <div
+                        role="alert"
+                        className="mb-4 rounded-control border border-[#e8c3b0] bg-[#fbeee6] px-4 py-3 text-[13.5px] font-semibold text-[#9a4a1f]"
+                    >
+                        {errors.items}
+                    </div>
+                )}
 
                 {/* Thống kê */}
                 <div className="mb-[22px] grid grid-cols-2 gap-3.5 sm:grid-cols-3">
@@ -765,6 +794,17 @@ function OrderDetail({
                                             Combo
                                         </span>
                                     )}
+                                    {g.kind === 'trial' && (
+                                        <span
+                                            className="mr-1.5 rounded-pill px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em]"
+                                            style={{
+                                                background: '#f6efd8',
+                                                color: '#6b5a2e',
+                                            }}
+                                        >
+                                            Trải nghiệm
+                                        </span>
+                                    )}
                                     {g.name}{' '}
                                     <span className="text-moss">
                                         ×{g.quantity}
@@ -886,6 +926,14 @@ function OrderDetail({
                     >
                         Xem tiến trình
                     </button>
+                    {order.can_edit_items && (
+                        <Link
+                            href={route('account.orders.items.edit', order.id)}
+                            className="inline-flex h-10 items-center rounded-control border border-grass bg-white px-4 text-[13px] font-bold text-grass transition hover:bg-[#f1f4ea]"
+                        >
+                            Sửa món
+                        </Link>
+                    )}
                     {order.reorder && (
                         <button
                             onClick={onReorder}

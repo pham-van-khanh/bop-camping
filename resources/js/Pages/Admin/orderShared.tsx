@@ -11,7 +11,7 @@ import {
     voucherValueText,
     type VoucherType,
 } from '@/lib/voucher';
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { Fragment, useState } from 'react';
 
 export type OrderItem = {
@@ -26,12 +26,18 @@ export type OrderItem = {
     combo_group_uuid: string | null;
     combo_name: string | null;
     allocated_price: number | null;
+    // Thuê trải nghiệm (bopcamping-8v5k): giá CẢ ĐỢT + cọc cho 1 món do admin đặt.
+    is_trial: boolean;
+    trial_price: number | null;
+    trial_deposit: number | null;
 };
 
-// Nhóm items chi tiết đơn: mỗi combo_group_uuid = 1 khối combo, còn lại là dòng lẻ.
+// Nhóm items chi tiết đơn: mỗi combo_group_uuid = 1 khối combo, món trải nghiệm gom 1 khối
+// cuối bảng, còn lại là dòng lẻ.
 export type ItemGroup = {
     key: string;
     combo: string | null;
+    trial?: boolean;
     items: OrderItem[];
 };
 
@@ -41,6 +47,10 @@ export type DiscountLine = {
     amount: number;
     code?: string;
     percent?: boolean;
+    // Lý do admin ghi khi giảm tay lúc tạo đơn hộ (source = 'admin', bopcamping-yv2w).
+    note?: string;
+    // Mức % admin nhập (chỉ dòng admin dạng %), để hiện "10%" thay vì chỉ số tiền.
+    rate?: number;
 };
 
 /** 1 mốc việc trên đơn: đã làm chưa, ai làm, lúc nào. */
@@ -135,6 +145,12 @@ export type Order = {
     // Nguồn đơn first-touch (bopcamping-wi6h): label = utm_source → nền tảng theo click id
     // → referrer → "Trực tiếp / không rõ" (AttributionService::label).
     attribution?: OrderAttribution;
+    // Link mời đánh giá — chỉ có ở màn chi tiết của đơn đã trả đồ.
+    review_invite?: {
+        url: string;
+        submitted: boolean;
+        emailed_at: string | null;
+    } | null;
     // Đơn cha/con (bopcamping-wtuv): cha gom N đợt giao; con nằm trong children của cha.
     is_parent: boolean;
     children?: Order[];
@@ -151,6 +167,10 @@ const DISCOUNT_SOURCE_LABEL: Record<string, string> = {
     cap: 'Điều chỉnh trần giảm giá',
     // bopcamping-wtuv: phần giảm phân bổ từ voucher tính trên TỔNG đơn gộp (cha)
     parent_alloc: 'Giảm phân bổ từ đơn gộp',
+    // Admin giảm tay khi tạo đơn hộ khách (bopcamping-yv2w)
+    admin: 'Ưu đãi (admin)',
+    // Đơn cũ không có nguồn chi tiết, giữ số giảm có sẵn khi admin thêm ưu đãi mới
+    legacy: 'Giảm giá có sẵn (đơn cũ)',
 };
 
 // Hoàn cọc — chỉ dùng khi đơn ĐÃ TRẢ (bopcamping-7be).
@@ -183,8 +203,16 @@ export const NEXT_STATUSES: Record<string, string[]> = {
 export function groupItems(items: OrderItem[]): ItemGroup[] {
     const groups: ItemGroup[] = [];
     const byUuid = new Map<string, ItemGroup>();
+    const trial: ItemGroup = {
+        key: 'trial',
+        combo: null,
+        trial: true,
+        items: [],
+    };
     items.forEach((it, i) => {
-        if (it.combo_group_uuid) {
+        if (it.is_trial) {
+            trial.items.push(it);
+        } else if (it.combo_group_uuid) {
             let g = byUuid.get(it.combo_group_uuid);
             if (!g) {
                 g = {
@@ -200,7 +228,48 @@ export function groupItems(items: OrderItem[]): ItemGroup[] {
             groups.push({ key: `single-${i}`, combo: null, items: [it] });
         }
     });
-    return groups;
+    return trial.items.length > 0 ? [...groups, trial] : groups;
+}
+
+/** Khối "Thuê trải nghiệm" trong bảng thiết bị — giá cả đợt, không nhân ngày. */
+function TrialItemRows({ items }: { items: OrderItem[] }) {
+    return (
+        <>
+            <tr
+                className="border-t border-[#eef2e3]"
+                style={{ background: '#fbf8ef' }}
+            >
+                <td className="px-3 py-2" colSpan={3}>
+                    <span className="mr-1.5 rounded-pill bg-[#b8863f] px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-white">
+                        TRẢI NGHIỆM
+                    </span>
+                    <span className="font-bold text-pine">
+                        Thuê trải nghiệm
+                    </span>
+                    <span className="ml-1.5 text-[11px] text-moss">
+                        giá cả đợt, không áp voucher
+                    </span>
+                </td>
+            </tr>
+            {items.map((item, i) => (
+                <tr key={i} className="border-t border-[#f3f7ec]">
+                    <td className="py-1.5 pl-7 pr-3 text-ink">
+                        {item.name}
+                        <div className="text-[11px] text-moss">
+                            {money(item.trial_price ?? 0)}/món cả đợt · cọc{' '}
+                            {money(item.trial_deposit ?? 0)}/món
+                        </div>
+                    </td>
+                    <td className="px-3 py-1.5 text-center text-moss">
+                        {item.quantity} · cả đợt
+                    </td>
+                    <td className="px-3 py-1.5 text-right font-mono font-bold text-ink">
+                        {money(item.subtotal)}
+                    </td>
+                </tr>
+            ))}
+        </>
+    );
 }
 
 /** Nhãn buổi kèm giờ theo setting shop; null nếu đơn không có buổi (nhiều ngày). */
@@ -511,6 +580,116 @@ function RefundControl({ order }: { order: Order }) {
 }
 
 /**
+ * Admin thêm ưu đãi tay (% hoặc số tiền) vào đơn — hiện ngay trong "Ưu đãi đã dùng".
+ * Server kẹp theo trần giảm giá/đơn và báo lại nếu bị kẹp.
+ */
+function DiscountAdder({ order }: { order: Order }) {
+    const errors = usePage().props.errors as Record<string, string>;
+    const [mode, setMode] = useState<'percent' | 'amount'>('percent');
+    const [value, setValue] = useState('');
+    const [note, setNote] = useState('');
+    const [saving, setSaving] = useState(false);
+
+    const num = Number(value);
+    const preview =
+        num > 0
+            ? mode === 'percent'
+                ? Math.round((order.total_price * num) / 100)
+                : num
+            : 0;
+
+    const submit = () => {
+        setSaving(true);
+        router.post(
+            route('admin.orders.discount.add', order.id),
+            { mode, value: num, note: note.trim() },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setValue('');
+                    setNote('');
+                },
+                onFinish: () => setSaving(false),
+            },
+        );
+    };
+
+    return (
+        <div className="mt-2 rounded-[10px] border border-dashed border-cardBorder bg-[#fbfcf6] p-3">
+            <div className="mb-2 text-[12px] font-bold text-grass">
+                + Thêm ưu đãi
+            </div>
+            <div className="flex flex-wrap items-end gap-2">
+                <div className="flex overflow-hidden rounded-[8px] border border-cardBorder text-[12.5px] font-semibold">
+                    {(
+                        [
+                            ['percent', '%'],
+                            ['amount', 'Số tiền'],
+                        ] as const
+                    ).map(([k, label]) => (
+                        <button
+                            key={k}
+                            type="button"
+                            onClick={() => setMode(k)}
+                            className={`px-3 py-1.5 ${mode === k ? 'bg-grass text-white' : 'bg-white text-pine'}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+                <input
+                    type="number"
+                    min={0}
+                    max={mode === 'percent' ? 100 : undefined}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    placeholder={mode === 'percent' ? 'VD: 10' : 'VD: 50000'}
+                    aria-label={
+                        mode === 'percent'
+                            ? 'Phần trăm ưu đãi'
+                            : 'Số tiền ưu đãi'
+                    }
+                    className="w-[110px] rounded-[8px] border border-cardBorder px-2 py-1.5 text-[13px]"
+                />
+                <input
+                    type="text"
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    maxLength={120}
+                    placeholder="Lý do (khách quen, tặng sinh nhật…)"
+                    aria-label="Lý do ưu đãi"
+                    className="min-w-[160px] flex-1 rounded-[8px] border border-cardBorder px-2 py-1.5 text-[13px]"
+                />
+                <button
+                    type="button"
+                    onClick={submit}
+                    disabled={saving || !(num > 0) || note.trim() === ''}
+                    className="rounded-[8px] bg-grass px-3 py-1.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
+                >
+                    {saving ? 'Đang lưu…' : 'Thêm'}
+                </button>
+            </div>
+            {preview > 0 && (
+                <p className="mt-1.5 text-[11.5px] text-moss">
+                    Giảm khoảng −{money(preview)} trên tiền thuê{' '}
+                    {money(order.total_price)}.
+                </p>
+            )}
+            {errors.discount && (
+                <p className="mt-1.5 text-[12px] text-[#b3493a]">
+                    {errors.discount}
+                </p>
+            )}
+            {errors.note && (
+                <p className="mt-1.5 text-[12px] text-[#b3493a]">
+                    {errors.note}
+                </p>
+            )}
+        </div>
+    );
+}
+
+/**
  * Nhập phụ phí — admin nhập tay sau khi liên hệ khách; cộng vào tiền thuê phải trả.
  * Chỉ đơn thường/đơn con.
  *
@@ -778,7 +957,11 @@ function DatesChanger({
         newDays > 0
             ? order.items.reduce(
                   (sum, it) =>
-                      sum + Math.round((it.subtotal * newDays) / oldDays),
+                      sum +
+                      // Món trải nghiệm: giá cả đợt, đổi lịch không đổi giá.
+                      (it.is_trial
+                          ? it.subtotal
+                          : Math.round((it.subtotal * newDays) / oldDays)),
                   0,
               )
             : 0;
@@ -1172,6 +1355,13 @@ export function OrderDetailPanel({
                     <AttributionInfo attribution={order.attribution} />
                 )}
 
+                {order.review_invite && (
+                    <ReviewInviteBox
+                        invite={order.review_invite}
+                        customerName={order.customer_name}
+                    />
+                )}
+
                 {/* Đổi lịch — chỉ đơn chưa giao (bopcamping-5hjm) */}
                 {['pending', 'confirmed'].includes(order.status) && (
                     <>
@@ -1185,8 +1375,23 @@ export function OrderDetailPanel({
                     </>
                 )}
 
-                <div className="mb-2 mt-3 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
-                    Thiết bị
+                <div className="mb-2 mt-3 flex items-center justify-between">
+                    <span className="text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
+                        Thiết bị
+                    </span>
+                    {/* Sửa món — đơn chưa giao (bopcamping-3oky) */}
+                    {!order.is_parent &&
+                        ['pending', 'confirmed'].includes(order.status) && (
+                            <Link
+                                href={route(
+                                    'admin.orders.items.edit',
+                                    order.id,
+                                )}
+                                className="rounded-[9px] border border-cardBorder px-2.5 py-1 text-[12px] font-semibold text-pine transition hover:border-grass hover:text-grass"
+                            >
+                                ✎ Sửa món
+                            </Link>
+                        )}
                 </div>
                 <div className="overflow-hidden rounded-[10px] border border-[#eef2e3]">
                     <table className="w-full text-[12px]">
@@ -1205,7 +1410,12 @@ export function OrderDetailPanel({
                         </thead>
                         <tbody>
                             {groupItems(order.items).map((g) =>
-                                g.combo === null ? (
+                                g.trial ? (
+                                    <TrialItemRows
+                                        key={g.key}
+                                        items={g.items}
+                                    />
+                                ) : g.combo === null ? (
                                     <tr
                                         key={g.key}
                                         className="border-t border-[#eef2e3]"
@@ -1358,10 +1568,13 @@ export function OrderDetailPanel({
                         const grossRental = order.items.reduce(
                             (s, it) =>
                                 s +
-                                (it.combo_group_uuid
-                                    ? (it.allocated_price ?? it.price_per_day)
-                                    : it.price_per_day * it.quantity) *
-                                    it.days,
+                                (it.is_trial
+                                    ? it.subtotal
+                                    : (it.combo_group_uuid
+                                          ? (it.allocated_price ??
+                                            it.price_per_day)
+                                          : it.price_per_day * it.quantity) *
+                                      it.days),
                             0,
                         );
                         const durSaved = grossRental - order.total_price;
@@ -1439,17 +1652,55 @@ export function OrderDetailPanel({
                                         {d.code}
                                     </span>
                                 )}
+                                {d.rate !== undefined && (
+                                    <span className="ml-1 font-semibold text-grass">
+                                        {d.rate}%
+                                    </span>
+                                )}
+                                {d.note && (
+                                    <span className="ml-1 text-moss">
+                                        — {d.note}
+                                    </span>
+                                )}
                             </span>
-                            <span
-                                className="font-mono font-bold"
-                                style={{
-                                    color:
-                                        d.amount >= 0 ? '#3a5a1f' : '#b3493a',
-                                }}
-                            >
-                                {d.amount >= 0
-                                    ? `−${money(d.amount)}`
-                                    : `+${money(-d.amount)}`}
+                            <span className="flex items-center gap-2">
+                                <span
+                                    className="font-mono font-bold"
+                                    style={{
+                                        color:
+                                            d.amount >= 0
+                                                ? '#3a5a1f'
+                                                : '#b3493a',
+                                    }}
+                                >
+                                    {d.amount >= 0
+                                        ? `−${money(d.amount)}`
+                                        : `+${money(-d.amount)}`}
+                                </span>
+                                {d.source === 'admin' &&
+                                    !order.parent &&
+                                    order.status !== 'cancelled' && (
+                                        <button
+                                            type="button"
+                                            title="Gỡ ưu đãi này"
+                                            aria-label="Gỡ ưu đãi này"
+                                            onClick={() =>
+                                                confirm(
+                                                    'Gỡ ưu đãi này khỏi đơn?',
+                                                ) &&
+                                                router.delete(
+                                                    route(
+                                                        'admin.orders.discount.remove',
+                                                        [order.id, i],
+                                                    ),
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                            className="text-[14px] leading-none text-[#b3493a] hover:text-red-700"
+                                        >
+                                            ×
+                                        </button>
+                                    )}
                             </span>
                         </div>
                     ))}
@@ -1501,6 +1752,10 @@ export function OrderDetailPanel({
                             <span className="text-moss">Không có</span>
                         )}
                 </div>
+
+                {!order.parent && order.status !== 'cancelled' && (
+                    <DiscountAdder order={order} />
+                )}
 
                 {/* Thu tiền: 3 khoản ĐỘC LẬP (bopcamping-q7i0; phụ phí tách ra ở
                     bopcamping-urqo) — khách có thể chuyển tiền thuê trước, cọc trả khi nhận
@@ -1605,6 +1860,8 @@ export type OrderAttribution = {
     utm_term: string | null;
     referrer_host: string | null;
     click_id_type: string | null;
+    // Tên admin đã tạo hộ đơn (bopcamping-yv2w); null/vắng = khách tự đặt trên web.
+    created_by?: string | null;
 };
 
 const CLICK_ID_LABEL: Record<string, string> = {
@@ -1612,6 +1869,84 @@ const CLICK_ID_LABEL: Record<string, string> = {
     fbclid: 'Facebook/Instagram',
     ttclid: 'TikTok',
 };
+
+/**
+ * "Mời đánh giá" — link để dán vào Zalo cho khách. Mail mời chỉ gửi được khi đơn có
+ * email; phần lớn đơn đặt qua Zalo/điện thoại thì không, nên đây là đường duy nhất để
+ * những khách đó để lại đánh giá.
+ */
+export function ReviewInviteBox({
+    invite,
+    customerName,
+}: {
+    invite: NonNullable<Order['review_invite']>;
+    customerName: string;
+}) {
+    const [copied, setCopied] = useState<'link' | 'message' | null>(null);
+    const message = `Chào ${customerName}, cảm ơn bạn đã thuê đồ tại BỐP CAMPING! Bạn dành 1 phút đánh giá chuyến đi giúp shop nhé: ${invite.url}`;
+
+    const copy = async (kind: 'link' | 'message') => {
+        try {
+            await navigator.clipboard.writeText(
+                kind === 'link' ? invite.url : message,
+            );
+            setCopied(kind);
+        } catch {
+            // Trình duyệt chặn clipboard (http, quyền): ô link bên dưới vẫn bôi đen chép tay được.
+            setCopied(null);
+        }
+    };
+
+    return (
+        <>
+            <div className="mb-2 mt-3 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
+                Mời đánh giá
+            </div>
+            <div className="rounded-[11px] border border-cardBorder bg-white px-3 py-2.5 text-[13px]">
+                {invite.submitted ? (
+                    <p className="font-bold text-grass">
+                        Khách đã gửi đánh giá cho đơn này.
+                    </p>
+                ) : (
+                    <>
+                        <p className="text-[12px] text-moss">
+                            {invite.emailed_at
+                                ? `Đã gửi mail mời ngày ${invite.emailed_at}. Khách chưa đánh giá — nhắn thêm qua Zalo:`
+                                : 'Đơn không có email nên chưa được mời. Gửi link này cho khách qua Zalo:'}
+                        </p>
+                        <input
+                            readOnly
+                            aria-label="Link mời đánh giá"
+                            value={invite.url}
+                            onFocus={(e) => e.currentTarget.select()}
+                            className="mt-1.5 w-full rounded-[8px] border border-cardBorder bg-[#f7f8f3] px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none"
+                        />
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => copy('message')}
+                                className="rounded-[9px] bg-grass px-3 py-1.5 text-[12.5px] font-semibold text-white transition hover:opacity-90"
+                            >
+                                {copied === 'message'
+                                    ? 'Đã chép lời nhắn ✓'
+                                    : 'Sao chép lời nhắn'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => copy('link')}
+                                className="rounded-[9px] border border-cardBorder px-3 py-1.5 text-[12.5px] font-semibold text-pine transition hover:bg-[#f1f4ea]"
+                            >
+                                {copied === 'link'
+                                    ? 'Đã chép link ✓'
+                                    : 'Chỉ sao chép link'}
+                            </button>
+                        </div>
+                    </>
+                )}
+            </div>
+        </>
+    );
+}
 
 /** "Nguồn" — khách đến từ đâu lần đầu (30 ngày first-touch, bopcamping-wi6h). */
 function AttributionInfo({
@@ -1641,7 +1976,11 @@ function AttributionInfo({
             </div>
             <div className="rounded-[11px] border border-cardBorder bg-white px-3 py-2.5 text-[13px]">
                 <span className="font-bold text-ink">{a.label}</span>
-                {shown.length > 0 ? (
+                {a.created_by ? (
+                    <p className="mt-0.5 text-[12px] text-moss">
+                        Tạo bởi <b className="text-ink">{a.created_by}</b>
+                    </p>
+                ) : shown.length > 0 ? (
                     <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12px]">
                         {shown.map(([k, v]) => (
                             <div key={k} className="contents">
