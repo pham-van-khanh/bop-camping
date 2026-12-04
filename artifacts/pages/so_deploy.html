@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Phiếu thuê gửi khách + ưu đãi tay</td>
+            <td class="desc">Admin xuất phiếu thuê (mẫu C) tải ảnh PNG / in PDF, đơn nhiều đợt gộp một phiếu, QR chuyển khoản bật/tắt được. Thêm ưu đãi tay (% hoặc số tiền) vào mục "Ưu đãi đã dùng" của đơn. Thêm thư viện <code>html-to-image</code> (cần <code>npm ci</code> + build khi deploy). Không có migration. Revert: <code>git revert -m 1 8ebb878</code>.</td>
+            <td class="branch"><code>feature/xuat-hoa-don-va-uu-dai-tay</code></td>
+            <td class="date">04/12/2026</td>
+            <td class="sha"><code>8ebb878</code></td>
+          </tr>
+          <tr>
             <td class="feature">Hợp đồng thuê — sửa mất viền phải khi lưu PDF</td>
             <td class="desc">Bảng trong hợp đồng mất viền phải khi lưu PDF bằng Chrome/Edge: trình duyệt làm tròn bề rộng vùng in rồi cắt đúng mép, viền phải chỉ còn ~1/7 nét. Sửa: khi in, trang chừa 2px mép phải. Chỉ đổi CSS, không có migration. <b>Lưu ý:</b> đây là commit thường, vào thẳng <code>feat/scaffold-laravel</code>, không có merge commit, vì thư mục làm việc đang bị một phiên khác để ở nhánh chính. Revert bằng <code>git revert 7e08f22</code> (không có <code>-m 1</code>). Trên nhánh feature, commit tương ứng là <code>eda8889</code>.</td>
             <td class="branch"><code>feature/xuat-hop-dong</code></td>
