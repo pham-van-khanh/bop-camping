@@ -27,3 +27,12 @@ button?.addEventListener('click', async () => {
         button.textContent = label;
     }
 });
+
+// QR chuyển khoản là tuỳ chọn: mặc định ẩn (shop thu COD); bật thì vào cả ảnh PNG lẫn bản in.
+const qrToggle = document.getElementById(
+    'toggle-qr',
+) as HTMLInputElement | null;
+const qrBlock = document.getElementById('qr-block');
+qrToggle?.addEventListener('change', () => {
+    if (qrBlock) qrBlock.hidden = !qrToggle.checked;
+});

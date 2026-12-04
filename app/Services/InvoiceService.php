@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Http;
+use Throwable;
 
 /**
  * Dựng dữ liệu PHIẾU THUÊ gửi khách (ảnh PNG/PDF) cho 1 đơn.
@@ -18,7 +20,10 @@ use App\Models\SiteSetting;
  */
 class InvoiceService
 {
-    public function __construct(private RentalContractService $contracts) {}
+    public function __construct(
+        private RentalContractService $contracts,
+        private PaymentQrService $paymentQr,
+    ) {}
 
     /** @return array<string, mixed> */
     public function build(Order $order): array
@@ -68,6 +73,45 @@ class InvoiceService
                 'deposit' => $deposit,
                 'pay_on_receive' => $total + $deposit,
             ],
+        ];
+    }
+
+    /**
+     * QR chuyển khoản tuỳ chọn trên phiếu (admin bật/tắt ở trang phiếu). Null khi đơn không có
+     * QR theo luật của PaymentQrService (đơn gộp, đã huỷ, hết nợ, thiếu cấu hình tài khoản).
+     *
+     * Ảnh được NHÚNG dạng data URI: ảnh QR nằm ở miền SePay không có CORS nên html-to-image
+     * không chụp được → PNG tải về sẽ mất QR. Tải ảnh phía server (cùng URL trình duyệt vẫn
+     * gọi ở chi tiết đơn, không thêm dữ liệu nào đi ra ngoài). Tải lỗi → rơi về URL gốc để
+     * phiếu in/xem vẫn có QR, chỉ riêng PNG có thể thiếu.
+     *
+     * @return array{src: string, amount: int, content: string, bank: ?string, account: ?string, holder: ?string}|null
+     */
+    public function qr(Order $order): ?array
+    {
+        $qr = $this->paymentQr->payloadFor($order, forAdmin: true);
+        if ($qr === null) {
+            return null;
+        }
+
+        $src = $qr['url'];
+        try {
+            $res = Http::timeout(5)->get($qr['url']);
+            $type = (string) $res->header('Content-Type');
+            if ($res->successful() && str_starts_with($type, 'image/')) {
+                $src = 'data:'.explode(';', $type)[0].';base64,'.base64_encode($res->body());
+            }
+        } catch (Throwable) {
+            // giữ URL gốc
+        }
+
+        return [
+            'src' => $src,
+            'amount' => $qr['amount'],
+            'content' => $qr['content'],
+            'bank' => $qr['bank'],
+            'account' => $qr['account'],
+            'holder' => $qr['holder'],
         ];
     }
 

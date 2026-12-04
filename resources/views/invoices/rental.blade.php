@@ -49,6 +49,11 @@
         .r.m { color:var(--mut); } .r.g { color:#4f6b3a; }
         .big { margin:14px 0 6px; background:linear-gradient(135deg,var(--dk),var(--brand)); color:#fff; border-radius:16px; padding:14px 16px; text-align:center; }
         .big small { display:block; opacity:.85; font-size:13px; } .big b { font-size:32px; letter-spacing:.5px; }
+        .qr[hidden] { display:none; }
+        .qr { margin:12px 0 6px; text-align:center; border:1px dashed var(--line); border-radius:14px; padding:12px; }
+        .qr-t { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--brand); font-weight:700; margin-bottom:6px; }
+        .qr img { width:200px; max-width:100%; border-radius:8px; }
+        .qr-i { font-size:12.5px; color:#54463a; margin-top:6px; }
         .ft { padding:6px 22px 18px; text-align:center; font-size:12.5px; color:var(--mut); } .ft b { color:var(--brand); }
         @media print { body { background:#fff; } .bar { display:none; } .card { box-shadow:none; } @page { margin:10mm; } }
     </style>
@@ -56,6 +61,11 @@
 <body>
     <div class="bar">
         <button type="button" id="download-png" data-code="{{ $v['code'] }}">Tải ảnh PNG</button>
+        @if ($qr)
+            <label class="alt" style="background:#fff;color:var(--brand);border:1px solid var(--line);padding:9px 16px;border-radius:999px;font:600 14px system-ui;cursor:pointer">
+                <input type="checkbox" id="toggle-qr"> Kèm QR chuyển khoản
+            </label>
+        @endif
         <a href="#" class="alt" onclick="window.print();return false;">In / Lưu PDF</a>
     </div>
     <div class="wrap">
@@ -102,6 +112,16 @@
                 <div class="r m"><span>+ Đặt cọc (hoàn khi trả đồ)</span><span>{{ $m($money['deposit']) }}</span></div>
             </div>
             <div class="big"><small>Thanh toán khi nhận thiết bị</small><b>{{ $m($money['pay_on_receive']) }}đ</b></div>
+            @if ($qr)
+                <div class="qr" id="qr-block" hidden>
+                    <div class="qr-t">Hoặc chuyển khoản trước</div>
+                    <img src="{{ $qr['src'] }}" alt="QR chuyển khoản {{ $m($qr['amount']) }}đ" referrerpolicy="no-referrer">
+                    <div class="qr-i">
+                        @if ($qr['bank'] && $qr['account'])<div>{{ $qr['bank'] }} · {{ $qr['account'] }}@if ($qr['holder']) · {{ $qr['holder'] }}@endif</div>@endif
+                        <div>Số tiền <b>{{ $m($qr['amount']) }}đ</b> · Nội dung <b>{{ $qr['content'] }}</b></div>
+                    </div>
+                </div>
+            @endif
         </div>
         <div class="ft">Cọc hoàn lại khi trả đồ nguyên vẹn.<br>Cần hỗ trợ? Gọi/Zalo <b>{{ $v['phone'] }}</b> · Cảm ơn bạn 🏕️</div>
     </div>

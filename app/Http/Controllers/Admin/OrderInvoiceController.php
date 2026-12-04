@@ -19,7 +19,7 @@ class OrderInvoiceController extends Controller
         abort_if($order->parent_id !== null, 404);
 
         return response()
-            ->view('invoices.rental', ['v' => $invoices->build($order)])
+            ->view('invoices.rental', ['v' => $invoices->build($order), 'qr' => $invoices->qr($order)])
             ->header('Cache-Control', 'no-store, private');
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\InvoiceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -122,5 +123,38 @@ class AdminOrderInvoiceTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('admin.orders.invoice', $o))
             ->assertOk()->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    /** @test */
+    public function qr_option_is_embedded_as_data_uri_when_bank_configured_and_absent_otherwise(): void
+    {
+        $this->withoutVite();
+        $o = $this->order(['total_price' => 80000, 'deposit_total' => 100000]);
+        $this->item($o, $this->product('Bàn', 80000), 80000);
+        $admin = $this->admin();
+
+        // Chưa cấu hình tài khoản nhận tiền → không có QR, không có công tắc.
+        config(['services.sepay.bank' => null, 'services.sepay.account' => null]);
+        $this->actingAs($admin)->get(route('admin.orders.invoice', $o))
+            ->assertOk()->assertDontSee('toggle-qr');
+
+        config(['services.sepay.bank' => 'MBBank', 'services.sepay.account' => '0123456789']);
+        Http::fake(['qr.sepay.vn/*' => Http::response('PNGDATA', 200, ['Content-Type' => 'image/png'])]);
+        $this->actingAs($admin)->get(route('admin.orders.invoice', $o))
+            ->assertOk()
+            ->assertSee('toggle-qr')
+            ->assertSee('data:image/png;base64,'.base64_encode('PNGDATA'), false)
+            ->assertSee('Hoặc chuyển khoản trước');
+    }
+
+    /** @test */
+    public function parent_order_invoice_has_no_qr_to_avoid_double_counting_children(): void
+    {
+        $this->withoutVite();
+        config(['services.sepay.bank' => 'MBBank', 'services.sepay.account' => '0123456789']);
+        $parent = $this->order(['is_parent' => true, 'total_price' => 80000]);
+
+        $this->actingAs($this->admin())->get(route('admin.orders.invoice', $parent))
+            ->assertOk()->assertDontSee('toggle-qr');
     }
 }
