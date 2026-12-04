@@ -48,8 +48,8 @@
         .r { display:flex; justify-content:space-between; padding:4px 0; font-size:14.5px; font-variant-numeric:tabular-nums; }
         .r.t { border-top:2px solid var(--ink); margin-top:6px; padding-top:9px; font-size:16px; }
         .r.m { color:var(--mut); } .r.g { color:#4f6b3a; }
-        .big { margin:14px 0 6px; background:linear-gradient(135deg,var(--dk),var(--brand)); color:#fff; border-radius:16px; padding:14px 16px; text-align:center; }
-        .big small { display:block; opacity:.85; font-size:13px; } .big b { font-size:32px; letter-spacing:.5px; }
+        .big { margin:14px 0 6px; background:linear-gradient(135deg,var(--dk),var(--brand)); color:#fff; border-radius:14px; padding:9px 14px; text-align:center; }
+        .big small { display:block; opacity:.85; font-size:12px; } .big b { font-size:25px; letter-spacing:.5px; }
         .qr[hidden] { display:none; }
         .qr { margin:12px 0 6px; text-align:center; border:1px dashed var(--line); border-radius:14px; padding:12px; }
         .qr-t { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--brand); font-weight:700; margin-bottom:6px; }
