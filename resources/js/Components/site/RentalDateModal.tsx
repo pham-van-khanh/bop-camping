@@ -63,7 +63,8 @@ export default function RentalDateModal({
                 <div
                     className="relative px-6 py-6 sm:px-9 sm:py-7"
                     style={{
-                        background: 'linear-gradient(135deg,#2C3D22,#3f5a2a)',
+                        background:
+                            'linear-gradient(135deg,rgb(var(--c-pine)),#3f5a2a)',
                     }}
                 >
                     <div className="mb-1.5 font-mono text-[12px] tracking-[0.14em] text-[#bfe06a]">

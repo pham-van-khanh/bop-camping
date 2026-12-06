@@ -29,7 +29,10 @@ function StarPicker({
                     style={{
                         fontSize: 30,
                         lineHeight: 1,
-                        color: (hover || value) >= n ? '#C97B36' : '#d8dcc8',
+                        color:
+                            (hover || value) >= n
+                                ? 'rgb(var(--c-campfire))'
+                                : '#d8dcc8',
                     }}
                 >
                     {STAR}
@@ -78,7 +81,10 @@ export default function SystemReviewCta({
         return (
             <div
                 className="mx-auto max-w-[560px] rounded-card p-5 text-center"
-                style={{ background: '#dcebc4', color: '#3a5a1f' }}
+                style={{
+                    background: 'rgb(var(--c-tint))',
+                    color: 'rgb(var(--c-deep))',
+                }}
             >
                 <div className="text-[15px] font-bold">Cảm ơn bạn! 🎉</div>
                 <p className="mt-1 text-[13.5px]">
@@ -114,7 +120,7 @@ export default function SystemReviewCta({
         return (
             <div
                 className="mx-auto max-w-[560px] rounded-card bg-card p-5 text-center text-[14px] leading-[1.6] text-moss"
-                style={{ border: '1px dashed #cdd6b6' }}
+                style={{ border: '1px dashed rgb(var(--c-line))' }}
             >
                 Đánh giá dành cho khách đã thuê và trả đồ — hẹn bạn sau chuyến
                 đi đầu tiên nhé!
@@ -133,7 +139,7 @@ export default function SystemReviewCta({
     return (
         <div
             className="mx-auto max-w-[560px] rounded-card bg-card p-5"
-            style={{ border: '1px solid #E3E8D6' }}
+            style={{ border: '1px solid rgb(var(--c-card-border))' }}
         >
             <h3 className="mb-3 text-center text-[16px] font-bold text-ink">
                 Chuyến đi của bạn thế nào?
@@ -174,7 +180,9 @@ export default function SystemReviewCta({
                     className="h-11 rounded-control px-6 text-[15px] font-bold text-white transition disabled:cursor-not-allowed"
                     style={{
                         background:
-                            !processing && data.rating ? '#557A2B' : '#c4cfae',
+                            !processing && data.rating
+                                ? 'rgb(var(--c-grass))'
+                                : 'rgb(var(--c-line2))',
                     }}
                 >
                     {processing ? 'Đang gửi…' : 'Gửi đánh giá'}

@@ -25,7 +25,7 @@ export default function Toast() {
                     exit={{ opacity: 0, y: 24 }}
                     transition={{ duration: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
                     className="fixed bottom-[26px] left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-[13px] px-5 py-3 text-white shadow-toast"
-                    style={{ background: '#2C3D22' }}
+                    style={{ background: 'rgb(var(--c-pine))' }}
                     role="status"
                 >
                     <span

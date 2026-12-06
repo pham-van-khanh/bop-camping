@@ -35,16 +35,9 @@
         <meta name="thumbnail" content="{{ $seoImage }}">
         <link rel="canonical" href="{{ $seoUrl }}">
 
-        {{-- Preload ảnh hero (LCP) — CHỈ ở trang chủ (bopcamping-xxk8).
-
-             Ảnh này chỉ dùng trong HeroSlideshow, mà component đó chỉ có ở Welcome.tsx.
-             Để ở layout chung thì MỌI trang (sản phẩm, combo, chính sách...) đều tải thừa
-             717 KB — đo được là 50% trọng lượng trang chi tiết SP — lại còn ở
-             fetchpriority=high nên giành băng thông với ảnh LCP thật của trang đó.
-             Preload sai chỗ thì hại LCP chứ không giúp. --}}
-        @if (($page['component'] ?? '') === 'Welcome')
-            <link rel="preload" as="image" href="/images/album/beach-night-tent.webp" fetchpriority="high">
-        @endif
+        {{-- Preload ảnh hero: đã gỡ ở seasonal theme prototype — hero trang chủ giờ là cảnh
+             SVG vẽ inline (không tải ảnh), preload ảnh slideshow cũ chỉ tốn 717 KB thừa.
+             Khi Phase 3 đưa lại ảnh admin vào hero thì thêm preload lại (bopcamping-xxk8). --}}
 
         {{-- Favicon --}}
         <link rel="icon" href="/favicon.ico" sizes="any">
@@ -118,6 +111,9 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap" rel="stylesheet" />
+        {{-- Font tiêu đề của 4 mùa (seasonal theme). Chỉ khai @font-face — trình duyệt chỉ
+             tải file font của mùa đang hiển thị. Đều có bộ ký tự tiếng Việt. --}}
+        <link href="https://fonts.bunny.net/css?family=nunito:700,800|dancing-script:700|baloo-2:700,800|pacifico:400|roboto-slab:700,800|playfair-display:700,800,700i,800i&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @routes

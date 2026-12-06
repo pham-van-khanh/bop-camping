@@ -1,10 +1,11 @@
+import SeasonalHero from '@/Components/season/SeasonalHero';
+import SeasonPicks from '@/Components/season/SeasonPicks';
 import BiomeHero from '@/Components/site/BiomeHero';
 import CampingGuideModal, {
     type ProvinceGroup,
 } from '@/Components/site/CampingGuideModal';
 import ComboCard, { type ComboCardData } from '@/Components/site/ComboCard';
 import FaqSection, { type FaqItem } from '@/Components/site/FaqSection';
-import HeroSlideshow from '@/Components/site/HeroSlideshow';
 import HomeServingPanel, {
     type ServiceLocation,
     type SuggestedSpot,
@@ -16,6 +17,7 @@ import SystemReviews, {
     type SystemReview,
 } from '@/Components/site/SystemReviews';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
 import type { ProductResource } from '@/types/product';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -83,13 +85,15 @@ export default function Home({
     service_locations,
     suggested_spots,
     camping_provinces,
-    hero_banners,
+    // Banner hero của admin tạm chưa dùng — hero theo mùa thay thế (Phase 1 prototype).
+    hero_banners: _heroBanners,
     promo_banners,
     can_review_system,
 }: Props) {
     const { auth } = usePage<PageProps>().props;
     const [guideOpen, setGuideOpen] = useState(false);
     const [dateOpen, setDateOpen] = useState(false);
+    const { theme } = useSeason();
     const openCities = service_locations.filter((l) => l.status === 'open');
     const cities =
         openCities.map((l) => l.name).join(' hoặc ') || 'Vinh hoặc Hà Nội';
@@ -111,9 +115,11 @@ export default function Home({
         <>
             <Head title="Cho thuê thiết bị cắm trại" />
 
-            {/* Hero ảnh full-bleed (slideshow) + panel "Đang phục vụ tại" bên phải */}
-            <HeroSlideshow
-                slides={hero_banners}
+            {/* Hero theo mùa (seasonal theme): cảnh minh hoạ + tiêu đề/CTA riêng từng mùa,
+                dải chọn mùa ở đáy. Giữ nguyên nút xem thiết bị, nút chọn ngày, panel phục vụ.
+                (HeroSlideshow ảnh admin vẫn giữ trong code — tích hợp lại ở Phase 3.) */}
+            <SeasonalHero
+                onPickDates={() => setDateOpen(true)}
                 aside={
                     <HomeServingPanel
                         locations={service_locations}
@@ -121,122 +127,10 @@ export default function Home({
                         onOpenGuide={() => setGuideOpen(true)}
                     />
                 }
-            >
-                <motion.div
-                    initial={{ opacity: 0, y: 22 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, ease: EASE }}
-                >
-                    <div
-                        className="mb-[22px] inline-flex items-center gap-2 rounded-pill px-3 py-[7px]"
-                        style={{
-                            background: 'rgba(85,122,43,.34)',
-                            border: '1px solid rgba(207,224,168,.4)',
-                            backdropFilter: 'blur(6px)',
-                        }}
-                    >
-                        <span
-                            className="h-[7px] w-[7px] rounded-full"
-                            style={{
-                                background: '#9bd34b',
-                                boxShadow: '0 0 8px #9bd34b',
-                            }}
-                        />
-                        <span className="font-mono text-[12px] tracking-[0.04em] text-[#eaf3d6]">
-                            CHO THUÊ THEO NGÀY · CỌC LINH HOẠT · COD
-                        </span>
-                    </div>
-                    <h1
-                        className="mb-5 font-extrabold text-white"
-                        style={{
-                            fontSize: 'clamp(38px,6vw,68px)',
-                            lineHeight: 1.02,
-                            letterSpacing: '-0.025em',
-                            textShadow: '0 4px 30px rgba(0,0,0,.45)',
-                        }}
-                    >
-                        Mang cả khu trại
-                        <br />
-                        <span style={{ color: '#bfe06a' }}>đi bất cứ đâu.</span>
-                    </h1>
-                    <p
-                        className="mb-[30px] max-w-[520px] text-white/90"
-                        style={{
-                            fontSize: 'clamp(16px,1.7vw,20px)',
-                            lineHeight: 1.6,
-                            textShadow: '0 2px 16px rgba(0,0,0,.4)',
-                        }}
-                    >
-                        Lều, bếp, túi ngủ, đèn trại... thuê đủ bộ cho chuyến đi.
-                        Chọn ngày nhận và ngày trả, tụi mình kiểm tra còn hàng
-                        và giao tận nơi. Trả tiền khi nhận.
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                        <Link
-                            href="/thiet-bi"
-                            className="grid h-[54px] place-items-center rounded-[13px] bg-grass px-7 font-bold text-white transition hover:-translate-y-0.5"
-                            style={{
-                                boxShadow: '0 16px 34px -12px rgba(0,0,0,.6)',
-                            }}
-                        >
-                            Xem thiết bị
-                        </Link>
-                        {/* Ô đặt lịch trên banner — bấm mở popup lịch (to hơn dải inline ở PC).
-                            Thay cho nút "Tra cứu đơn của tôi" cũ; tra cứu đơn vẫn ở header + footer. */}
-                        <button
-                            type="button"
-                            onClick={() => setDateOpen(true)}
-                            aria-haspopup="dialog"
-                            className="group flex h-[54px] items-center gap-3 rounded-[13px] pl-4 pr-3 text-left transition hover:bg-white/20"
-                            style={{
-                                border: '1px solid rgba(255,255,255,.5)',
-                                background: 'rgba(255,255,255,.12)',
-                                backdropFilter: 'blur(6px)',
-                            }}
-                        >
-                            <svg
-                                width="19"
-                                height="19"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                aria-hidden="true"
-                                className="flex-none text-[#bfe06a]"
-                            >
-                                <rect
-                                    x="3"
-                                    y="5"
-                                    width="18"
-                                    height="16"
-                                    rx="3"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="M3 10h18M8 3v4M16 3v4"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                />
-                            </svg>
-                            <span className="leading-tight">
-                                <span className="block font-mono text-[10.5px] tracking-[0.1em] text-white/70">
-                                    NGÀY NHẬN – NGÀY TRẢ
-                                </span>
-                                <span className="block text-[15px] font-bold text-white">
-                                    Chọn ngày đi
-                                </span>
-                            </span>
-                            <span
-                                className="ml-1 grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] text-white transition group-hover:bg-grass"
-                                style={{ background: 'rgba(85,122,43,.85)' }}
-                                aria-hidden="true"
-                            >
-                                →
-                            </span>
-                        </button>
-                    </div>
-                </motion.div>
-            </HeroSlideshow>
+            />
+
+            {/* Gợi ý danh mục theo mùa */}
+            <SeasonPicks />
 
             {/* Một bộ đồ, đi khắp địa hình (cảnh 3D đổi biôm) */}
             <section
@@ -256,7 +150,7 @@ export default function Home({
                         Một bộ đồ, đi khắp địa hình
                     </h2>
                     <p
-                        className="mb-[18px] max-w-[480px] text-[#3f4a32]"
+                        className="mb-[18px] max-w-[480px] text-body"
                         style={{
                             fontSize: 'clamp(15px,1.6vw,18px)',
                             lineHeight: 1.65,
@@ -272,9 +166,9 @@ export default function Home({
                                 key={b}
                                 className="rounded-pill px-3.5 py-[7px] font-mono text-[13px]"
                                 style={{
-                                    color: '#3a5a1f',
-                                    background: '#e7eed5',
-                                    border: '1px solid #d3ddb9',
+                                    color: 'rgb(var(--c-deep))',
+                                    background: 'rgb(var(--c-soft))',
+                                    border: '1px solid rgb(var(--c-line))',
                                 }}
                             >
                                 {b}
@@ -285,7 +179,7 @@ export default function Home({
 
                 <motion.div {...reveal}>
                     <BiomeHero wind={1.3} />
-                    <p className="mt-3.5 text-center font-mono text-[12px] tracking-[0.02em] text-[#8a967a]">
+                    <p className="mt-3.5 text-center font-mono text-[12px] tracking-[0.02em] text-muted">
                         Cùng một khu trại · đổi địa điểm theo mùa
                     </p>
                 </motion.div>
@@ -300,8 +194,8 @@ export default function Home({
                         gridTemplateColumns:
                             'repeat(auto-fit, minmax(150px, 1fr))',
                         gap: 1,
-                        background: '#E3E8D6',
-                        border: '1px solid #E3E8D6',
+                        background: 'rgb(var(--c-card-border))',
+                        border: '1px solid rgb(var(--c-card-border))',
                     }}
                 >
                     {stats.map(([n, l], i) => (
@@ -491,7 +385,7 @@ export default function Home({
                     className="relative overflow-hidden rounded-[24px] text-center"
                     style={{
                         background:
-                            'linear-gradient(120deg,#2C3D22,#3f5a2a 60%,#557A2B)',
+                            'linear-gradient(120deg,rgb(var(--c-pine)),#3f5a2a 60%,rgb(var(--c-grass)))',
                         padding: 'clamp(34px,5vw,56px)',
                     }}
                 >
@@ -511,20 +405,19 @@ export default function Home({
                         className="relative mb-3 font-extrabold tracking-tight text-white"
                         style={{ fontSize: 'clamp(26px,3.4vw,38px)' }}
                     >
-                        Sẵn sàng cho chuyến đi tiếp theo?
+                        {theme.cta.title}
                     </h2>
                     <p
                         className="relative mx-auto mb-[26px] max-w-[480px] text-[17px]"
-                        style={{ color: '#d6e4bd' }}
+                        style={{ color: 'var(--cta-text)' }}
                     >
-                        Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội
-                        thành miễn phí cho đơn từ 300.000đ.
+                        {theme.cta.text}
                     </p>
                     <Link
                         href="/thiet-bi"
                         className="relative inline-grid h-[54px] place-items-center rounded-[14px] bg-white px-8 text-[17px] font-bold text-pine transition hover:-translate-y-0.5"
                     >
-                        Bắt đầu chọn đồ
+                        {theme.cta.button}
                     </Link>
                 </motion.div>
             </section>
@@ -565,7 +458,7 @@ function PromoBannerCard({ banner }: { banner: PromoBanner }) {
                     className="absolute inset-0 flex flex-col justify-center gap-1.5 px-7"
                     style={{
                         background:
-                            'linear-gradient(90deg, rgba(24,35,15,.62), rgba(24,35,15,.08) 72%)',
+                            'linear-gradient(90deg, rgb(var(--c-ink) / .62), rgb(var(--c-ink) / .08) 72%)',
                     }}
                 >
                     {banner.title && (

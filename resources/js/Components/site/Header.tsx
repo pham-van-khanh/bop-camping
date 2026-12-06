@@ -82,13 +82,18 @@ export default function Header({
 
     return (
         <header
-            className="sticky top-0 z-50 border-b border-[#c2dcec]"
+            className="sticky top-0 z-50 border-b border-edge"
             style={{
-                background: 'rgba(221,239,250,.78)',
+                background: 'var(--header-bg)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
             }}
         >
+            {/* Dải màu mùa (seasonal theme) — giao diện gốc không có dải này */}
+            <div
+                aria-hidden
+                className="season-stripe pointer-events-none absolute inset-x-0 top-0 h-[3px]"
+            />
             <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-4 px-4 sm:px-5">
                 {/* Logo — chữ ẩn trên mobile, chỉ còn icon */}
                 <Link href="/" className="flex shrink-0 items-center gap-2.5">
@@ -114,7 +119,7 @@ export default function Header({
                                 className={`shrink-0 rounded-[10px] px-3.5 py-2 text-sm font-semibold transition ${
                                     active
                                         ? 'bg-grass text-white'
-                                        : 'text-[#3f4a32] hover:bg-black/5'
+                                        : 'text-body hover:bg-black/5'
                                 }`}
                             >
                                 {n.label}
@@ -286,12 +291,12 @@ export default function Header({
                         aria-label="Đóng menu"
                         onClick={() => setMenuOpen(false)}
                         className="fixed inset-0 top-16 z-40 cursor-default md:hidden"
-                        style={{ background: 'rgba(24,35,15,.25)' }}
+                        style={{ background: 'rgb(var(--c-ink) / .25)' }}
                     />
                     <nav
-                        className="absolute inset-x-0 top-16 z-50 flex flex-col gap-1 border-b border-[#c2dcec] px-4 py-2.5 md:hidden"
+                        className="absolute inset-x-0 top-16 z-50 flex flex-col gap-1 border-b border-edge px-4 py-2.5 md:hidden"
                         style={{
-                            background: 'rgba(228,243,251,.97)',
+                            background: 'var(--header-menu-bg)',
                             backdropFilter: 'blur(14px)',
                         }}
                     >
@@ -305,7 +310,7 @@ export default function Header({
                                     className={`rounded-[11px] px-4 py-3 text-[15px] font-semibold transition ${
                                         active
                                             ? 'bg-grass text-white'
-                                            : 'text-[#3f4a32] hover:bg-black/5'
+                                            : 'text-body hover:bg-black/5'
                                     }`}
                                 >
                                     {n.label}

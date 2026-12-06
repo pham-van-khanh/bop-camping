@@ -96,7 +96,7 @@ export default function ProductCard({
                         style={
                             low || soldOut
                                 ? undefined
-                                : { background: 'rgba(44,61,34,.72)' }
+                                : { background: 'rgb(var(--c-pine) / .72)' }
                         }
                     >
                         {soldOut
@@ -113,7 +113,7 @@ export default function ProductCard({
                         {p.name}
                     </div>
                     {!compact && (
-                        <p className="mb-2.5 mt-1.5 min-h-[36px] text-[12.5px] leading-[1.45] text-[#8a967a]">
+                        <p className="mb-2.5 mt-1.5 min-h-[36px] text-[12.5px] leading-[1.45] text-muted">
                             {truncate(p.description)}
                         </p>
                     )}
@@ -132,7 +132,7 @@ export default function ProductCard({
                                 KHÔNG có chỗ ngắt dòng — máy 320px (thẻ ~103px) thì cả cụm tràn ra ngoài.
                                 <wbr> chỉ cho phép ngắt khi cần, thẻ rộng vẫn dính liền một dòng. */}
                             <wbr />
-                            <span className="font-sans text-[12px] font-normal text-[#8a967a]">
+                            <span className="font-sans text-[12px] font-normal text-muted">
                                 /ngày
                             </span>
                         </div>

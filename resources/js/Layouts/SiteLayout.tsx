@@ -1,3 +1,4 @@
+import SeasonSwitcher from '@/Components/season/SeasonSwitcher';
 import FeedbackWidget from '@/Components/site/FeedbackWidget';
 import Footer from '@/Components/site/Footer';
 import Header from '@/Components/site/Header';
@@ -6,6 +7,7 @@ import Toast from '@/Components/site/Toast';
 import ZaloFloatButton from '@/Components/site/ZaloFloatButton';
 import { EVENTS, on } from '@/lib/bus';
 import { cartCount, getCart } from '@/lib/cart';
+import { SeasonProvider } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
 import { router, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useState } from 'react';
@@ -33,7 +35,8 @@ function ImpersonationBar({ name }: { name: string | null }) {
 }
 
 /**
- * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập.
+ * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập
+ * + nút đổi giao diện theo mùa (SeasonSwitcher).
  * Dùng làm persistent layout của Inertia để giỏ/toast/đăng nhập sống xuyên suốt điều hướng.
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
@@ -51,7 +54,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     }, []);
 
     return (
-        <>
+        // SeasonProvider: giao diện 4 mùa cho khu khách (chỉ đổi hiển thị, không đụng dữ liệu).
+        <SeasonProvider>
             {impersonating && <ImpersonationBar name={impersonating.name} />}
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
@@ -60,6 +64,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <LoginModal />
             <ZaloFloatButton />
             <FeedbackWidget />
-        </>
+            <SeasonSwitcher />
+        </SeasonProvider>
     );
 }

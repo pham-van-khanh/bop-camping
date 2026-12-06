@@ -252,7 +252,7 @@ export default function Account() {
                             className={`rounded-pill px-3 py-1.5 text-[13px] font-semibold transition ${
                                 orderTab === 'active'
                                     ? 'bg-grass text-white'
-                                    : 'bg-[#eef2e3] text-pine hover:bg-[#e2e8d2]'
+                                    : 'bg-soft text-pine hover:bg-[#e2e8d2]'
                             }`}
                         >
                             Đang thuê ({activeOrders.length})
@@ -265,7 +265,7 @@ export default function Account() {
                             className={`rounded-pill px-3 py-1.5 text-[13px] font-semibold transition ${
                                 orderTab === 'done'
                                     ? 'bg-grass text-white'
-                                    : 'bg-[#eef2e3] text-pine hover:bg-[#e2e8d2]'
+                                    : 'bg-soft text-pine hover:bg-[#e2e8d2]'
                             }`}
                         >
                             Đã kết thúc ({doneOrders.length})
@@ -295,7 +295,7 @@ export default function Account() {
                                 <table className="w-full text-[13px]">
                                     <thead>
                                         <tr
-                                            className="border-b border-[#eef2e3]"
+                                            className="border-b border-soft"
                                             style={{ background: '#f8faf4' }}
                                         >
                                             <th className="px-4 py-3 text-left font-semibold text-moss">
@@ -334,7 +334,7 @@ export default function Account() {
                                             return (
                                                 <Fragment key={order.id}>
                                                     <tr
-                                                        className="cursor-pointer border-b border-[#f1f4ea] hover:bg-[#fafcf7]"
+                                                        className="cursor-pointer border-b border-soft2 hover:bg-[#fafcf7]"
                                                         onClick={() =>
                                                             setExpandedId(
                                                                 expanded
@@ -390,7 +390,7 @@ export default function Account() {
                                                         </td>
                                                     </tr>
                                                     {expanded && (
-                                                        <tr className="border-b border-[#f1f4ea]">
+                                                        <tr className="border-b border-soft2">
                                                             <td
                                                                 colSpan={6}
                                                                 className="px-4 pb-4 pt-1"
@@ -485,7 +485,7 @@ export default function Account() {
                                                             order.amount_due,
                                                         )}
                                                     </span>
-                                                    <span className="block text-[10.5px] text-[#a3ad92]">
+                                                    <span className="block text-[10.5px] text-muted2">
                                                         Trả khi nhận
                                                     </span>
                                                 </span>
@@ -532,7 +532,7 @@ export default function Account() {
                         </>
                     )}
                     {orders.length >= 20 && (
-                        <p className="mt-2 text-[12px] text-[#a3ad92]">
+                        <p className="mt-2 text-[12px] text-muted2">
                             Hiển thị 20 đơn gần nhất — đơn cũ hơn tra bằng mã
                             đơn ở mục Tra cứu bên dưới.
                         </p>
@@ -541,11 +541,11 @@ export default function Account() {
 
                 {/* Mã giới thiệu */}
                 <section className="mb-[22px] rounded-card border border-cardBorder bg-card p-5">
-                    <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]">
+                    <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-muted">
                         Mã giới thiệu của bạn
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-[11px] border border-dashed border-grass bg-[#f1f4ea] px-4 py-2.5 font-mono text-[22px] font-bold tracking-[0.18em] text-grass">
+                        <span className="rounded-[11px] border border-dashed border-grass bg-soft2 px-4 py-2.5 font-mono text-[22px] font-bold tracking-[0.18em] text-grass">
                             {referralCode}
                         </span>
                         <button
@@ -558,7 +558,7 @@ export default function Account() {
 
                     {/* Link chia sẻ */}
                     <div className="mt-3">
-                        <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]">
+                        <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-muted">
                             Link chia sẻ
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -570,7 +570,7 @@ export default function Account() {
                             />
                             <button
                                 onClick={copyLink}
-                                className="h-11 rounded-control border border-grass px-4 text-[14px] font-bold text-grass transition hover:bg-[#eef2e3]"
+                                className="h-11 rounded-control border border-grass px-4 text-[14px] font-bold text-grass transition hover:bg-soft"
                             >
                                 {copiedLink ? 'Đã copy ✓' : 'Copy link'}
                             </button>
@@ -596,7 +596,7 @@ export default function Account() {
                                 className={`rounded-pill px-3 py-1.5 text-[13px] font-semibold transition ${
                                     tab === t.key
                                         ? 'bg-grass text-white'
-                                        : 'bg-[#eef2e3] text-pine hover:bg-[#e2e8d2]'
+                                        : 'bg-soft text-pine hover:bg-[#e2e8d2]'
                                 }`}
                             >
                                 {t.label} ({countBy(t.key)})
@@ -604,7 +604,7 @@ export default function Account() {
                         ))}
                     </div>
                     {shown.length === 0 ? (
-                        <p className="py-4 text-center text-[14px] text-[#a3ad92]">
+                        <p className="py-4 text-center text-[14px] text-muted2">
                             Chưa có voucher nào ở mục này.
                         </p>
                     ) : (
@@ -629,13 +629,13 @@ export default function Account() {
                                                 VOUCHER_SOURCE_FALLBACK}
                                         </span>
                                         {v.expires_at && (
-                                            <span className="ml-2 text-[11px] text-[#a3ad92]">
+                                            <span className="ml-2 text-[11px] text-muted2">
                                                 HSD {v.expires_at}
                                             </span>
                                         )}
                                     </span>
                                     <span
-                                        className={`font-mono font-bold ${v.bucket === 'active' ? 'text-grass' : 'text-[#a3ad92] line-through'}`}
+                                        className={`font-mono font-bold ${v.bucket === 'active' ? 'text-grass' : 'text-muted2 line-through'}`}
                                     >
                                         {voucherValueText(v.type, v.value)}
                                     </span>
@@ -704,7 +704,7 @@ function OrderDetail({
                 )}
 
                 {/* Khoảng thuê + buổi + giờ nhận/trả khách đã chọn (spec 2026-07-26) */}
-                <div className="mb-2.5 rounded-[10px] border border-[#eef2e3] bg-white px-3 py-2 text-[12.5px]">
+                <div className="mb-2.5 rounded-[10px] border border-soft bg-white px-3 py-2 text-[12.5px]">
                     <div>
                         <span className="text-moss">Khoảng thuê:</span>{' '}
                         <span className="font-mono text-ink">
@@ -749,7 +749,7 @@ function OrderDetail({
                 <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
                     Thiết bị
                 </div>
-                <ul className="flex flex-col gap-1.5 rounded-[10px] border border-[#eef2e3] bg-white px-3 py-2.5 text-[14px] text-ink">
+                <ul className="flex flex-col gap-1.5 rounded-[10px] border border-soft bg-white px-3 py-2.5 text-[14px] text-ink">
                     {order.groups.map((g, i) => (
                         <li key={i}>
                             <div className="flex justify-between gap-2">
@@ -777,7 +777,7 @@ function OrderDetail({
                             {g.kind === 'combo' &&
                                 g.children &&
                                 g.children.length > 0 && (
-                                    <div className="mt-0.5 pl-[52px] text-[12px] text-[#8a967a]">
+                                    <div className="mt-0.5 pl-[52px] text-[12px] text-muted">
                                         Gồm:{' '}
                                         {g.children
                                             .map(
@@ -792,7 +792,7 @@ function OrderDetail({
                 </ul>
 
                 {order.note && (
-                    <p className="mt-3 rounded-[10px] border border-[#eef2e3] bg-white p-3 text-[12.5px] text-moss">
+                    <p className="mt-3 rounded-[10px] border border-soft bg-white p-3 text-[12.5px] text-moss">
                         <span className="font-semibold text-ink">Ghi chú:</span>{' '}
                         {order.note}
                     </p>
@@ -804,7 +804,7 @@ function OrderDetail({
                 <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
                     Thanh toán
                 </div>
-                <div className="rounded-[10px] border border-[#eef2e3] bg-white px-3 py-2.5 text-[13.5px]">
+                <div className="rounded-[10px] border border-soft bg-white px-3 py-2.5 text-[13.5px]">
                     <div className="flex justify-between py-[3px]">
                         <span className="text-moss">Phí thuê</span>
                         <span className="font-mono font-semibold text-ink">
@@ -841,7 +841,7 @@ function OrderDetail({
                     )}
                     <div
                         className="mt-1 flex justify-between border-t border-dashed pt-1.5"
-                        style={{ borderColor: '#e3e8d6' }}
+                        style={{ borderColor: 'rgb(var(--c-card-border))' }}
                     >
                         {/* Trừ khoản đã thu — xem chú thích ở OrderLookupPanel (bopcamping-r3fy). */}
                         <span className="font-bold text-ink">
@@ -882,7 +882,7 @@ function OrderDetail({
                 <div className="mt-3 flex flex-wrap gap-2">
                     <button
                         onClick={onViewProgress}
-                        className="h-10 rounded-control border border-[#cdd6b6] bg-white px-4 text-[13px] font-semibold text-pine transition hover:bg-[#f1f4ea]"
+                        className="h-10 rounded-control border border-line bg-white px-4 text-[13px] font-semibold text-pine transition hover:bg-soft2"
                     >
                         Xem tiến trình
                     </button>
@@ -897,14 +897,14 @@ function OrderDetail({
                     {/* Đánh giá — chỉ đơn đã trả (bopcamping-bhr) */}
                     {order.review_token &&
                         (order.review_submitted ? (
-                            <span className="inline-flex h-10 items-center gap-1.5 rounded-control border border-[#cdd6b6] bg-[#eef2e3] px-4 text-[13px] font-semibold text-grass">
+                            <span className="inline-flex h-10 items-center gap-1.5 rounded-control border border-line bg-soft px-4 text-[13px] font-semibold text-grass">
                                 ✓ Đã đánh giá
                             </span>
                         ) : (
                             <Link
                                 href={`/danh-gia/${order.review_token}`}
                                 className="inline-flex h-10 items-center gap-1.5 rounded-control px-4 text-[13px] font-bold text-white transition hover:brightness-105"
-                                style={{ background: '#C97B36' }}
+                                style={{ background: 'rgb(var(--c-campfire))' }}
                             >
                                 ★ Đánh giá chuyến đi
                             </Link>
@@ -1039,7 +1039,7 @@ function ReorderModal({
                     <button
                         onClick={onClose}
                         aria-label="Đóng"
-                        className="shrink-0 rounded-full p-1 text-[#8a967a] hover:bg-[#f1f4ea]"
+                        className="shrink-0 rounded-full p-1 text-muted hover:bg-soft2"
                     >
                         <svg
                             width="20"
@@ -1060,7 +1060,7 @@ function ReorderModal({
                 </p>
 
                 {/* Món sẽ đặt lại */}
-                <ul className="mb-3 max-h-[110px] overflow-y-auto rounded-[10px] border border-[#eef2e3] bg-[#fafcf7] px-3 py-2 text-[13px] text-ink">
+                <ul className="mb-3 max-h-[110px] overflow-y-auto rounded-[10px] border border-soft bg-[#fafcf7] px-3 py-2 text-[13px] text-ink">
                     {r.products.map((p) => (
                         <li
                             key={`p-${p.id}`}
@@ -1211,7 +1211,9 @@ function ReorderModal({
                         disabled={!canConfirm}
                         className="flex h-[56px] flex-1 items-center justify-center gap-2 rounded-control text-[17px] font-bold text-white shadow-sm transition disabled:cursor-not-allowed"
                         style={{
-                            background: canConfirm ? '#557A2B' : '#c4cfae',
+                            background: canConfirm
+                                ? 'rgb(var(--c-grass))'
+                                : 'rgb(var(--c-line2))',
                         }}
                     >
                         <svg
@@ -1234,7 +1236,7 @@ function ReorderModal({
                     </button>
                     <button
                         onClick={onClose}
-                        className="h-[56px] rounded-control border border-[#cdd6b6] bg-white px-6 text-[15px] font-semibold text-pine sm:flex-none"
+                        className="h-[56px] rounded-control border border-line bg-white px-6 text-[15px] font-semibold text-pine sm:flex-none"
                     >
                         Huỷ
                     </button>
@@ -1261,7 +1263,7 @@ function Stat({
             <div className="mt-1.5 text-[13px] font-semibold text-ink">
                 {label}
             </div>
-            <div className="text-[11px] text-[#a3ad92]">{hint}</div>
+            <div className="text-[11px] text-muted2">{hint}</div>
         </div>
     );
 }
