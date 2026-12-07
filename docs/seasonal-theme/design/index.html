@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bốp Camping theo mùa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap">
+<style>
+/* VOICE: một trang chủ cửa hàng thuê đồ cắm trại thật, ấm và gần gũi.
+   IDEA: chính website Bốp Camping, mặc "áo" theo mùa; chữ giữ nguyên, chỉ màu, nền, font đổi.
+   PICTURE: banner cảnh SVG theo mùa chiếm trọn màn hình đầu.
+   COLOUR and TYPE: toàn bộ màu là token theo mùa; chữ nội dung Be Vietnam Pro.
+   LAYOUT: thanh điều khiển demo nhỏ ở trên, dưới là trang chủ đầy đủ từ header tới footer. */
+:root{color-scheme:light;
+  --grass:#3E7F3A;--grass-l:#8CC56B;--pine:#24452B;--moss:#5B7560;--ink:#1C2B1F;--accent:#C2507A;--card:#FFFEFA;--card-b:#E3EDDA;
+  --soft:#EDF6E6;--soft2:#F4F9EF;--muted:#83937E;--deep:#2E6A31;--line:#CFE1C5;--body:#3B4D3E;--tint:#DCEFCF;--edge:#D6EACB;
+  --page:#f6f8f0;--page-bg:#f6f8f0;--header:rgba(250,253,246,.85);--footer:rgba(233,245,228,.7);--stripe:none;--cta:#24452B;--cta-t:#d9efcf;--hover:0 20px 40px -22px rgba(0,0,0,.4);
+  --f-display:"Be Vietnam Pro",system-ui,sans-serif;--f-accent:var(--f-display);--acc-style:normal;--f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--page);scroll-padding-top:80px}
+body{margin:0;font:16px/1.55 var(--f-body);color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body,.hdr,.card,.btn,.foot,.cta{transition:background-color .5s,color .5s,border-color .5s}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--grass-l);outline-offset:2px;border-radius:8px}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media(min-width:1320px){.w{padding-inline:24px}}
+
+/* Thanh điều khiển demo (không thuộc site) */
+.ctl{position:sticky;top:0;z-index:50;background:#14161a;color:#f1f1f1;font-size:14px}
+.ctl .w{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:9px}
+.ctl b{font-weight:700;color:#fff}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp>span{color:#a9adb5}
+.seg{display:inline-flex;background:#262a31;border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:#d6d9de;padding:7px 12px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed=true]{background:#fff;color:#14161a;font-weight:700}
+.seg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ctl .note{margin-left:auto;color:#a9adb5;font-size:12.5px}
+
+/* Header site */
+.hdr{position:sticky;top:var(--ctl-h,54px);z-index:40;background:var(--header);backdrop-filter:blur(12px);border-bottom:1px solid var(--edge)}
+.stripe{height:3px;background:var(--stripe);background-size:200% 100%;animation:stripe 14s linear infinite}
+@keyframes stripe{to{background-position:200% 0}}
+.hdr .w{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--pine);white-space:nowrap;font-size:17px}
+.logo b{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--grass);color:#fff}
+.nav{display:flex;gap:2px;margin-left:10px}
+.nav a{padding:8px 13px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--body);text-decoration:none}
+.nav a.on{background:var(--grass);color:#fff}
+.srch{margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--muted);font-size:14px;width:220px}
+.cart{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;background:var(--grass);color:#fff;font-weight:700;font-size:14px;border:0;white-space:nowrap}
+.cart em{font-style:normal;font-size:11.5px;background:var(--accent);padding:1px 7px;border-radius:99px}
+
+/* Banner */
+.hero{position:relative;min-height:640px;overflow:hidden;isolation:isolate}
+.hero.off .art *,.hero.off .pts span{animation-play-state:paused!important}
+.cut{position:absolute;z-index:2;left:0;right:0;bottom:-1px;width:100%;height:46px;display:block}
+.below{background:var(--page-bg)}
+.band{content-visibility:auto;contain-intrinsic-size:auto 640px}
+.art,.scrim,.pts{position:absolute;inset:0}
+.art>svg{position:absolute;inset:0;width:100%;height:100%}
+.pts{overflow:hidden;pointer-events:none}.pts span{position:absolute;display:block}
+.hero .in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:center;padding-block:64px 132px;min-height:640px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:18px}
+.ttl{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5vw,56px);line-height:1.06;margin:0 0 16px;text-wrap:balance}
+.ttl span{display:inline-block}.ttl #tAcc{font-family:var(--f-accent);font-style:var(--acc-style)}
+.sub{font-size:clamp(15.5px,1.5vw,17.5px);line-height:1.62;margin:0 0 26px;max-width:52ch}
+[contenteditable]{outline:1px dashed transparent;border-radius:6px;transition:outline-color .2s}
+[contenteditable]:hover{outline-color:currentColor}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--grass);color:#fff;font-weight:700;box-shadow:0 16px 34px -14px rgba(0,0,0,.45)}
+.btn.g{box-shadow:none}
+.panel{border-radius:20px;padding:18px;background:rgba(16,20,14,.74);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 50px -24px rgba(0,0,0,.6);color:#fff}
+.panel .k{font-size:12px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.7);margin-bottom:8px}
+.loc{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.loc:last-of-type{border-bottom:0}.loc b{display:block;font-size:15px}.loc small{color:rgba(255,255,255,.6);font-size:12.5px}
+.pill{margin-left:auto;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(155,211,75,.2);color:#d5eea9;border:1px solid rgba(155,211,75,.4)}
+.pill.s{background:rgba(240,160,90,.2);color:#f6c48f;border-color:rgba(240,160,90,.45)}
+.panel button{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:0;background:var(--grass);color:#fff;font-weight:700;font-size:14px}
+.tabs-w{position:absolute;z-index:3;left:0;right:0;bottom:24px}
+.tabs{display:inline-flex;gap:4px;padding:6px;border-radius:18px;max-width:100%;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border:0;border-radius:13px;background:transparent;text-align:left;min-height:46px}
+.tab[aria-checked=true]{background:var(--card);box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+.tab .d{width:32px;height:32px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.tab b{display:block;font-size:14px}.tab small{display:block;font-size:12px}
+
+/* Khối nội dung */
+.band{padding-block:clamp(40px,5vw,64px) 0}
+.h2{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,3vw,34px);line-height:1.12;margin:0 0 6px;color:var(--ink);text-wrap:balance}
+.lead{margin:0 0 22px;color:var(--body);max-width:62ch}
+.row-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px}
+.link{color:var(--deep);font-weight:700;text-decoration:none;font-size:15px;white-space:nowrap}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cat{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--card-b);font-weight:700;font-size:16px;color:var(--ink);transition:transform .25s,box-shadow .25s}
+.cat svg{display:block;width:100%;height:auto;aspect-ratio:300/170}
+.cat div{padding:12px 16px 16px;display:flex;flex-direction:column;gap:2px}
+.cat:hover{transform:translateY(-3px);box-shadow:var(--hover)}
+.cat i{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:var(--tint);color:var(--deep)}
+.cat small{font-weight:500;color:var(--muted);font-size:13.5px}
+.picks{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:18px;align-items:stretch}
+.pk-hero{border-radius:20px;padding:24px;background:var(--cta);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:220px}
+.pk-hero b{font-family:var(--f-display);font-size:24px;line-height:1.2}
+.pk-hero p{margin:0;color:var(--cta-t);font-size:14.5px}
+.pk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pk{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:var(--soft2);border:1px solid var(--card-b)}
+.pk i{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:var(--tint);color:var(--deep)}
+.pk b{display:block;font-size:15px;color:var(--ink)}.pk small{display:block;font-size:13px;color:var(--muted)}
+.prods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pc{border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--card-b);transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column}
+.pc:hover{transform:translateY(-4px);box-shadow:var(--hover)}
+.pi{position:relative;aspect-ratio:4/3;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 20%,var(--card) 0%,var(--soft) 55%,var(--tint) 100%);color:var(--deep)}
+.pi svg{width:82%;height:auto;transition:transform .35s cubic-bezier(.2,.7,.2,1)}.pc:hover .pi svg{transform:translateY(-4px) scale(1.03)}
+.c1{fill:var(--grass)}.c2{fill:var(--deep)}.c3{fill:var(--grass-l)}.c4{fill:var(--accent)}.c5{fill:var(--card)}.c6{fill:var(--pine)}.k6{stroke:var(--pine)}.k5{stroke:var(--card)}.km{stroke:var(--muted)}.sh{fill:var(--pine);opacity:.14}
+.pi .bd{position:absolute;left:12px;top:12px;font-size:12px;font-weight:700;color:#fff;padding:4px 10px;border-radius:99px;background:var(--grass)}
+.pi .bd.low{background:var(--accent)}
+.pb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pb b{font-size:15.5px;line-height:1.3;color:var(--ink)}
+.pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pr strong{font-size:18px;color:var(--ink);white-space:nowrap}.pr strong small{font-weight:500;font-size:13px;color:var(--muted)}
+.pr span{font-size:13px;color:var(--muted);white-space:nowrap}
+.pb .add{margin-top:6px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--deep);font-weight:700;font-size:14.5px}
+.pc:hover .add{background:var(--grass);color:#fff;border-color:var(--grass)}
+.combos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cb{border-radius:20px;padding:22px;background:var(--card);border:1px solid var(--card-b);display:flex;flex-direction:column;gap:10px}
+.cb.hot{border:2px solid var(--grass);background:linear-gradient(180deg,var(--soft2),var(--card))}
+.cb .tg{align-self:flex-start;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--tint);color:var(--deep)}
+.cb.hot .tg{background:var(--accent);color:#fff}
+.cb h3{margin:0;font-size:19px;font-family:var(--f-display);color:var(--ink)}
+.cb ul{margin:0;padding-left:18px;color:var(--body);font-size:14.5px;display:grid;gap:4px}
+.cb .old{color:var(--muted);font-size:14px;text-decoration:line-through;margin-right:6px}.cb .pz{font-size:24px;font-weight:800;color:var(--ink);white-space:nowrap}.cb .pz small{font-size:13px;font-weight:500;color:var(--muted)}
+.cb .btn{justify-content:center;margin-top:auto}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.st{padding:20px;border-radius:18px;background:var(--soft2);border:1px solid var(--card-b)}
+.st b{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);margin-bottom:6px}
+.st b::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--grass);color:#fff;font-size:14px;flex:none}
+.st p{margin:0;color:var(--body);font-size:14.5px}
+.cta{margin-top:clamp(40px,5vw,64px);border-radius:24px;padding:clamp(24px,4vw,44px);background:var(--cta);color:#fff;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between}
+.cta b{display:block;font-family:var(--f-display);font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.cta p{margin:6px 0 0;color:var(--cta-t);max-width:56ch}
+.cta .btn{background:#fff;color:var(--pine)}
+.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.sw{border-radius:14px;overflow:hidden;border:1px solid var(--card-b);background:#fff}
+.sw div{height:58px}.sw p{margin:0;padding:8px 10px;font-size:13px;font-weight:700;color:#1c1c1c;line-height:1.3}
+.sw p span{display:block;font-weight:500;font-size:12px;color:#666;font-variant-numeric:tabular-nums}
+.foot{position:relative;margin-top:clamp(56px,6vw,90px);background:var(--footer)}
+.foot>svg{position:absolute;left:0;right:0;bottom:100%;width:100%;height:70px;display:block}
+.foot .w{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:24px;padding-block:36px}
+.foot h4{margin:0 0 10px;font-size:15px;color:var(--ink)}
+.foot p,.foot li{margin:0;color:var(--body);font-size:14px}.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.foot .cp{grid-column:1/-1;border-top:1px solid var(--edge);padding-top:16px;color:var(--muted);font-size:13px}
+
+@keyframes season-drift{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+@keyframes season-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes season-wave{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+@keyframes season-twinkle{from{opacity:.15;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+@keyframes season-glow{from{opacity:.7}to{opacity:1}}
+@keyframes season-flicker{0%{transform:scale(1,1);opacity:.92}100%{transform:scale(.9,1.12) translateY(-2px);opacity:1}}
+@keyframes season-fog{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+@keyframes season-fly{from{transform:translateX(-900px)}to{transform:translateX(1300px)}}
+@keyframes season-fall{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(var(--dx,0px),340px,0) rotate(calc(var(--rot,180deg)/2))}100%{transform:translate3d(0,720px,0) rotate(var(--rot,360deg))}}
+@media(prefers-reduced-motion:reduce){.art *,.stripe{animation:none!important}.pts{display:none}}
+
+@media(max-width:1020px){.nav{display:none}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.prods{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pal{grid-template-columns:repeat(4,minmax(0,1fr))}.picks{grid-template-columns:minmax(0,1fr)}.combos{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr);padding-block:44px 124px}.panel{max-width:420px}.srch{display:none}.cart{margin-left:auto}.ctl .note{display:none}}
+@media(max-width:600px){.hdr{top:0;position:relative}.ctl{position:relative}.tab .tx{display:none}.tab{padding:7px}.pk-list{grid-template-columns:minmax(0,1fr)}.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}.combos{grid-template-columns:minmax(0,1fr)}.prods{grid-template-columns:minmax(0,1fr)}.foot .w{grid-template-columns:minmax(0,1fr)}.hero .scrim{background-image:var(--scrim-m)!important}}
+</style>
+</head>
+<body>
+<div class="ctl" role="region" aria-label="Điều khiển bản demo">
+  <div class="w">
+    <div class="grp"><span>Mùa</span><div class="seg" id="segSeason"></div></div>
+    <div class="grp"><span>Chữ banner</span><div class="seg" id="segText"><button type="button" data-v="keep">Giữ nguyên</button><button type="button" data-v="season">Theo mùa</button></div></div>
+    <div class="grp"><span>Font tiêu đề</span><div class="seg" id="segFont"><button type="button" data-v="keep">Giữ nguyên</button><button type="button" data-v="season">Theo mùa</button></div></div>
+    <div class="grp" id="grpWF"><span id="wfLabel">Font mùa</span><div class="seg" id="segWF"></div></div>
+    <span class="note">Bản demo · bấm vào tiêu đề banner để gõ chữ thật của site</span>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="w">
+    <div class="logo"><b>⛺</b>BỐP CAMPING</div>
+    <nav class="nav" aria-label="Menu chính"><a class="on" href="#top">Trang chủ</a><a href="#san-pham">Thuê đồ</a><a href="#combo">Combo</a><a href="#cach-thue">Cẩm nang</a><a href="#lien-he">Giới thiệu</a><a href="#lien-he">Tra cứu đơn</a></nav>
+    <div class="srch" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tìm lều, túi ngủ…</div>
+    <button class="cart" type="button">Giỏ thuê <em>2</em></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="art" id="art"></div>
+    <div class="pts" id="pts" aria-hidden="true"></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="w in">
+      <div id="copy">
+        <div class="chip" id="chip"></div>
+        <h1 class="ttl" id="ttl"><span id="tLead" contenteditable="true" spellcheck="false"></span><br><span id="tAcc" contenteditable="true" spellcheck="false"></span></h1>
+        <p class="sub" id="sub" contenteditable="true" spellcheck="false"></p>
+        <div class="ctas"><button class="btn" type="button" id="cta1"></button><button class="btn g" type="button" id="cta2">📅 Chọn ngày đi</button></div>
+      </div>
+      <aside class="panel" aria-label="Đang phục vụ tại">
+        <div class="k">ĐANG PHỤC VỤ TẠI</div>
+        <div class="loc"><div><b>Nghệ An</b><small>TP Vinh, Cửa Lò, Nghi Lộc</small></div><span class="pill">Đang mở</span></div>
+        <div class="loc"><div><b>Hà Nội</b><small>Nội thành</small></div><span class="pill">Đang mở</span></div>
+        <button type="button">Chưa biết đi đâu? Tụi mình gợi ý →</button>
+      </aside>
+    </div>
+    <svg class="cut" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46V26C220 4 470 -2 720 16s520 26 720 2v28Z" style="fill:var(--page-top)"/></svg>
+    <div class="tabs-w"><div class="w"><div class="tabs" id="tabs" role="radiogroup" aria-label="Đổi mùa"></div></div></div>
+  </section>
+
+  <div class="below">
+  <section class="band w" aria-labelledby="h-cat">
+    <div class="row-h"><div><h2 class="h2" id="h-cat">Một bộ đồ, đi khắp địa hình</h2><p class="lead">Tụi mình gói sẵn từng combo theo địa hình để bạn chỉ việc xách đi và tận hưởng.</p></div><a class="link" href="#combo">Xem bộ →</a></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="band w" aria-labelledby="h-pk">
+    <h2 class="h2" id="h-pk">Gợi ý mùa này</h2><p class="lead" id="pkIntro"></p>
+    <div class="picks"><div class="pk-hero"><b id="pkTitle"></b><p>Khối này dẫn sang bộ lọc danh mục có sẵn của site.</p><button class="btn" type="button" style="align-self:flex-start;background:#fff;color:var(--pine)">Xem gợi ý →</button></div><div class="pk-list" id="pkList"></div></div>
+  </section>
+
+  <section class="band w" id="san-pham" aria-labelledby="h-sp">
+    <div class="row-h"><div><h2 class="h2" id="h-sp">Thiết bị nổi bật</h2><p class="lead">Được thuê nhiều. Giá theo ngày, đặt cọc khi nhận, hoàn cọc khi trả.</p></div><a class="link" href="#san-pham">Xem tất cả →</a></div>
+    <div class="prods" id="prods"></div>
+  </section>
+
+  <section class="band w" id="combo" aria-labelledby="h-cb">
+    <h2 class="h2" id="h-cb">Combo tiết kiệm</h2><p class="lead">Thuê trọn bộ, rẻ hơn thuê lẻ.</p>
+    <div class="combos" id="combos"></div>
+  </section>
+
+  <section class="band w" id="cach-thue" aria-labelledby="h-st">
+    <h2 class="h2" id="h-st">Thuê đồ trong 3 bước</h2><p class="lead">Không cần trả trước, cọc và phí thuê thu khi giao đồ (COD).</p>
+    <div class="steps">
+      <div class="st"><b>Chọn đồ và ngày</b><p>Lọc theo nhu cầu, chọn ngày nhận và ngày trả. Tụi mình hiện luôn món nào còn trống trong khoảng đó.</p></div>
+      <div class="st"><b>Gửi yêu cầu thuê online</b><p>Để lại tên và số điện thoại, tụi mình gọi xác nhận trong 15–30 phút.</p></div>
+      <div class="st"><b>Nhận đồ và lên đường</b><p>Tụi mình giao tận nơi nội thành. Trả đồ đúng hẹn khi về, hoàn cọc ngay.</p></div>
+    </div>
+  </section>
+
+  <section class="band w" aria-labelledby="h-pal">
+    <h2 class="h2" id="h-pal">Bảng màu đang dùng: <span id="palName"></span></h2><p class="lead">Toàn site lấy màu từ bộ token này. Đổi mùa là header, nút, thẻ, nền, footer đổi cùng lúc.</p>
+    <div class="pal" id="pal"></div>
+    <div class="cta"><div><b id="ctaT"></b><p id="ctaP"></p></div><button class="btn" type="button" id="ctaB"></button></div>
+  </section>
+  </div>
+</main>
+
+<footer class="foot" id="lien-he">
+  <svg viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V40C160 10 300 8 460 30s300 30 470 6 320-34 510 4v30Z" style="fill:var(--grass);opacity:.14"/><path d="M0 70V52C200 30 380 34 560 48s380 16 560-4 240-14 320 0v24Z" style="fill:var(--grass);opacity:.22"/></svg>
+  <div class="w">
+    <div><div class="logo" style="margin-bottom:10px"><b>⛺</b>BỐP CAMPING</div><p>Thuê đồ, đi liền.</p></div>
+    <div><h4>Cửa hàng</h4><ul><li>Thuê đồ</li><li>Combo</li><li>Cẩm nang</li><li>Tra cứu đơn</li></ul></div>
+    <div><h4>Chính sách</h4><ul><li>Đặt cọc & hoàn cọc</li><li>Giao nhận</li><li>Câu hỏi thường gặp</li></ul></div>
+    <div><h4>Liên hệ</h4><ul><li>0373 655 008</li><li>0976 544 370</li><li>8:00–21:00 mỗi ngày</li><li>Nghệ An · Hà Nội</li></ul></div>
+    <div class="cp">© 2026 BỐP CAMPING · Bản demo giao diện theo mùa</div>
+  </div>
+</footer>
+
+<script src="js/scenes.js"></script>
+<script>
+{
+const D='"Be Vietnam Pro", system-ui, sans-serif';
+const S={
+ spring:{name:'Mùa xuân',tag:'Đồng cỏ · hoa dại',months:[2,3,4],dot:'linear-gradient(170deg,#bfe6f7 0%,#e6f6ef 52%,#a7d590 53%,#6db257 100%)',
+  p:{grass:'#3E7F3A','grass-l':'#8CC56B',pine:'#24452B',moss:'#5B7560',ink:'#1C2B1F',accent:'#C2507A',card:'#FFFEFA','card-b':'#E3EDDA',soft:'#EDF6E6',soft2:'#F4F9EF',muted:'#83937E',deep:'#2E6A31',line:'#CFE1C5',body:'#3B4D3E',tint:'#DCEFCF',edge:'#D6EACB'},
+  s:{page:'#f6f8f0','page-top':'#e4f5ea','page-bg':'linear-gradient(180deg,#e4f5ea 0%,#eff8ec 22%,#f8f9f1 52%,#fdf4f3 82%,#fcefef 100%)',header:'rgba(250,253,246,.85)',footer:'rgba(233,245,228,.7)',stripe:'linear-gradient(90deg,#8cc56b,#f3a9c0,#fde29a,#8cc56b)',cta:'linear-gradient(120deg,#24452B,#2E6A31 55%,#3E7F3A)','cta-t':'#d9efcf',hover:'0 22px 40px -22px rgba(62,127,58,.45)'},
+  f:{d:'"Nunito", '+D,a:'"Dancing Script", "Nunito", cursive',st:'normal'},
+  h:{tone:'dark',eyebrow:'Mùa xuân · cắm trại đồng cỏ',lead:'Thiên nhiên thức giấc,',acc:'mình đi trại thôi.',sub:'Gió mát, cỏ non, hoa dại nở khắp đồi. Thuê trọn bộ lều, thảm, ghế dã ngoại cho một ngày thư thả, tụi mình giao tận nơi, trả tiền khi nhận.',cta:'Xem đồ picnic mùa xuân',accColor:'#C2507A',glass:'rgba(255,255,255,.62)',glassB:'rgba(62,127,58,.28)',
+   scrim:'linear-gradient(90deg,rgba(250,253,246,.86) 0%,rgba(250,253,246,.62) 38%,rgba(250,253,246,0) 66%)',scrimM:'linear-gradient(180deg,rgba(250,253,246,.8) 0%,rgba(250,253,246,.55) 55%,rgba(250,253,246,0) 80%)'},
+  pt:{kind:'petal',count:22,colors:['#f7c6d4','#f3a9c0','#ffffff','#fde2ea']},
+  pk:{title:'Picnic nhẹ nhàng giữa đồng cỏ',intro:'Thời tiết dễ chịu nhất năm: chỉ cần lều thoáng, bàn ghế gấp gọn và một bếp nhỏ pha trà.',items:[['tent','Lều cắm trại','Lều thoáng 2–4 người'],['chair','Bàn ghế dã ngoại','Gấp gọn, mang đi picnic'],['stove','Bếp nấu ăn','Pha trà, nấu mì sáng'],['pack','Balo & túi','Đi nhẹ, đủ đồ']]},
+  cta:['Xuân này, đi trại cuối tuần nhé?','Chọn đồ hôm nay, nhận đồ cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.','Bắt đầu chọn đồ']},
+ summer:{name:'Mùa hè',tag:'Biển xanh · nắng vàng',months:[5,6,7],dot:'linear-gradient(170deg,#2fb3e3 0%,#8fdcf2 46%,#1293b8 47%,#34c1d6 70%,#f6e2b5 71%)',
+  p:{grass:'#0A7AA0','grass-l':'#3CC8D8',pine:'#0B3B5C',moss:'#4A6F80',ink:'#0C2231',accent:'#C9620C',card:'#FFFFFF','card-b':'#D5E9EF',soft:'#E4F5F8',soft2:'#F1FAFB',muted:'#7A919B',deep:'#075E7C',line:'#C2DFE7',body:'#2E4A57',tint:'#CBEFF3',edge:'#BFE3EE'},
+  s:{page:'#f4f6ee','page-top':'#8fd8ee','page-bg':'linear-gradient(180deg,#8fd8ee 0%,#c4ecf6 16%,#e8f8fa 40%,#fbf7ea 74%,#f7edd5 100%)',header:'rgba(240,251,253,.85)',footer:'rgba(247,237,213,.75)',stripe:'linear-gradient(90deg,#0a7aa0,#3cc8d8,#ffd34d,#ff8a5c,#0a7aa0)',cta:'linear-gradient(120deg,#0B3B5C,#0A7AA0 60%,#22a9c4)','cta-t':'#d3f3f8',hover:'0 22px 40px -20px rgba(10,122,160,.5)'},
+  f:{d:'"Baloo 2", '+D,a:'"Pacifico", "Baloo 2", cursive',st:'normal'},
+  h:{tone:'dark',eyebrow:'Mùa hè · cắm trại biển',lead:'Nắng, gió, biển xanh,',acc:'hè này đi đâu cũng được!',sub:'Dựng lều sát mép sóng, nướng BBQ lúc hoàng hôn, ngủ dưới trời sao. Đủ đồ cho cả nhóm, thuê theo ngày, trả tiền khi nhận.',cta:'Xem đồ đi biển',accColor:'#E0602A',glass:'rgba(255,255,255,.66)',glassB:'rgba(10,122,160,.28)',
+   scrim:'linear-gradient(90deg,rgba(240,251,253,.82) 0%,rgba(240,251,253,.5) 40%,rgba(240,251,253,0) 66%)',scrimM:'linear-gradient(180deg,rgba(240,251,253,.8) 0%,rgba(240,251,253,.55) 55%,rgba(240,251,253,0) 80%)'},
+  pt:{kind:'sparkle',count:18,colors:['#ffffff','#fff3b0','#c8f4fa']},
+  pk:{title:'Cắm trại biển, BBQ và trời sao',intro:'Ưu tiên lều thoáng chống nắng, bếp nướng cho buổi tối và đèn trại để chơi tới khuya.',items:[['tent','Lều cắm trại','Thoáng gió, chống nắng'],['stove','Bếp nấu ăn','BBQ bên bờ biển'],['lamp','Đèn chiếu sáng','Chơi tới khuya'],['chair','Bàn ghế dã ngoại','Ngồi ngắm hoàng hôn']]},
+  cta:['Biển đang gọi, xách đồ lên đường!','Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.','Chọn đồ đi biển']},
+ autumn:{name:'Mùa thu',tag:'Rừng núi · trekking',months:[8,9,10],dot:'linear-gradient(170deg,#d9733a 0%,#f2a85f 40%,#a35b33 41%,#6f3a1f 70%,#3d2413 100%)',
+  p:{grass:'#A84A17','grass-l':'#E59A4B',pine:'#3A2817',moss:'#6E6347',ink:'#2A1D10',accent:'#5E7A2E',card:'#FFFAF2','card-b':'#EADBC4',soft:'#F5EAD9',soft2:'#FAF3E7',muted:'#947E64',deep:'#7A3A14',line:'#DFCBAD',body:'#4A3A28',tint:'#F3DCBC',edge:'#E4CDAA'},
+  s:{page:'#f4ead9','page-top':'#f4d2a6','page-bg':'linear-gradient(180deg,#f4d2a6 0%,#f6e2c6 20%,#f7eedf 52%,#f1e7d5 100%)',header:'rgba(251,243,230,.85)',footer:'rgba(236,220,193,.7)',stripe:'linear-gradient(90deg,#7a3a14,#c4651f,#e3a13a,#5e7a2e,#7a3a14)',cta:'linear-gradient(120deg,#3A2817,#6b3a19 55%,#A84A17)','cta-t':'#f5dcbc',hover:'0 22px 40px -20px rgba(122,58,20,.5)'},
+  f:{d:'"Roboto Slab", '+D,a:'"Roboto Slab", Georgia, serif',st:'normal'},
+  h:{tone:'light',eyebrow:'Mùa thu · trekking rừng núi',lead:'Lên núi, vào rừng,',acc:'chạm vào mùa thu.',sub:'Sương sớm trên đỉnh đồi, lá vàng dưới chân, lều dựng giữa rừng thông. Đồ trekking bền chắc cho những cung đường dài, thuê theo ngày, hoàn cọc khi trả.',cta:'Xem đồ trekking',accColor:'#FFC069',glass:'rgba(255,240,220,.14)',glassB:'rgba(255,224,180,.5)',
+   scrim:'linear-gradient(90deg,rgba(42,22,8,.72) 0%,rgba(42,22,8,.42) 40%,rgba(42,22,8,0) 68%),linear-gradient(180deg,rgba(42,22,8,0) 60%,rgba(42,22,8,.45) 100%)',scrimM:'linear-gradient(180deg,rgba(42,22,8,.6) 0%,rgba(42,22,8,.35) 55%,rgba(42,22,8,.1) 80%)'},
+  pt:{kind:'leaf',count:16,colors:['#c4651f','#e3a13a','#a84a17','#d9822b','#8a3d1c']},
+  pk:{title:'Đồ trekking cho cung đường rừng núi',intro:'Đêm trên núi se lạnh, ngày đi bộ dài: balo tốt, túi ngủ đủ ấm và đèn đội đầu là ba món không thể thiếu.',items:[['pack','Balo & túi','Trợ lực cho đường dài'],['bag','Túi ngủ','Ấm khi sương xuống'],['tent','Lều cắm trại','Chịu gió trên đỉnh'],['lamp','Đèn chiếu sáng','Đèn pin, đèn đội đầu']]},
+  cta:['Cung đường mùa thu đang chờ bạn','Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.','Chuẩn bị đồ trekking']},
+ winter:{name:'Mùa đông',tag:'Lửa trại · ấm áp',months:[11,12,1],dot:'radial-gradient(60% 50% at 62% 78%,#ffcf7f 0%,rgba(255,207,127,0) 70%),linear-gradient(175deg,#0f1426 0%,#251f3d 50%,#4a2e45 64%,#e8e1ec 65%,#cfc6d8 100%)',
+  p:{grass:'#9A3A25','grass-l':'#F2A65A',pine:'#2B1D17',moss:'#7A6656',ink:'#241812',accent:'#C2621B',card:'#FFFBF5','card-b':'#E9DCCB',soft:'#F4EADF',soft2:'#F9F3EB',muted:'#947F6E',deep:'#7E2F1E',line:'#DCC9B4',body:'#4A392D',tint:'#F2DDC9',edge:'#E2D0BC'},
+  s:{page:'#f5ede3','page-top':'#e7dbcf','page-bg':'linear-gradient(180deg,#e7dbcf 0%,#f1e8de 22%,#f8f2ea 55%,#f2e6d8 100%)',header:'rgba(252,246,238,.86)',footer:'rgba(43,29,23,.06)',stripe:'linear-gradient(90deg,#7e2f1e,#c2621b,#f2a65a,#ffd58a,#c2621b,#7e2f1e)',cta:'radial-gradient(120% 140% at 85% 0%,#7e2f1e 0%,#4a2a1e 45%,#2B1D17 100%)','cta-t':'#f2dcc6',hover:'0 0 0 1px rgba(242,166,90,.35),0 24px 46px -18px rgba(194,98,27,.55)'},
+  f:{d:'"Playfair Display", '+D,a:'"Playfair Display", Georgia, serif',st:'italic'},
+  h:{tone:'light',eyebrow:'Mùa đông · cozy camping',lead:'Ngoài trời se lạnh,',acc:'trong lều vẫn ấm.',sub:'Túi ngủ dày, đèn vàng ấm, bếp nhỏ đun nước pha trà bên lửa trại. Quây quần bên nhau giữa rừng thông mùa đông, tụi mình lo phần đồ.',cta:'Xem đồ giữ ấm',accColor:'#FFC979',glass:'rgba(255,228,190,.12)',glassB:'rgba(255,214,160,.45)',
+   scrim:'linear-gradient(90deg,rgba(14,10,22,.7) 0%,rgba(14,10,22,.4) 40%,rgba(14,10,22,0) 68%),linear-gradient(180deg,rgba(14,10,22,0) 62%,rgba(14,10,22,.5) 100%)',scrimM:'linear-gradient(180deg,rgba(14,10,22,.6) 0%,rgba(14,10,22,.35) 55%,rgba(14,10,22,.1) 80%)'},
+  pt:{kind:'snow',count:46,colors:['#ffffff','#f3ecff','#fff6ea']},
+  pk:{title:'Giữ ấm cho những đêm quây quần',intro:'Đêm đông ngoài trời cần túi ngủ dày, đèn ánh vàng và một bếp nhỏ để luôn có nước nóng.',items:[['bag','Túi ngủ','Dày, ấm, êm'],['lamp','Đèn chiếu sáng','Ánh vàng ấm cúng'],['stove','Bếp nấu ăn','Trà nóng, lẩu nhỏ'],['tent','Lều cắm trại','Kín gió, 2 lớp']]},
+  cta:['Mùa đông ấm hơn khi đi cùng nhau','Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.','Chọn đồ giữ ấm']}
+};
+const ORDER=['spring','summer','autumn','winter'];
+const KEEP={chip:'Cho thuê theo ngày · Cọc linh hoạt · COD',lead:'Mang cả khu trại',acc:'đi bất cứ đâu.',sub:'Lều, tăng bạt, bàn ghế, bếp nướng... thuê đủ bộ cho chuyến đi. Tụi mình giao tận nơi, thanh toán khi nhận đồ.',cta:'Xem thiết bị'};
+const CTA_KEEP=['Sẵn sàng cho chuyến đi tiếp theo?','Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.','Bắt đầu chọn đồ'];
+const IC={
+ tent:'<path d="M3 20 12 4l9 16H3Z"/><path d="M12 4v16M9 20l3-6 3 6"/>',
+ bag:'<rect x="5" y="3" width="14" height="18" rx="6"/><path d="M5 9h14M9 3v6"/>',
+ stove:'<path d="M4 15h16M6 15v5M18 15v5"/><path d="M12 12c-2-1.5-2-3.5 0-6 2 2.5 2 4.5 0 6Z"/><rect x="7" y="12" width="10" height="3" rx="1"/>',
+ chair:'<path d="M6 4h12l-1 8H7L6 4Z"/><path d="M5 12h14M7 12l-2 8M17 12l2 8M9 16h6"/>',
+ lamp:'<path d="M9 3h6M8 6h8l1 9H7l1-9Z"/><path d="M10 15v3h4v-3M12 9v3"/><path d="M9 21h6"/>',
+ grass:'<path d="M3 20h18"/><path d="M6 20c0-4-1-7-3-9M9 20c0-5 1-9 3-12M14 20c0-4 2-8 5-10M18 20c0-3 1-5 3-6"/>',
+ pine:'<path d="M12 3 6 11h3l-4 6h14l-4-6h3l-6-8Z"/><path d="M12 17v4"/>',
+ mount:'<path d="m3 20 6-11 4 6 2-3 6 8H3Z"/><path d="m8 11 1 1 1-1"/>',
+ wave:'<circle cx="17" cy="7" r="3"/><path d="M3 15c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/>',
+ pack:'<path d="M7 7a5 5 0 0 1 10 0v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7Z"/><path d="M10 3h4M7 12h10M10 16h4"/>'};
+const ico=(k,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const esc=(t)=>String(t).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(id)=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('bopx.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bopx.'+k,JSON.stringify(v))}catch(e){}}};
+
+const CATS=[['grass','Đồng cỏ','Picnic, cắm trại công viên'],['pine','Rừng thông','Trại qua đêm giữa rừng'],['mount','Núi cao','Chịu gió, giữ ấm'],['wave','Bờ biển','Che nắng, BBQ bên sóng']];
+const PRODS=[['tent','Lều cabin tự động Village™ 13 (6–8 người)','498.000đ','cọc 2.000.000đ','Sắp hết · 1 bộ'],['bag','Đệm hơi bơm hơi Horizon™','60.000đ','cọc 250.000đ','Còn 2 bộ'],['chair','Bàn gấp gọn Naturehike (Kaki)','80.000đ','cọc 400.000đ','Còn 4 bộ'],['stove','Bếp nướng BBQ cắm trại ngoài trời','90.000đ','cọc 600.000đ','Còn 4 bộ']];
+const COMBOS=[['-17%','BBQ Party','4 người','470.000đ','390.000đ',false],['-17%','Camping Couples','4 người','618.000đ','510.000đ',false],['-21%','Camping Family','4 người','808.000đ','640.000đ',true],['-24%','Camping Family 2','8 người','1.018.000đ','775.000đ',false]];
+const PAL=[['grass','Màu chính'],['accent','Màu nhấn'],['pine','Đậm'],['ink','Chữ chính'],['body','Chữ nội dung'],['tint','Nền tint'],['soft','Nền nhạt'],['card','Nền thẻ']];
+
+const TER={
+ grass:`<defs><linearGradient id="t1s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f4"/><stop offset="1" stop-color="#f4f3e4"/></linearGradient></defs><rect width="300" height="170" fill="url(#t1s)"/><circle cx="238" cy="42" r="30" fill="#fff7d6" opacity=".6"/><circle cx="238" cy="42" r="15" fill="#fff9e3"/><path d="M0 100C60 78 120 84 170 96s90 2 130-8V170H0Z" fill="#b9dca1"/><path d="M0 124c70-20 150-14 300-6v52H0Z" fill="#8cc670"/><path d="M0 146c90-12 190-10 300-4v28H0Z" fill="#6aac52"/><path d="M128 128l22-38 22 38Z" fill="#fffaf0"/><path d="M150 90l22 38h16l-20-36Z" fill="#e9dcc3"/><path d="M143 128l7-16 7 16Z" fill="#6b5a46"/><g fill="#f7c6d4"><circle cx="40" cy="150" r="3"/><circle cx="70" cy="158" r="2.5"/><circle cx="220" cy="152" r="3"/><circle cx="260" cy="160" r="2.5"/></g><g fill="#fff"><circle cx="100" cy="156" r="2.5"/><circle cx="196" cy="160" r="2.5"/></g><circle cx="82" cy="104" r="12" fill="#7fb468"/><rect x="80" y="110" width="3" height="10" fill="#6b5240"/>`,
+ pine:`<defs><linearGradient id="t2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e7dc"/><stop offset="1" stop-color="#f3eedd"/></linearGradient></defs><rect width="300" height="170" fill="url(#t2s)"/><path d="M0 92 40 70 80 86 130 62 180 84 230 66 300 90V170H0Z" fill="#b5c8b0"/><g fill="#7f9d7f">${[12,34,58,84,110,196,222,248,276].map((x,i)=>`<path d="M${x} ${70+i%3*6}l12 26h-24Z"/><path d="M${x} ${82+i%3*6}l15 30h-30Z"/>`).join('')}</g><path d="M0 128c80-14 180-14 300-4v46H0Z" fill="#5f8a5c"/><g fill="#355c3e">${[20,52,248,282].map((x)=>`<path d="M${x} 66l18 36h-36Z"/><path d="M${x} 84l23 42h-46Z"/><rect x="${x-3}" y="124" width="6" height="12" fill="#4a3424"/>`).join('')}</g><path d="M132 138l20-34 20 34Z" fill="#e0763a"/><path d="M152 104l20 34h14l-18-32Z" fill="#a9512a"/><path d="M146 138l6-13 6 13Z" fill="#ffcf7a"/><path d="M0 152c100-8 200-8 300 0v18H0Z" fill="#4b7449"/>`,
+ mount:`<defs><linearGradient id="t3s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd2ec"/><stop offset="1" stop-color="#eef2f6"/></linearGradient></defs><rect width="300" height="170" fill="url(#t3s)"/><path d="M0 120 60 58 100 92 160 28 222 96 256 70 300 104V170H0Z" fill="#8a9cb6"/><path d="M160 28l-22 24 10-2 8 9 9-10 9 6Z" fill="#fff"/><path d="M60 58l-14 15 8-1 6 6 6-6 7 3Z" fill="#fff"/><path d="M256 70l-11 12 6 0 5 5 5-4 6 2Z" fill="#fff"/><path d="M0 132c60-22 120-24 170-12s90 6 130-6V170H0Z" fill="#6f8b74"/><path d="M0 150c90-12 200-12 300-4v24H0Z" fill="#54724f"/><path d="M118 146l18-30 18 30Z" fill="#3e7f3a"/><path d="M136 116l18 30h12l-16-28Z" fill="#2c5b2a"/>`,
+ wave:`<defs><linearGradient id="t4s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcbec"/><stop offset="1" stop-color="#e6f7fb"/></linearGradient><linearGradient id="t4w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a8fb8"/><stop offset="1" stop-color="#59cfd3"/></linearGradient></defs><rect width="300" height="170" fill="url(#t4s)"/><circle cx="232" cy="44" r="28" fill="#fff5c8" opacity=".55"/><circle cx="232" cy="44" r="14" fill="#fff7d8"/><path d="M20 86c20-14 46-18 66-8 14-6 30-4 40 8Z" fill="#5f9f8e" opacity=".75"/><rect y="86" width="300" height="48" fill="url(#t4w)"/><g stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"><path d="M30 100h18M120 108h24M210 98h16M250 116h22M70 120h20"/></g><path d="M0 132c40-6 70 4 110-2s80-8 120-2 50 2 70-2v10H0Z" fill="#fff" opacity=".85"/><path d="M0 138c100-8 200-6 300-2v34H0Z" fill="#efd8a4"/><path d="M196 152l4-48" stroke="#7a5233" stroke-width="3"/><path d="M164 112c18-22 52-22 70-4-8-2-16 0-22 2-6-6-16-6-26-2-8-2-16 0-22 4Z" fill="#ef5b5b"/><path d="M190 106c4-8 10-10 14-10l-4 12Z" fill="#fff"/><path d="M226 158h34l6 8h-34Z" fill="#2a9fc4"/>`};
+$('cats').innerHTML=CATS.map(([k,n,c])=>`<div class="cat"><svg viewBox="0 0 300 170" aria-hidden="true">${TER[k]}</svg><div>${n}<small>${c}</small></div></div>`).join('');
+const ART={
+ tent:`<ellipse class="sh" cx="110" cy="140" rx="86" ry="9"/><path class="c1" d="M36 136 48 72 110 44 172 72 184 136Z"/><path class="c3" d="M48 72 110 44 172 72 110 62Z" opacity=".55"/><path class="c2" d="M110 62 172 72 184 136H110Z" opacity=".32"/><path class="c6" d="M90 136V98q20-20 40 0v38Z" opacity=".9"/><path class="c5" d="M110 86v50" opacity=".25" style="stroke:var(--card);stroke-width:2"/><rect class="c5" x="56" y="90" width="22" height="16" rx="4" opacity=".85"/><rect class="c5" x="142" y="90" width="22" height="16" rx="4" opacity=".85"/><path class="k6" d="M48 72 18 138M172 72l30 66" stroke-width="1.4" opacity=".45" fill="none"/>`,
+ bag:`<ellipse class="sh" cx="110" cy="132" rx="90" ry="8"/><rect class="c2" x="22" y="96" width="176" height="30" rx="14"/><rect class="c1" x="22" y="74" width="176" height="40" rx="18"/><g class="k5" stroke-width="2" opacity=".35" fill="none"><path d="M78 78v32M100 78v32M122 78v32M144 78v32M166 78v32"/></g><rect class="c5" x="30" y="80" width="40" height="28" rx="12" opacity=".6"/><circle class="c4" cx="186" cy="118" r="4"/>`,
+ chair:`<ellipse class="sh" cx="110" cy="142" rx="84" ry="8"/><path class="c3" d="M28 66h164l-16 20H44Z"/><g class="k5" stroke-width="2" opacity=".5"><path d="M60 66 52 86M92 66l-3 20M128 66l3 20M160 66l8 20"/></g><rect class="c2" x="44" y="86" width="132" height="8" rx="2"/><g class="k6" stroke-width="6" stroke-linecap="round"><path d="M62 98l90 40M158 98l-90 40"/></g>`,
+ stove:`<ellipse class="sh" cx="110" cy="144" rx="70" ry="7"/><g class="k6" stroke-width="5" stroke-linecap="round"><path d="M76 108 60 142M144 108l16 34M110 112v30"/></g><path class="c2" d="M54 60a58 30 0 0 1 112 0Z" transform="rotate(-18 110 60)"/><path class="c1" d="M46 74h128a64 44 0 0 1-128 0Z"/><path class="k6" d="M46 74h128" stroke-width="4"/><g class="c4"><ellipse cx="88" cy="70" rx="12" ry="5"/><ellipse cx="116" cy="69" rx="10" ry="4.5"/><ellipse cx="140" cy="70" rx="11" ry="5"/></g><g class="km" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"><path d="M96 54c-6-10 6-14 0-26M122 52c-6-10 6-14 0-24"/></g>`};
+$('prods').innerHTML=PRODS.map(([k,n,p,d,b])=>`<article class="pc"><div class="pi"><span class="bd${b.startsWith('Sắp')?' low':''}">${b}</span><svg viewBox="0 0 220 160" aria-hidden="true">${ART[k]}</svg></div><div class="pb"><b>${n}</b><div class="pr"><strong>${p}<small> /ngày</small></strong><span>${d}</span></div><button class="add" type="button">Thêm vào giỏ</button></div></article>`).join('');
+$('combos').innerHTML=COMBOS.map(([t,n,pp,old,p,hot])=>`<div class="cb${hot?' hot':''}"><span class="tg">${t}</span><h3>${n}</h3><ul><li>Dành cho ${pp}</li><li>Rẻ hơn thuê lẻ</li></ul><div><span class="old">${old}</span><span class="pz">${p}<small> /ngày</small></span></div><button class="btn" type="button">Xem bộ</button></div>`).join('');
+
+let SC={};try{if(typeof buildScenes==='function')SC=buildScenes()}catch(e){}
+const autoSeason=()=>{const m=new Date().getMonth()+1;return ORDER.find((s)=>S[s].months.includes(m))||'spring'};
+let mode=store.get('mode','auto');if(mode!=='auto'&&!ORDER.includes(mode))mode='auto';
+let textMode=store.get('text','keep'),fontMode=store.get('font','season');
+const mk=(n,fb,st)=>({d:`"${n}", `+D,a:`"${n}", ${fb}`,st});
+const FOPT={
+ autumn:{def:'bitter',opts:{rslab:['Roboto Slab (cũ)',{d:'"Roboto Slab", '+D,a:'"Roboto Slab", Georgia, serif',st:'normal'}],bitter:['Bitter',mk('Bitter','Georgia, serif','italic')],alegreya:['Alegreya',mk('Alegreya','Georgia, serif','italic')]}},
+ winter:{def:'lora',opts:{playfair:['Playfair (cũ)',mk('Playfair Display','Georgia, serif','italic')],lora:['Lora',mk('Lora','Georgia, serif','italic')],merri:['Merriweather',mk('Merriweather','Georgia, serif','italic')]}}};
+const FONT_Q={spring:'family=Nunito:wght@800&family=Dancing+Script:wght@700',summer:'family=Baloo+2:wght@800&family=Pacifico',autumn:'family=Roboto+Slab:wght@800',rslab:'family=Roboto+Slab:wght@800',bitter:'family=Bitter:ital,wght@0,800;1,700',alegreya:'family=Alegreya:ital,wght@0,800;1,700',fraunces:'family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,600',playfair:'family=Playfair+Display:ital,wght@0,800;1,800',lora:'family=Lora:ital,wght@0,700;1,700',merri:'family=Merriweather:ital,wght@0,900;1,900'},loaded={};
+const loadFont=(k)=>{if(!FONT_Q[k]||loaded[k])return;loaded[k]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FONT_Q[k]+'&display=swap';document.head.appendChild(l)};
+const pickF={};for(const k in FOPT){const v=store.get('f_'+k,FOPT[k].def);pickF[k]=FOPT[k].opts[v]?v:FOPT[k].def}
+let custom=store.get('custom2',null)||{...KEEP};
+const cur=()=>mode==='auto'?autoSeason():mode;
+
+function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function particles(c){const n=matchMedia('(max-width:640px)').matches?Math.ceil(c.count/2):c.count,r=seeded(c.kind.length*97+c.count);let h='';
+ for(let i=0;i<n;i++){const L=r()*100,T=r()*100,z=r(),du=r(),de=r(),dr=r()*2-1,sp=r(),col=c.colors[Math.floor(r()*c.colors.length)];
+  if(c.kind==='sparkle'){const s=4+z*8;h+=`<span style="left:${L}%;top:${8+T*62}%;width:${s}px;height:${s}px;border-radius:50%;background:radial-gradient(circle,${col} 0%,${col}00 70%);animation:season-twinkle ${2.2+du*3}s ease-in-out ${-de*5}s infinite alternate"></span>`;continue}
+  const d=c.kind==='snow'?9+du*10:c.kind==='leaf'?10+du*8:11+du*9,sz=c.kind==='snow'?3+z*5:c.kind==='leaf'?14+z*12:8+z*8,hh=c.kind==='petal'?sz*.7:sz;
+  const inner=c.kind==='leaf'?`<svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10Z" fill="${col}"/><path d="M10 4v14" stroke="rgba(0,0,0,.22)"/></svg>`:`<i style="display:block;width:100%;height:100%;background:${col};border-radius:${c.kind==='snow'?'50%':'80% 10% 80% 10%'};${c.kind==='snow'?'box-shadow:0 0 6px rgba(255,255,255,.7)':''}"></i>`;
+  h+=`<span style="left:${L}%;top:-6%;width:${sz}px;height:${hh}px;--dx:${dr*120}px;--rot:${(sp>.5?1:-1)*(240+sp*360)}deg;animation:season-fall ${d}s linear ${-de*d}s infinite;opacity:${c.kind==='snow'?.55+z*.45:.9}">${inner}</span>`}
+ return h}
+
+function render(){
+ const id=cur(),t=S[id],h=t.h,R=document.documentElement.style,light=h.tone==='light';
+ for(const k in t.p)R.setProperty('--'+k,t.p[k]);for(const k in t.s)R.setProperty('--'+k,t.s[k]);
+ const fs=fontMode==='season',fo=FOPT[id],ff=fo?fo.opts[pickF[id]][1]:t.f;if(fs)loadFont(fo?pickF[id]:id);R.setProperty('--f-display',fs?ff.d:D);R.setProperty('--f-accent',fs?ff.a:D);R.setProperty('--acc-style',fs?ff.st:'normal');
+ $('grpWF').hidden=!(fs&&fo);if(fo){$('wfLabel').textContent='Font '+t.name.toLowerCase();$('segWF').innerHTML=Object.entries(fo.opts).map(([k,[l]])=>`<button type="button" data-v="${k}" aria-pressed="${k===pickF[id]}">${l}</button>`).join('')}
+ $('art').innerHTML=(SC&&SC[id])||'';$('pts').innerHTML=matchMedia('(prefers-reduced-motion: reduce)').matches?'':particles(t.pt);
+ $('scrim').style.background=h.scrim;R.setProperty('--scrim-m',h.scrimM);
+ const ink=light?'#fff':t.p.ink,body=light?'rgba(255,255,255,.9)':t.p.body,sh=light?'0 2px 18px rgba(0,0,0,.45)':'none',keep=textMode==='keep';
+ const chip=$('chip');chip.style.cssText=`background:${h.glass};border:1px solid ${h.glassB};color:${light?'#fff':t.p.deep}`;chip.textContent=keep?custom.chip:h.eyebrow;
+ $('ttl').style.cssText=`color:${ink};text-shadow:${sh}`;$('tLead').textContent=keep?custom.lead:h.lead;
+ const a=$('tAcc');a.textContent=keep?custom.acc:h.acc;a.style.color=h.accColor;a.style.fontWeight=id==='summer'&&fs?'400':'';
+ const sb=$('sub');sb.textContent=keep?custom.sub:h.sub;sb.style.cssText=`color:${body};text-shadow:${sh}`;
+ [$('tLead'),a,sb].forEach((el)=>el.setAttribute('contenteditable',keep?'true':'false'));
+ $('cta1').textContent=(keep?custom.cta:h.cta)+' →';
+ $('cta2').style.cssText=`background:${h.glass};border:1px solid ${h.glassB};color:${ink}`;
+ const tabs=$('tabs');tabs.style.background=light?'rgba(12,10,16,.58)':'rgba(255,255,255,.8)';tabs.style.border=`1px solid ${light?'rgba(255,255,255,.22)':'rgba(255,255,255,.85)'}`;
+ tabs.innerHTML=ORDER.map((s)=>{const on=s===id,c1=on?t.p.ink:light?'#fff':t.p.ink,c2=on?t.p.muted:light?'rgba(255,255,255,.72)':t.p.moss;
+  return `<button class="tab" type="button" role="radio" aria-checked="${on}" aria-label="${S[s].name}" data-s="${s}"><span class="d" style="background:${S[s].dot}"></span><span class="tx"><b style="color:${c1}">${S[s].name}</b><small style="color:${c2}">${S[s].tag}</small></span></button>`}).join('');
+ $('pkTitle').textContent=t.pk.title;$('pkIntro').textContent=t.pk.intro;
+ $('pkList').innerHTML=t.pk.items.map(([k,n,no])=>`<div class="pk"><i>${ico(k,24)}</i><span><b>${n}</b><small>${no}</small></span></div>`).join('');
+ $('palName').textContent=t.name.toLowerCase();
+ $('pal').innerHTML=PAL.map(([k,n])=>`<div class="sw"><div style="background:${t.p[k]}"></div><p>${n}<span>${t.p[k]}</span></p></div>`).join('');
+ const cc=keep?CTA_KEEP:t.cta;$('ctaT').textContent=cc[0];$('ctaP').textContent=cc[1];$('ctaB').textContent=cc[2]+' →';
+ $('segSeason').innerHTML=[['auto',`Tự động (${S[autoSeason()].name.replace('Mùa ','')})`],...ORDER.map((s)=>[s,S[s].name.replace('Mùa ','')])].map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===mode}">${v==='auto'?'':`<i style="background:${S[v].p.grass}"></i>`}${l}</button>`).join('');
+ document.querySelectorAll('#segText button').forEach((b)=>b.setAttribute('aria-pressed',b.dataset.v===textMode));
+ document.querySelectorAll('#segFont button').forEach((b)=>b.setAttribute('aria-pressed',b.dataset.v===fontMode));
+ let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=t.p.grass;
+}
+function go(next,x,y){if(next===mode)return;const before=cur();mode=next;store.set('mode',mode);
+ const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(cur()===before||!document.startViewTransition||red){render();return}
+ const r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),vt=document.startViewTransition(render);
+ vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:850,easing:'cubic-bezier(.2,.7,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})}
+const pt=(e,b)=>{const rc=b.getBoundingClientRect();return e.detail?[e.clientX,e.clientY]:[rc.left+rc.width/2,rc.top+rc.height/2]};
+$('tabs').addEventListener('click',(e)=>{const b=e.target.closest('.tab');if(b)go(b.dataset.s,...pt(e,b))});
+$('segSeason').addEventListener('click',(e)=>{const b=e.target.closest('button');if(b)go(b.dataset.v,...pt(e,b))});
+$('segText').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;textMode=b.dataset.v;store.set('text',textMode);render()});
+$('segWF').addEventListener('click',(e)=>{const b=e.target.closest('button'),id=cur();if(!b||!FOPT[id])return;pickF[id]=b.dataset.v;store.set('f_'+id,pickF[id]);render()});
+$('segFont').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;fontMode=b.dataset.v;store.set('font',fontMode);render()});
+[['tLead','lead'],['tAcc','acc'],['sub','sub']].forEach(([id,k])=>{const el=$(id);
+ el.addEventListener('input',()=>{if(textMode!=='keep')return;custom[k]=el.textContent.trim();store.set('custom2',custom)});
+ el.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();el.blur()}})});
+const hero=$('hero');let pq=null;hero.addEventListener('pointermove',(e)=>{if(e.pointerType!=='mouse')return;const fresh=!pq;pq=e;if(!fresh)return;requestAnimationFrame(()=>{const r=hero.getBoundingClientRect(),ev=pq;pq=null;hero.style.setProperty('--px',(((ev.clientX-r.left)/r.width)*2-1).toFixed(3));hero.style.setProperty('--py',(((ev.clientY-r.top)/r.height)*2-1).toFixed(3))})});
+const heroIO=new IntersectionObserver(([en])=>hero.classList.toggle('off',!en.isIntersecting));heroIO.observe(hero);
+const ctl=document.querySelector('.ctl'),ctlRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--ctl-h',ctl.offsetHeight+'px'));ctlRO.observe(ctl);
+render();
+}
+</script>
+</body>
+</html>

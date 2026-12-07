@@ -4,6 +4,8 @@ Web cho thuê thiết bị cắm trại của **một shop duy nhất**. Khách 
 
 > Kế hoạch chi tiết, mô hình dữ liệu và bảng màu nằm trong [KE_HOACH.md](KE_HOACH.md) — đọc file đó trước khi triển khai tính năng.
 
+> **Giao diện theo mùa:** thiết kế chuẩn ở [docs/seasonal-theme/](docs/seasonal-theme/) (SPEC.md + design/). Mọi thay đổi theme phải khớp bản demo. Có 5 lựa chọn: Mặc định (giao diện gốc, slideshow ảnh) + Xuân/Hè/Thu/Đông, cấu hình ở admin "Thiết kế".
+
 **Trạng thái hiện tại:** đã qua giai đoạn scaffold — **Laravel 12.62 + Breeze/Inertia/React/TypeScript** cài đầy đủ, build chạy được (`composer run dev`). DB dev = **MySQL 8** qua Docker (container `bopcamping_db`, port 3307; SQLite chỉ còn file rỗng không dùng). Toàn bộ migration đã apply.
 
 Đã triển khai: shop (danh sách/chi tiết sản phẩm, giỏ hàng, checkout/đơn hàng, tra cứu đơn, đăng nhập khách qua OTP email, review + review-invite, voucher/khuyến mãi, referral, địa điểm phục vụ/camping spot) và trang quản trị admin (dashboard, sản phẩm, danh mục, đơn hàng, banner, user, voucher, review, referral, promotion, service location) — xem `app/Http/Controllers/{Shop,Admin}` và `resources/js/Pages/{*,Admin}`. Xem `bd ready` để biết việc tiếp theo.
