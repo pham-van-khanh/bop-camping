@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Thống kê — đối soát doanh thu theo ngày</td>
+            <td class="desc">Bảng “Doanh thu theo ngày” ở màn Thống kê thêm cột <b>Tiền cọc</b> (cọc đã thu, ghi “chưa hoàn” nếu cọc còn trong tài khoản), <b>Tiền nhận</b> (tiền thuê + phụ phí khách trả trực tiếp, không gồm cọc), <b>Bù trừ</b> (phụ phí trừ vào cọc khi hoàn); đơn có Nhận + Bù trừ ≠ Doanh thu hiện “còn thiếu / thu dư”. Thêm nút <b>Chỉ ngày có doanh thu</b>. Dùng để đối soát với số dư ngân hàng. Không có migration. Revert: <code>git revert -m 1 9f320b6</code>.</td>
+            <td class="branch"><code>feature/doanh-thu-doi-soat</code></td>
+            <td class="date">07/12/2026</td>
+            <td class="sha"><code>9f320b6</code></td>
+          </tr>
+          <tr>
             <td class="feature">Phiếu thuê — sửa ảnh PNG mờ / lỗi điện thoại</td>
             <td class="desc">Ảnh PNG phiếu thuê nét hơn (x3, chụp bản sao cố định 420px), hết lỗi hình chữ nhật trên iPhone, điện thoại mở bảng chia sẻ thay vì tải file, cảnh báo khi thiếu QR, ô "Thanh toán khi nhận" nhỏ gọn hơn. Không có migration. Revert: <code>git revert -m 1 d49fc94</code>.</td>
             <td class="branch"><code>fix/phieu-thue-png-net-mobile</code></td>
@@ -403,7 +410,7 @@
   </section>
 
   <footer>
-    <span>Cập nhật lần cuối: 02/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
+    <span>Cập nhật lần cuối: 07/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
     <span>Tra lại nếu nghi sổ lạc hậu: <code>git branch -r --merged origin/develop --no-merged origin/feat/scaffold-laravel</code></span>
   </footer>
 
