@@ -72,7 +72,7 @@ export default function FeedbackWidget() {
                             <div className="py-4 text-center">
                                 <div
                                     className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full"
-                                    style={{ background: '#dcebc4' }}
+                                    style={{ background: 'rgb(var(--c-tint))' }}
                                 >
                                     <svg
                                         width="26"
@@ -118,7 +118,7 @@ export default function FeedbackWidget() {
                                     <button
                                         onClick={close}
                                         aria-label="Đóng"
-                                        className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#f1f4ea] text-[18px] text-pine transition hover:bg-[#e3e8d6]"
+                                        className="grid h-9 w-9 flex-none place-items-center rounded-full bg-soft2 text-[18px] text-pine transition hover:bg-cardBorder"
                                     >
                                         ×
                                     </button>

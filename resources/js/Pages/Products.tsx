@@ -181,8 +181,8 @@ export default function Products({
                                         r="2.3"
                                         fill={
                                             viTri === l.slug
-                                                ? '#557A2B'
-                                                : '#FBFCF7'
+                                                ? 'rgb(var(--c-grass))'
+                                                : 'rgb(var(--c-card))'
                                         }
                                     />
                                 </svg>
@@ -275,8 +275,8 @@ export default function Products({
                     <div
                         className="rounded-[18px] border border-dashed px-6 py-[50px] text-center"
                         style={{
-                            borderColor: '#cdd6b6',
-                            background: '#FBFCF7',
+                            borderColor: 'rgb(var(--c-line))',
+                            background: 'rgb(var(--c-card))',
                         }}
                     >
                         <div className="mb-2.5 text-[34px]">⛺</div>
@@ -288,7 +288,7 @@ export default function Products({
                         </div>
                         <button
                             onClick={clearFilters}
-                            className="h-[46px] rounded-control border border-[#cdd6b6] bg-white px-6 font-semibold text-pine"
+                            className="h-[46px] rounded-control border border-line bg-white px-6 font-semibold text-pine"
                         >
                             Xoá bộ lọc
                         </button>

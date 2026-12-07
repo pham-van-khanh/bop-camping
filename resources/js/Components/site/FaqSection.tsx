@@ -62,9 +62,11 @@ export default function FaqSection({ faqs }: { faqs: FaqItem[] }) {
                                     className="grid h-7 w-7 flex-none place-items-center rounded-full transition"
                                     style={{
                                         background: isOpen
-                                            ? '#557A2B'
-                                            : '#eef2e3',
-                                        color: isOpen ? '#fff' : '#557A2B',
+                                            ? 'rgb(var(--c-grass))'
+                                            : 'rgb(var(--c-soft))',
+                                        color: isOpen
+                                            ? '#fff'
+                                            : 'rgb(var(--c-grass))',
                                         transform: isOpen
                                             ? 'rotate(45deg)'
                                             : 'none',
@@ -94,7 +96,7 @@ export default function FaqSection({ faqs }: { faqs: FaqItem[] }) {
                                 transition={{ duration: 0.3, ease: EASE }}
                                 style={{ overflow: 'hidden' }}
                             >
-                                <p className="whitespace-pre-line px-5 pb-4 text-[14.5px] leading-[1.65] text-[#3f4a32]">
+                                <p className="whitespace-pre-line px-5 pb-4 text-[14.5px] leading-[1.65] text-body">
                                     {faq.answer}
                                 </p>
                             </motion.div>

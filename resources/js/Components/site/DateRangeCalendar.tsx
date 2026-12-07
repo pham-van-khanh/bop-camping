@@ -144,7 +144,7 @@ export default function DateRangeCalendar({
                             {DOWS.map((dw) => (
                                 <div
                                     key={dw}
-                                    className={`py-[3px] text-center ${sz.dow} font-semibold text-[#a3ad92]`}
+                                    className={`py-[3px] text-center ${sz.dow} font-semibold text-muted2`}
                                 >
                                     {dw}
                                 </div>
@@ -168,7 +168,7 @@ export default function DateRangeCalendar({
                                         iso < end;
                                     const disabled = past || un;
                                     let style: CSSProperties = {
-                                        color: '#18230F',
+                                        color: 'rgb(var(--c-ink))',
                                     };
                                     if (past) style = { color: '#cfd6c0' };
                                     else if (un)
@@ -178,14 +178,14 @@ export default function DateRangeCalendar({
                                         };
                                     else if (isEdge)
                                         style = {
-                                            background: '#557A2B',
+                                            background: 'rgb(var(--c-grass))',
                                             color: '#fff',
                                             fontWeight: 700,
                                         };
                                     else if (inRange)
                                         style = {
                                             background: '#dbe6c4',
-                                            color: '#3a5a1f',
+                                            color: 'rgb(var(--c-deep))',
                                         };
                                     return (
                                         <button
@@ -194,7 +194,7 @@ export default function DateRangeCalendar({
                                                 !disabled && click(iso)
                                             }
                                             disabled={disabled}
-                                            className={`${sz.cell} rounded-[7px] transition ${!disabled && !isEdge && !inRange ? 'hover:bg-[#eef2e3]' : ''} ${disabled ? 'cursor-not-allowed' : ''}`}
+                                            className={`${sz.cell} rounded-[7px] transition ${!disabled && !isEdge && !inRange ? 'hover:bg-soft' : ''} ${disabled ? 'cursor-not-allowed' : ''}`}
                                             style={style}
                                         >
                                             {d}
@@ -207,11 +207,11 @@ export default function DateRangeCalendar({
                 ))}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-[11px] text-[#8a967a]">
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-[11px] text-muted">
                 <span className="inline-flex items-center gap-1.5">
                     <span
                         className="h-[11px] w-[11px] rounded-[4px]"
-                        style={{ background: '#557A2B' }}
+                        style={{ background: 'rgb(var(--c-grass))' }}
                     />
                     Đã chọn
                 </span>

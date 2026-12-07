@@ -62,7 +62,7 @@ export default function About({
                 {/* CTA cuối trang */}
                 <div
                     className="mt-14 flex flex-col items-center gap-3 rounded-[20px] px-6 py-10 text-center"
-                    style={{ background: '#eef2e3' }}
+                    style={{ background: 'rgb(var(--c-soft))' }}
                 >
                     <div className="text-[20px] font-extrabold tracking-tight text-ink">
                         Sẵn sàng cho chuyến đi kế tiếp?
