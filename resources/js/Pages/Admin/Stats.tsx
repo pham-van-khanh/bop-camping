@@ -5,7 +5,22 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Fragment, ReactNode, useMemo, useState } from 'react';
 
 type ChartPoint = { date: string; label: string; count: number };
-type RevenueOrder = { id: number; code: string; amount: number };
+/** Một đơn đã trả + các khoản để đối soát ngân hàng (bopcamping-qh3x). */
+type RevenueOrder = {
+    id: number;
+    code: string;
+    /** Doanh thu = tiền thuê + phụ phí − giảm giá. */
+    amount: number;
+    /** Cọc đã thu. */
+    deposit: number;
+    /** Tiền thuê + phụ phí khách đưa trực tiếp — không gồm cọc. */
+    received: number;
+    /** Phụ phí trừ vào cọc lúc hoàn. */
+    offset: number;
+    /** received + offset − amount: âm = còn thiếu, dương = thu dư. */
+    gap: number;
+    deposit_refunded: boolean;
+};
 type RevenueDay = {
     date: string;
     label: string;
@@ -280,14 +295,16 @@ function OrdersChart({ data }: { data: ChartPoint[] }) {
     );
 }
 
-/** Chi theo loại — thanh tỉ lệ 1 màu (magnitude, không phải identity). */
 /**
- * Doanh thu theo ngày — bảng 3 cột (ngày · đơn cho thuê · số tiền), một dòng cho mỗi
- * đơn, ngày chỉ in ở dòng đầu của ngày đó. Ngày không có đơn vẫn giữ dòng "---" / "0đ"
- * để đọc liên tục như lịch.
+ * Doanh thu theo ngày — một dòng cho mỗi đơn, ngày chỉ in ở dòng đầu của ngày đó. Ngày
+ * không có đơn vẫn giữ dòng "---" để đọc liên tục như lịch, trừ khi bật lọc "Chỉ ngày
+ * có doanh thu".
  *
  * Bảng có bộ lọc THÁNG riêng (từ 08/2026), độc lập với bộ lọc kỳ "Thu chi" phía trên —
  * nên tổng ở đây là tổng của tháng đang chọn, không phải của kỳ thu chi.
+ *
+ * Cột cọc / nhận / bù trừ để đối soát với ngân hàng (bopcamping-qh3x): thu đủ thì
+ * Nhận + Bù trừ = Doanh thu; đơn nào lệch thì hiện ngay dưới cột Nhận.
  */
 function RevenueByDay({
     days,
@@ -300,8 +317,17 @@ function RevenueByDay({
     months: MonthOption[];
     onMonthChange: (m: string) => void;
 }) {
-    const total = days.reduce((s, d) => s + d.total, 0);
-    const orderCount = days.reduce((s, d) => s + d.orders.length, 0);
+    const [onlyWithRevenue, setOnlyWithRevenue] = useState(false);
+
+    const orders = days.flatMap((d) => d.orders);
+    const sum = (pick: (o: RevenueOrder) => number) =>
+        orders.reduce((s, o) => s + pick(o), 0);
+    const unrefunded = sum((o) => (o.deposit_refunded ? 0 : o.deposit));
+    const gapCount = orders.filter((o) => o.gap !== 0).length;
+
+    const shown = onlyWithRevenue
+        ? days.filter((d) => d.orders.length > 0)
+        : days;
 
     return (
         <div className="mt-5 rounded-[16px] border border-cardBorder bg-white p-5">
@@ -309,27 +335,49 @@ function RevenueByDay({
                 <h2 className="text-[15px] font-bold text-ink">
                     Doanh thu theo ngày
                 </h2>
-                <select
-                    value={month}
-                    onChange={(e) => onMonthChange(e.target.value)}
-                    className="h-9 rounded-[10px] border border-cardBorder bg-white px-2.5 text-[13px] font-semibold text-pine outline-none focus:border-grass"
-                >
-                    {months.map((m) => (
-                        <option key={m.value} value={m.value}>
-                            {m.label}
-                        </option>
-                    ))}
-                </select>
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setOnlyWithRevenue((v) => !v)}
+                        aria-pressed={onlyWithRevenue}
+                        className={`h-9 rounded-pill border px-3.5 text-[12.5px] font-semibold transition ${
+                            onlyWithRevenue
+                                ? 'border-grass bg-grass text-white'
+                                : 'border-cardBorder bg-white text-pine hover:border-grass'
+                        }`}
+                    >
+                        Chỉ ngày có doanh thu
+                    </button>
+                    <select
+                        value={month}
+                        onChange={(e) => onMonthChange(e.target.value)}
+                        aria-label="Tháng"
+                        className="h-9 rounded-[10px] border border-cardBorder bg-white px-2.5 text-[13px] font-semibold text-pine outline-none focus:border-grass"
+                    >
+                        {months.map((m) => (
+                            <option key={m.value} value={m.value}>
+                                {m.label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
-            <p className="mb-3 text-[11.5px] text-[#a3ad92]">
-                Đơn đã trả, tính theo ngày đánh dấu đã trả, đã trừ giảm giá. Bộ
-                lọc tháng ở đây riêng, không theo kỳ “Thu chi” phía trên.
+            <p className="text-[11.5px] text-[#a3ad92]">
+                Đơn đã trả, xếp theo ngày đánh dấu đã trả. Bộ lọc tháng ở đây
+                riêng, không theo kỳ “Thu chi” phía trên.
+            </p>
+            <p className="mb-3 mt-1 text-[11.5px] leading-relaxed text-moss">
+                <b>Tiền cọc</b> = cọc đã thu · <b>Tiền nhận</b> = tiền thuê +
+                phụ phí khách trả trực tiếp (không gồm cọc) · <b>Bù trừ</b> =
+                phụ phí trừ vào cọc khi hoàn · <b>Doanh thu</b> = thuê + phụ phí
+                − giảm giá. Thu đủ thì Nhận + Bù trừ = Doanh thu. Tiền vào tài
+                khoản = Nhận + Cọc; trả lại khách = Cọc − Bù trừ.
             </p>
 
             {/* Cuộn cả 2 chiều TRONG khung card: bảng hẹp lại thì tự cuộn ngang,
                 không đẩy layout admin rộng ra. */}
             <div className="max-h-[560px] overflow-auto">
-                <table className="w-full min-w-[320px] text-[13px]">
+                <table className="w-full min-w-[680px] text-[13px]">
                     <thead className="sticky top-0 bg-white">
                         <tr className="border-b border-cardBorder text-left text-[11.5px] uppercase tracking-[0.04em] text-moss">
                             <th className="w-[110px] py-2 pr-3 font-semibold">
@@ -338,13 +386,32 @@ function RevenueByDay({
                             <th className="py-2 pr-3 font-semibold">
                                 Đơn cho thuê
                             </th>
+                            <th className="w-[110px] py-2 pr-3 text-right font-semibold">
+                                Tiền cọc
+                            </th>
+                            <th className="w-[130px] py-2 pr-3 text-right font-semibold">
+                                Tiền nhận
+                            </th>
+                            <th className="w-[100px] py-2 pr-3 text-right font-semibold">
+                                Bù trừ
+                            </th>
                             <th className="w-[120px] py-2 text-right font-semibold">
-                                Số tiền
+                                Doanh thu
                             </th>
                         </tr>
                     </thead>
                     <tbody>
-                        {days.map((d) => (
+                        {shown.length === 0 && (
+                            <tr className="border-t border-[#f1f4ea]">
+                                <td
+                                    colSpan={6}
+                                    className="py-6 text-center text-[12.5px] text-moss"
+                                >
+                                    Tháng này chưa có đơn đã trả.
+                                </td>
+                            </tr>
+                        )}
+                        {shown.map((d) => (
                             <Fragment key={d.date}>
                                 {d.orders.length === 0 ? (
                                     <tr className="border-t border-[#f1f4ea]">
@@ -354,6 +421,7 @@ function RevenueByDay({
                                         <td className="py-2 pr-3 text-[#c2cbb2]">
                                             ---
                                         </td>
+                                        <td colSpan={3} />
                                         <td className="py-2 text-right font-mono text-[#c2cbb2]">
                                             0đ
                                         </td>
@@ -362,13 +430,13 @@ function RevenueByDay({
                                     d.orders.map((o, i) => (
                                         <tr
                                             key={o.id}
-                                            className={
+                                            className={`align-top ${
                                                 i === 0
                                                     ? 'border-t border-[#f1f4ea]'
                                                     : ''
-                                            }
+                                            }`}
                                         >
-                                            <td className="py-2 pr-3 align-top font-mono text-[12.5px] text-moss">
+                                            <td className="py-2 pr-3 font-mono text-[12.5px] text-moss">
                                                 {i === 0 ? d.label : ''}
                                             </td>
                                             <td className="py-2 pr-3">
@@ -382,6 +450,38 @@ function RevenueByDay({
                                                     {o.code}
                                                 </Link>
                                             </td>
+                                            <td className="py-2 pr-3 text-right">
+                                                <Amount value={o.deposit} />
+                                                {/* Cọc chưa hoàn vẫn nằm trong tài khoản —
+                                                    lý do hay gặp nhất khiến số dư cao hơn doanh thu. */}
+                                                {o.deposit > 0 &&
+                                                    !o.deposit_refunded && (
+                                                        <div className="text-[11px] font-semibold text-[#a8751f]">
+                                                            chưa hoàn
+                                                        </div>
+                                                    )}
+                                            </td>
+                                            <td className="py-2 pr-3 text-right">
+                                                <Amount value={o.received} />
+                                                {o.gap !== 0 && (
+                                                    <div
+                                                        className="text-[11px] font-semibold"
+                                                        style={{
+                                                            color:
+                                                                o.gap < 0
+                                                                    ? '#b3493a'
+                                                                    : '#a8751f',
+                                                        }}
+                                                    >
+                                                        {o.gap < 0
+                                                            ? `còn thiếu ${money(-o.gap)}`
+                                                            : `thu dư ${money(o.gap)}`}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="py-2 pr-3 text-right">
+                                                <Amount value={o.offset} />
+                                            </td>
                                             <td className="py-2 text-right font-mono font-semibold text-ink">
                                                 {money(o.amount)}
                                             </td>
@@ -392,24 +492,54 @@ function RevenueByDay({
                         ))}
                     </tbody>
                     <tfoot>
-                        <tr className="border-t-2 border-cardBorder">
+                        <tr className="border-t-2 border-cardBorder align-top">
                             <td className="py-2.5 pr-3 text-[12.5px] font-bold text-pine">
                                 Tổng
                             </td>
                             <td className="py-2.5 pr-3 text-[12px] text-moss">
-                                {orderCount} đơn đã trả
+                                {orders.length} đơn đã trả
+                                {gapCount > 0 && (
+                                    <div className="font-semibold text-[#b3493a]">
+                                        {gapCount} đơn lệch
+                                    </div>
+                                )}
+                            </td>
+                            <td className="py-2.5 pr-3 text-right font-mono font-bold text-ink">
+                                {money(sum((o) => o.deposit))}
+                                {unrefunded > 0 && (
+                                    <div className="text-[11px] font-semibold text-[#a8751f]">
+                                        chưa hoàn {money(unrefunded)}
+                                    </div>
+                                )}
+                            </td>
+                            <td className="py-2.5 pr-3 text-right font-mono font-bold text-ink">
+                                {money(sum((o) => o.received))}
+                            </td>
+                            <td className="py-2.5 pr-3 text-right font-mono font-bold text-ink">
+                                {money(sum((o) => o.offset))}
                             </td>
                             <td
                                 className="py-2.5 text-right font-mono text-[15px] font-extrabold"
                                 style={{ color: '#3a5a1f' }}
                             >
-                                {money(total)}
+                                {money(sum((o) => o.amount))}
                             </td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
         </div>
+    );
+}
+
+/** Số tiền trong bảng doanh thu: 0đ in nhạt để mắt lướt qua, khác 0 in đậm. */
+function Amount({ value }: { value: number }) {
+    return (
+        <span
+            className={`font-mono ${value === 0 ? 'text-[#c2cbb2]' : 'font-semibold text-ink'}`}
+        >
+            {money(value)}
+        </span>
     );
 }
 
