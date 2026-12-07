@@ -11,6 +11,8 @@ import {
 } from '@/seasons';
 import { SeasonProvider } from '@/seasons/SeasonProvider';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -91,6 +93,14 @@ describe('cấu hình mùa', () => {
             expect(css.split(v).length - 1).toBe(4);
         }
         expect(hexToTriplet('#3E7F3A')).toBe('62 127 58');
+    });
+
+    it('resources/css/seasons.generated.css khớp cấu hình TS (quên chạy npm run seasons:css?)', () => {
+        const file = readFileSync(
+            resolve(__dirname, '../../resources/css/seasons.generated.css'),
+            'utf8',
+        );
+        expect(file).toBe(buildSeasonCss());
     });
 });
 

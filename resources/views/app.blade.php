@@ -169,7 +169,7 @@
         <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap" rel="stylesheet" />
         {{-- Font tiêu đề của 4 mùa (seasonal theme). Chỉ khai @font-face — trình duyệt chỉ
              tải file font của mùa đang hiển thị. Đều có bộ ký tự tiếng Việt. --}}
-        <link href="https://fonts.bunny.net/css?family=nunito:700,800|dancing-script:700|baloo-2:700,800|pacifico:400|roboto-slab:700,800|playfair-display:700,800,700i,800i&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=nunito:800|dancing-script:700|baloo-2:800|pacifico:400|bitter:800,700i|lora:700,700i&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @routes

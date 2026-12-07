@@ -7,7 +7,7 @@
      * Design token mặc định = giao diện GỐC (trước seasonal theme).
      * Màu dạng "R G B" để tailwind ghép alpha được (bg-grass/40).
      * 4 mùa ghi đè các biến này qua html[data-season=...] — CSS sinh từ
-     * resources/js/seasons/*.ts (nguồn duy nhất), chèn bởi SeasonProvider.
+     * resources/js/seasons/*.ts (nguồn duy nhất) ra seasons.generated.css.
      * Trang admin không gắn data-season → luôn dùng bộ mặc định này.
      */
     :root {
@@ -31,6 +31,7 @@
         --c-edge: 194 220 236;
         --page-bg: linear-gradient(180deg, #a9d8f0 0%, #c6e6f3 14%, #dceff3 34%, #e7f1ec 60%, #eef4e7 100%);
         --page-color: #eef4e7;
+        --page-top: #a9d8f0;
         --header-bg: rgba(221, 239, 250, 0.78);
         --header-menu-bg: rgba(228, 243, 251, 0.97);
         --footer-bg: rgba(214, 236, 247, 0.55);
@@ -240,7 +241,7 @@ html.season-fading div {
     to { background-position: 200% 0; }
 }
 
-/* Chuyển động cảnh hero (SeasonScene) và hạt (SeasonParticles) */
+/* Chuyển động cảnh hero (seasons/scenes.js → SeasonArt) và hạt (SeasonParticles) */
 @keyframes season-drift {
     from { transform: translateX(-40px); }
     to   { transform: translateX(40px); }

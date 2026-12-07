@@ -1,6 +1,6 @@
+import SeasonArt from '@/Components/season/SeasonArt';
 import SeasonIcon from '@/Components/season/SeasonIcon';
 import SeasonParticles from '@/Components/season/SeasonParticles';
-import SeasonScene from '@/Components/season/SeasonScene';
 import { SEASON_ORDER, SEASONS } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import { Link } from '@inertiajs/react';
@@ -80,7 +80,7 @@ export default function SeasonalHero({
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.9, ease: EASE }}
                 >
-                    <SeasonScene season={season} />
+                    <SeasonArt season={season} />
                     <SeasonParticles config={theme.particles} />
                     <div
                         className="absolute inset-0"

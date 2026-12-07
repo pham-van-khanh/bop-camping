@@ -76,6 +76,7 @@ export function seasonVars(theme: SeasonTheme): string {
         ...palette.map(([k, v]) => `--c-${kebab(k)}:${hexToTriplet(v)}`),
         `--page-bg:${s.page}`,
         `--page-color:${s.pageColor}`,
+        `--page-top:${s.pageTop}`,
         `--header-bg:${s.header}`,
         `--header-menu-bg:${s.headerMenu}`,
         `--footer-bg:${s.footer}`,
@@ -93,13 +94,22 @@ export function seasonVars(theme: SeasonTheme): string {
     ].join(';');
 }
 
+/** Dòng đầu file CSS sinh ra — báo người sửa đúng chỗ. */
+export const SEASON_CSS_HEADER =
+    '/* FILE SINH TỰ ĐỘNG từ resources/js/seasons/*.ts — KHÔNG sửa tay.\n' +
+    ' * Sửa màu ở file mùa rồi chạy: npm run seasons:css */';
+
 /**
  * Toàn bộ CSS của 4 mùa, mỗi mùa gắn với `html[data-season=<id>]`.
- * Sinh từ config TS — nguồn duy nhất — nên không có bảng màu thứ hai nằm trong file CSS.
- * Khi không có data-season (vd trang admin), :root trong app.css giữ giao diện gốc.
+ * Sinh từ config TS — nguồn duy nhất — ra file resources/css/seasons.generated.css
+ * (npm run seasons:css). Nằm trong bundle CSS nên trang server render đã có đúng màu
+ * ngay lần vẽ đầu, không nháy. Không có data-season (giao diện Mặc định, trang admin)
+ * thì :root trong app.css giữ giao diện gốc.
  */
 export function buildSeasonCss(): string {
-    return SEASON_ORDER.map(
-        (id) => `html[data-season="${id}"]{${seasonVars(SEASONS[id])}}`,
-    ).join('\n');
+    const rules = SEASON_ORDER.map(
+        (id) =>
+            `html[data-season="${id}"] {\n    ${seasonVars(SEASONS[id]).split(';').join(';\n    ')};\n}`,
+    );
+    return `${SEASON_CSS_HEADER}\n\n${rules.join('\n\n')}\n`;
 }

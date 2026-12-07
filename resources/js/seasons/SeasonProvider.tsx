@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import {
-    buildSeasonCss,
     isSeasonMode,
     resolveSeason,
     SEASON_STORAGE_KEY,
@@ -21,15 +20,15 @@ import type { SeasonId, SeasonMode, SeasonTheme } from './types';
  * Seasonal theme — trạng thái mùa đang xem cho toàn bộ trang khách.
  *
  * Cơ chế:
- *  - Mùa = thuộc tính `data-season` trên <html>. CSS variable của 4 mùa được sinh từ
- *    config TS (buildSeasonCss) và chèn 1 lần vào <head>; tailwind token (`bg-grass`...)
- *    đọc các biến đó → đổi mùa là cả site đổi theo, KHÔNG reload, KHÔNG đụng dữ liệu.
+ *  - Mùa = thuộc tính `data-season` trên <html>. CSS variable của 4 mùa nằm sẵn trong
+ *    bundle CSS (resources/css/seasons.generated.css, sinh từ config TS); tailwind token
+ *    (`bg-grass`...) đọc các biến đó → đổi mùa là cả site đổi theo, KHÔNG reload,
+ *    KHÔNG đụng dữ liệu.
  *  - Chỉ mount trong SiteLayout: rời sang trang admin thì gỡ `data-season`, admin giữ
  *    giao diện gốc (:root trong app.css).
  *  - Lựa chọn của khách lưu localStorage (chỉ là sở thích hiển thị, không gửi server).
  */
 
-const STYLE_ID = 'bop-season-vars';
 const DEFAULT_THEME_COLOR = '#557A2B';
 
 export interface SeasonOrigin {
@@ -62,14 +61,6 @@ function storeMode(mode: SeasonMode) {
     } catch {
         // Safari private / bị chặn storage — vẫn đổi được mùa trong phiên này.
     }
-}
-
-function ensureStyleTag() {
-    if (document.getElementById(STYLE_ID)) return;
-    const el = document.createElement('style');
-    el.id = STYLE_ID;
-    el.textContent = buildSeasonCss();
-    document.head.appendChild(el);
 }
 
 function setThemeColor(color: string) {
@@ -106,7 +97,6 @@ export function SeasonProvider({
     // Trước khi trình duyệt vẽ: gắn mùa lên <html>. useLayoutEffect chạy đồng bộ trong
     // flushSync nên view transition chụp "ảnh sau" đã mang đúng màu mùa mới.
     useLayoutEffect(() => {
-        ensureStyleTag();
         const html = document.documentElement;
         html.dataset.season = season;
         setThemeColor(theme.palette.grass);

@@ -1,4 +1,6 @@
 import '../css/app.css';
+// Biến CSS của 4 mùa (sinh từ resources/js/seasons — npm run seasons:css).
+import '../css/seasons.generated.css';
 import './bootstrap';
 
 import { initAnalytics } from '@/lib/analytics';

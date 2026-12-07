@@ -61,6 +61,8 @@ export interface SeasonSurfaces {
     page: string;
     /** Màu nền dự phòng của trang (cuộn quá đà trên iOS...). */
     pageColor: string;
+    /** Màu đầu dải nền trang — tô đường cong đáy banner để nối liền với phần dưới. */
+    pageTop: string;
     /** Nền header (kính mờ — nên có alpha). */
     header: string;
     /** Nền menu mobile đổ xuống. */
@@ -104,6 +106,8 @@ export interface SeasonHeroCopy {
     tone: 'light' | 'dark';
     /** Lớp phủ giúp chữ đọc được (CSS background). */
     scrim: string;
+    /** Lớp phủ trên màn hẹp (≤600px): chữ nằm trên cảnh nên phủ từ trên xuống. */
+    scrimMobile: string;
     /** Màu của dòng chữ nhấn. */
     accentColor: string;
     /** Nền nút CTA phụ (chọn ngày). */
@@ -120,21 +124,20 @@ export interface SeasonParticles {
     colors: string[];
 }
 
+/** Icon nét mảnh của khối "Gợi ý mùa này" (bộ IC trong bản demo). */
+export type PickIcon = 'tent' | 'bag' | 'stove' | 'chair' | 'lamp' | 'pack';
+
 export interface SeasonPick {
+    icon: PickIcon;
     label: string;
+    note: string;
     /** slug danh mục — link tới /thiet-bi?cat=<slug>. */
     slug: string;
-    note: string;
-    icon: string;
 }
 
 export interface SeasonPicks {
-    eyebrow: string;
     title: string;
     intro: string;
-    photo: string;
-    photoAlt: string;
-    photoCaption: string;
     items: SeasonPick[];
 }
 
