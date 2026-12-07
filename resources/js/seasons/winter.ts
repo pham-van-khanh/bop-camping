@@ -46,11 +46,8 @@ export const winter: SeasonTheme = {
         selection: '#f6d2a8',
         selectionText: '#241812',
     },
-    fonts: {
-        display: '"Lora", "Be Vietnam Pro", system-ui, sans-serif',
-        accent: '"Lora", Georgia, serif',
-        accentStyle: 'italic',
-        displayWeight: 800,
+    heading: {
+        weight: 800,
         tracking: '-0.01em',
     },
     hero: {

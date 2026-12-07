@@ -44,6 +44,7 @@
         --font-display: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
         --font-accent: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
         --font-accent-style: normal;
+        --font-accent-weight: 800;
         --display-weight: 800;
         --display-tracking: -0.025em;
     }

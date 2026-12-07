@@ -1,12 +1,15 @@
-import type { SeasonId } from '@/seasons';
+import type { ThemeId } from '@/seasons';
 
-/** Icon nét mảnh cho từng mùa (hoa · mặt trời trên sóng · lá · bông tuyết). Màu = currentColor. */
+/**
+ * Icon nét mảnh cho từng giao diện (lều cho "Mặc định" · hoa · mặt trời trên sóng · lá ·
+ * bông tuyết). Màu = currentColor.
+ */
 export default function SeasonIcon({
     season,
     size = 20,
     className,
 }: {
-    season: SeasonId;
+    season: ThemeId;
     size?: number;
     className?: string;
 }) {
@@ -24,6 +27,13 @@ export default function SeasonIcon({
     };
 
     switch (season) {
+        case 'default':
+            return (
+                <svg {...common}>
+                    <path d="M3 20 12 4l9 16H3Z" />
+                    <path d="M12 4v16M9 20l3-6 3 6" />
+                </svg>
+            );
         case 'spring':
             return (
                 <svg {...common}>

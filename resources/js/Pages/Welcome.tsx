@@ -5,6 +5,7 @@ import CampingGuideModal, {
     type ProvinceGroup,
 } from '@/Components/site/CampingGuideModal';
 import ComboCard, { type ComboCardData } from '@/Components/site/ComboCard';
+import DefaultHero from '@/Components/site/DefaultHero';
 import FaqSection, { type FaqItem } from '@/Components/site/FaqSection';
 import HomeServingPanel, {
     type ServiceLocation,
@@ -17,6 +18,7 @@ import SystemReviews, {
     type SystemReview,
 } from '@/Components/site/SystemReviews';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { KEEP_COPY } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
 import type { ProductResource } from '@/types/product';
@@ -85,15 +87,24 @@ export default function Home({
     service_locations,
     suggested_spots,
     camping_provinces,
-    // Banner hero của admin tạm chưa dùng — hero theo mùa thay thế (Phase 1 prototype).
-    hero_banners: _heroBanners,
+    hero_banners,
     promo_banners,
     can_review_system,
 }: Props) {
     const { auth } = usePage<PageProps>().props;
     const [guideOpen, setGuideOpen] = useState(false);
     const [dateOpen, setDateOpen] = useState(false);
-    const { theme } = useSeason();
+    const { theme, config } = useSeason();
+    // Khối CTA cuối trang theo cài đặt "Chữ banner" (demo: keep ? CTA_KEEP : theo mùa).
+    const cta =
+        theme && config.banner_text === 'season' ? theme.cta : KEEP_COPY.cta;
+    const heroAside = (
+        <HomeServingPanel
+            locations={service_locations}
+            suggested={suggested_spots}
+            onOpenGuide={() => setGuideOpen(true)}
+        />
+    );
     const openCities = service_locations.filter((l) => l.status === 'open');
     const cities =
         openCities.map((l) => l.name).join(' hoặc ') || 'Vinh hoặc Hà Nội';
@@ -113,22 +124,24 @@ export default function Home({
     ];
     return (
         <>
-            {/* Hero theo mùa (seasonal theme): cảnh minh hoạ + dải chọn mùa ở đáy.
-                Giữ nguyên nút xem thiết bị, nút chọn ngày, panel phục vụ. Hero gốc
-                (slideshow ảnh admin) nằm ở DefaultHero — nối vào giao diện "Mặc định". */}
-            <SeasonalHero
-                onPickDates={() => setDateOpen(true)}
-                aside={
-                    <HomeServingPanel
-                        locations={service_locations}
-                        suggested={suggested_spots}
-                        onOpenGuide={() => setGuideOpen(true)}
-                    />
-                }
-            />
+            {/* Hero: giao diện "Mặc định" = slideshow ảnh admin như production; 4 mùa =
+                cảnh minh hoạ + dải chọn giao diện ở đáy. Cả hai giữ nút xem thiết bị,
+                nút chọn ngày, panel phục vụ. */}
+            {theme ? (
+                <SeasonalHero
+                    onPickDates={() => setDateOpen(true)}
+                    aside={heroAside}
+                />
+            ) : (
+                <DefaultHero
+                    slides={hero_banners}
+                    onPickDates={() => setDateOpen(true)}
+                    aside={heroAside}
+                />
+            )}
 
-            {/* Gợi ý danh mục theo mùa */}
-            <SeasonPicks />
+            {/* Gợi ý danh mục theo mùa — admin bật/tắt được, không có ở "Mặc định". */}
+            {theme && config.show_picks && <SeasonPicks />}
 
             {/* Một bộ đồ, đi khắp địa hình (cảnh 3D đổi biôm) */}
             <section
@@ -403,19 +416,19 @@ export default function Home({
                         className="relative mb-3 font-extrabold tracking-tight text-white"
                         style={{ fontSize: 'clamp(26px,3.4vw,38px)' }}
                     >
-                        {theme.cta.title}
+                        {cta.title}
                     </h2>
                     <p
                         className="relative mx-auto mb-[26px] max-w-[480px] text-[17px]"
                         style={{ color: 'var(--cta-text)' }}
                     >
-                        {theme.cta.text}
+                        {cta.text}
                     </p>
                     <Link
                         href="/thiet-bi"
                         className="relative inline-grid h-[54px] place-items-center rounded-[14px] bg-white px-8 text-[17px] font-bold text-pine transition hover:-translate-y-0.5"
                     >
-                        {theme.cta.button}
+                        {cta.button}
                     </Link>
                 </motion.div>
             </section>

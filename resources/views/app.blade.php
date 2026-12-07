@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<html lang="vi">
+@php
+    // Giao diện theo mùa (bopcamping-md6g) — prop `theme` do SeasonThemeService dựng (trang
+    // admin: null). In sẵn mùa + biến font lên <html> để trang server render đã đúng màu,
+    // đúng font ngay lần vẽ đầu (SPEC §5.3 bước 5). Giao diện "Mặc định" = không gắn gì.
+    $theme = $page['props']['theme'] ?? null;
+    $themeSeason = $theme && ($theme['active'] ?? 'default') !== 'default' ? $theme['active'] : null;
+    $themeFont = $themeSeason ? ($theme['fonts'][$themeSeason] ?? null) : null;
+    $themeFontVars = $themeFont
+        ? '--font-display:'.$themeFont['display'].';--font-accent:'.$themeFont['accent']
+            .';--font-accent-style:'.$themeFont['accent_style'].';--font-accent-weight:'.$themeFont['accent_weight']
+        : null;
+@endphp
+<html lang="vi" @if ($themeSeason) data-season="{{ $themeSeason }}" @endif @if ($themeFontVars) style="{{ $themeFontVars }}" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
@@ -60,7 +72,8 @@
              Href = slide ĐẦU TIÊN thật sự hiện (banner hero admin quản lý), chỉ rơi về
              ảnh mặc định của HeroSlideshow khi chưa có banner (bopcamping-b4c3). Trước
              đây ghi cứng .webp trong khi banner seed là .jpg → tải 2 ảnh, preload phí. --}}
-        @if (($page['component'] ?? '') === 'Welcome')
+        {{-- Slideshow chỉ có ở giao diện "Mặc định" — 4 mùa dùng cảnh SVG, preload ảnh là phí. --}}
+        @if (($page['component'] ?? '') === 'Welcome' && ! $themeSeason)
             <link rel="preload" as="image" href="{{ data_get($page, 'props.hero_banners.0.src') ?: '/images/album/beach-night-tent.webp' }}" fetchpriority="high">
         @endif
 
@@ -167,9 +180,12 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap" rel="stylesheet" />
-        {{-- Font tiêu đề của 4 mùa (seasonal theme). Chỉ khai @font-face — trình duyệt chỉ
-             tải file font của mùa đang hiển thị. Đều có bộ ký tự tiếng Việt. --}}
-        <link href="https://fonts.bunny.net/css?family=nunito:800|dancing-script:700|baloo-2:800|pacifico:400|bitter:800,700i|lora:700,700i&display=swap" rel="stylesheet" />
+        {{-- Font tiêu đề của giao diện đang hiển thị — ĐÚNG 1 thẻ, không tải font mùa khác
+             (SPEC §3.5). Font gốc hoặc giao diện "Mặc định" → không in gì. Khách đổi mùa trên
+             site thì SeasonProvider tải font mùa mới bằng JS. --}}
+        @if ($themeFont && $themeFont['href'])
+            <link href="{{ $themeFont['href'] }}" rel="stylesheet" />
+        @endif
 
         <!-- Scripts -->
         @routes

@@ -9,6 +9,7 @@ import { Link } from '@inertiajs/react';
  */
 export default function SeasonPicks() {
     const { theme } = useSeason();
+    if (!theme) return null;
     const picks = theme.picks;
 
     return (

@@ -51,7 +51,7 @@ export function SeoTitle() {
  * Dùng làm persistent layout của Inertia để giỏ/toast/đăng nhập sống xuyên suốt điều hướng.
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
-    const { auth, impersonating } = usePage<PageProps>().props;
+    const { auth, impersonating, theme } = usePage<PageProps>().props;
     // Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures.
     const pageComponent = usePage().component;
     const [count, setCount] = useState(0);
@@ -68,7 +68,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 
     return (
         // SeasonProvider: giao diện theo mùa cho khu khách (chỉ đổi hiển thị, không đụng dữ liệu).
-        <SeasonProvider>
+        <SeasonProvider config={theme}>
             <SeoTitle />
             {impersonating && <ImpersonationBar name={impersonating.name} />}
             <Header cartCount={count} userName={auth.user?.name} />
@@ -79,7 +79,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <LoginModal />
             <ZaloFloatButton />
             <FeedbackWidget />
-            <SeasonSwitcher />
+            {theme?.show_floating_switcher && <SeasonSwitcher />}
         </SeasonProvider>
     );
 }

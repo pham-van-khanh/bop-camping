@@ -9,8 +9,39 @@
 
 export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter';
 
-/** Lựa chọn của khách: một mùa cố định, hoặc tự chọn theo tháng hiện tại. */
-export type SeasonMode = SeasonId | 'auto';
+/** 5 lựa chọn giao diện: 'default' = giao diện gốc (màu be, slideshow ảnh) + 4 mùa. */
+export type ThemeId = 'default' | SeasonId;
+
+/** Font tiêu đề của một mùa — server dựng từ config/theme_fonts.php theo cấu hình admin. */
+export interface ThemeFont {
+    key: string;
+    display: string;
+    accent: string;
+    accent_style: 'normal' | 'italic';
+    accent_weight: number;
+    /** Link CSS bunny.net; null = font gốc (đã tải sẵn). */
+    href: string | null;
+}
+
+/**
+ * Prop `theme` (SeasonThemeService::forRequest) — cấu hình admin "Thiết kế" đã áp cho
+ * request này. Trang admin nhận null.
+ */
+export interface ThemeConfig {
+    /** Giao diện server đã render (SPEC §5.3 bước 1–4). */
+    active: ThemeId;
+    /** Các giao diện khách được chọn trên dải chọn / nút nổi (theo thứ tự hiển thị). */
+    enabled_themes: ThemeId[];
+    allow_guest_switch: boolean;
+    show_floating_switcher: boolean;
+    /** Admin đang xem trước bằng ?preview_season= — bỏ qua lựa chọn đã lưu của khách. */
+    preview: boolean;
+    banner_text: 'keep' | 'season';
+    banner_accent_text: string;
+    motion: { enabled: boolean; mobile: boolean };
+    show_picks: boolean;
+    fonts: Partial<Record<SeasonId, ThemeFont>>;
+}
 
 /**
  * Bảng token màu. Tên token = tên màu tailwind đang dùng khắp site (grass, pine...),
@@ -82,15 +113,13 @@ export interface SeasonSurfaces {
     selectionText: string;
 }
 
-export interface SeasonFonts {
-    /** font-family cho H1/H2 (đã có fallback). */
-    display: string;
-    /** font-family cho chữ nhấn trên hero (vd chữ viết tay). */
-    accent: string;
-    /** font-style của chữ nhấn. */
-    accentStyle: 'normal' | 'italic';
+/**
+ * Kiểu chữ tiêu đề cố định của mùa. Font CHỮ (family) không nằm ở đây: admin chọn ở trang
+ * "Thiết kế", danh sách ở config/theme_fonts.php, server gửi xuống qua prop `theme.fonts`.
+ */
+export interface SeasonHeading {
     /** Độ đậm tiêu đề. */
-    displayWeight: number;
+    weight: number;
     /** letter-spacing tiêu đề hero. */
     tracking: string;
 }
@@ -159,7 +188,7 @@ export interface SeasonTheme {
     months: number[];
     palette: SeasonPalette;
     surfaces: SeasonSurfaces;
-    fonts: SeasonFonts;
+    heading: SeasonHeading;
     hero: SeasonHeroCopy;
     particles: SeasonParticles;
     picks: SeasonPicks;

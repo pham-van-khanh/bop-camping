@@ -26,6 +26,9 @@ class SiteSetting extends Model
         'return_hour' => 'integer',
         'morning_end_hour' => 'integer',
         'afternoon_start_hour' => 'integer',
+        // Cấu hình giao diện theo mùa (admin "Thiết kế"). Đọc qua SeasonThemeService —
+        // đừng đọc thẳng cột này: service gộp giá trị mặc định + kiểm lại + cache.
+        'theme' => 'array',
     ];
 
     /**

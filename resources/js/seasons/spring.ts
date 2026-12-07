@@ -45,11 +45,8 @@ export const spring: SeasonTheme = {
         selection: '#f8d3df',
         selectionText: '#4a1d2c',
     },
-    fonts: {
-        display: '"Nunito", "Be Vietnam Pro", system-ui, sans-serif',
-        accent: '"Dancing Script", "Nunito", cursive',
-        accentStyle: 'normal',
-        displayWeight: 800,
+    heading: {
+        weight: 800,
         tracking: '-0.02em',
     },
     hero: {

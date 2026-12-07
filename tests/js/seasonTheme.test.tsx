@@ -3,13 +3,15 @@ import SeasonSwitcher from '@/Components/season/SeasonSwitcher';
 import {
     buildSeasonCss,
     hexToTriplet,
-    resolveSeason,
     SEASON_ORDER,
     SEASON_STORAGE_KEY,
-    seasonForDate,
     SEASONS,
+    type ThemeConfig,
 } from '@/seasons';
-import { SeasonProvider } from '@/seasons/SeasonProvider';
+import {
+    FALLBACK_THEME_CONFIG,
+    SeasonProvider,
+} from '@/seasons/SeasonProvider';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,8 +19,10 @@ import { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Seasonal theme prototype — cấu hình 4 mùa phải đầy đủ, đọc được, và đổi mùa
- * chỉ đổi hiển thị (data-season trên <html> + localStorage), không đụng gì khác.
+ * Giao diện theo mùa — cấu hình 4 mùa phải đầy đủ, đọc được; 5 lựa chọn (Mặc định + 4
+ * mùa) theo đúng cấu hình admin server gửi xuống (prop `theme`), và đổi giao diện chỉ đổi
+ * hiển thị (data-season + font trên <html>, localStorage), không đụng gì khác.
+ * Logic chọn theo tháng/cố định/xem trước nằm ở server — SeasonThemeResolutionTest.php.
  */
 
 vi.mock('@inertiajs/react', () => ({
@@ -59,15 +63,6 @@ describe('cấu hình mùa', () => {
         expect(months).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     });
 
-    it('chế độ tự động chọn mùa theo tháng', () => {
-        expect(seasonForDate(new Date(2026, 2, 10))).toBe('spring');
-        expect(seasonForDate(new Date(2026, 5, 10))).toBe('summer');
-        expect(seasonForDate(new Date(2026, 8, 10))).toBe('autumn');
-        expect(seasonForDate(new Date(2026, 11, 6))).toBe('winter');
-        expect(seasonForDate(new Date(2026, 0, 6))).toBe('winter');
-        expect(resolveSeason('summer', new Date(2026, 11, 6))).toBe('summer');
-    });
-
     it.each(SEASON_ORDER)(
         '%s: nút màu chính đọc được chữ trắng, chữ chính đọc được trên nền thẻ (≥ 4.5:1)',
         (id) => {
@@ -88,7 +83,7 @@ describe('cấu hình mùa', () => {
             '--c-card-border:',
             '--c-grass-light:',
             '--page-bg:',
-            '--font-display:',
+            '--display-tracking:',
         ]) {
             expect(css.split(v).length - 1).toBe(4);
         }
@@ -104,72 +99,202 @@ describe('cấu hình mùa', () => {
     });
 });
 
-describe('đổi mùa', () => {
+const ALL: ThemeConfig['enabled_themes'] = [
+    'default',
+    'spring',
+    'summer',
+    'autumn',
+    'winter',
+];
+
+const font = (name: string, href: string | null = null) => ({
+    key: name.toLowerCase(),
+    display: `"${name}", "Be Vietnam Pro", system-ui, sans-serif`,
+    accent: `"${name}", Georgia, serif`,
+    accent_style: 'italic' as const,
+    accent_weight: 700,
+    href,
+});
+
+/** Prop `theme` giống SeasonThemeService::forRequest trả về. */
+const cfg = (o: Partial<ThemeConfig> = {}): ThemeConfig => ({
+    ...FALLBACK_THEME_CONFIG,
+    active: 'winter',
+    enabled_themes: ALL,
+    allow_guest_switch: true,
+    show_floating_switcher: true,
+    banner_text: 'season',
+    fonts: {
+        spring: font('Nunito', 'https://fonts.test/nunito'),
+        summer: font('Baloo 2', 'https://fonts.test/baloo'),
+        autumn: font('Bitter', 'https://fonts.test/bitter'),
+        winter: font('Lora', 'https://fonts.test/lora'),
+    },
+    ...o,
+});
+
+const html = () => document.documentElement;
+
+describe('đổi giao diện (5 lựa chọn)', () => {
     beforeEach(() => {
         window.localStorage.clear();
-        delete document.documentElement.dataset.season;
+        delete html().dataset.season;
+        html().removeAttribute('style');
+        document
+            .querySelectorAll('link[href^="https://fonts.test"]')
+            .forEach((l) => l.remove());
     });
     afterEach(() => {
         window.localStorage.clear();
     });
 
-    it('chọn mùa trên switcher → gắn data-season và nhớ lựa chọn', () => {
+    it('khởi tạo bằng đúng giao diện server đã chọn', () => {
         render(
-            <SeasonProvider initialMode="spring">
+            <SeasonProvider config={cfg({ active: 'autumn' })}>
+                <div />
+            </SeasonProvider>,
+        );
+        expect(html().dataset.season).toBe('autumn');
+        expect(html().style.getPropertyValue('--font-display')).toContain(
+            'Bitter',
+        );
+    });
+
+    it('giao diện "Mặc định" không gắn data-season, không biến font', () => {
+        render(
+            <SeasonProvider config={cfg({ active: 'default' })}>
+                <div />
+            </SeasonProvider>,
+        );
+        expect(html().dataset.season).toBeUndefined();
+        expect(html().style.getPropertyValue('--font-display')).toBe('');
+    });
+
+    it('chọn trên nút nổi → gắn mùa, tải font mùa đó, nhớ lựa chọn; chọn Mặc định → gỡ hết', () => {
+        render(
+            <SeasonProvider config={cfg()}>
                 <SeasonSwitcher />
             </SeasonProvider>,
         );
-        expect(document.documentElement.dataset.season).toBe('spring');
+        fireEvent.click(screen.getByRole('button', { name: /Giao diện —/ }));
+        fireEvent.click(screen.getByRole('radio', { name: /Mùa hè/ }));
 
+        expect(html().dataset.season).toBe('summer');
+        expect(window.localStorage.getItem(SEASON_STORAGE_KEY)).toBe('summer');
+        expect(
+            document.querySelectorAll('link[href="https://fonts.test/baloo"]'),
+        ).toHaveLength(1);
+
+        fireEvent.click(screen.getByRole('radio', { name: /Mặc định/ }));
+        expect(html().dataset.season).toBeUndefined();
+        expect(html().style.getPropertyValue('--font-display')).toBe('');
+        expect(window.localStorage.getItem(SEASON_STORAGE_KEY)).toBe('default');
+    });
+
+    it('"Theo cài đặt của shop" xoá lựa chọn đã lưu, quay về giao diện server chọn', () => {
+        window.localStorage.setItem(SEASON_STORAGE_KEY, 'spring');
+        render(
+            <SeasonProvider config={cfg({ active: 'winter' })}>
+                <SeasonSwitcher />
+            </SeasonProvider>,
+        );
+        expect(html().dataset.season).toBe('spring');
+
+        fireEvent.click(screen.getByRole('button', { name: /Giao diện —/ }));
         fireEvent.click(
-            screen.getByRole('button', { name: /Giao diện theo mùa/ }),
+            screen.getByRole('switch', { name: /Theo cài đặt của shop/ }),
         );
-        fireEvent.click(screen.getByRole('radio', { name: /Mùa đông/ }));
+        expect(html().dataset.season).toBe('winter');
+        expect(window.localStorage.getItem(SEASON_STORAGE_KEY)).toBeNull();
+    });
 
-        expect(document.documentElement.dataset.season).toBe('winter');
-        expect(window.localStorage.getItem(SEASON_STORAGE_KEY)).toBe('winter');
-        expect(screen.getByRole('radio', { name: /Mùa đông/ })).toHaveAttribute(
-            'aria-checked',
-            'true',
+    it('nút nổi chỉ liệt kê các giao diện admin đang bật', () => {
+        render(
+            <SeasonProvider
+                config={cfg({
+                    active: 'spring',
+                    enabled_themes: ['spring', 'autumn'],
+                })}
+            >
+                <SeasonSwitcher />
+            </SeasonProvider>,
         );
+        fireEvent.click(screen.getByRole('button', { name: /Giao diện —/ }));
+        expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
+            expect.stringContaining('Mùa xuân'),
+            expect.stringContaining('Mùa thu'),
+        ]);
+    });
+
+    it.each([
+        [
+            'mùa đã lưu đang bị tắt',
+            cfg({ enabled_themes: ['spring', 'winter'] }),
+        ],
+        ['admin không cho khách đổi', cfg({ allow_guest_switch: false })],
+        ['admin đang xem trước', cfg({ preview: true })],
+    ])('bỏ qua lựa chọn đã lưu khi %s', (_label, config) => {
+        window.localStorage.setItem(SEASON_STORAGE_KEY, 'summer');
+        render(
+            <SeasonProvider config={config}>
+                <div />
+            </SeasonProvider>,
+        );
+        expect(html().dataset.season).toBe('winter');
+    });
+
+    it('đọc lại lựa chọn đã lưu khi còn hợp lệ (kể cả Mặc định)', () => {
+        window.localStorage.setItem(SEASON_STORAGE_KEY, 'default');
+        render(
+            <SeasonProvider config={cfg({ active: 'autumn' })}>
+                <div />
+            </SeasonProvider>,
+        );
+        expect(html().dataset.season).toBeUndefined();
     });
 
     it('rời khu khách (unmount) thì trả <html> về giao diện gốc', () => {
         const { unmount } = render(
-            <SeasonProvider initialMode="autumn">
+            <SeasonProvider config={cfg({ active: 'autumn' })}>
                 <div />
             </SeasonProvider>,
         );
-        expect(document.documentElement.dataset.season).toBe('autumn');
+        expect(html().dataset.season).toBe('autumn');
         unmount();
-        expect(document.documentElement.dataset.season).toBeUndefined();
+        expect(html().dataset.season).toBeUndefined();
+        expect(html().style.getPropertyValue('--font-display')).toBe('');
     });
 
-    it('đọc lại lựa chọn đã lưu', () => {
-        window.localStorage.setItem(SEASON_STORAGE_KEY, 'summer');
-        render(
-            <SeasonProvider>
-                <div />
-            </SeasonProvider>,
-        );
-        expect(document.documentElement.dataset.season).toBe('summer');
-    });
-
-    it('hero đổi tiêu đề theo mùa và vẫn giữ nút chọn ngày', () => {
+    it('hero: dải chọn chỉ có giao diện đang bật, đổi được, vẫn giữ nút chọn ngày', () => {
         const onPickDates = vi.fn();
         render(
-            <SeasonProvider initialMode="spring">
+            <SeasonProvider
+                config={cfg({
+                    active: 'spring',
+                    enabled_themes: ['default', 'spring', 'summer'],
+                })}
+            >
                 <SeasonalHero onPickDates={onPickDates} />
             </SeasonProvider>,
         );
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
             SEASONS.spring.hero.titleAccent,
         );
+        expect(screen.getAllByRole('radio')).toHaveLength(3);
 
         fireEvent.click(screen.getByRole('radio', { name: 'Mùa hè' }));
-        expect(document.documentElement.dataset.season).toBe('summer');
+        expect(html().dataset.season).toBe('summer');
 
         fireEvent.click(screen.getByRole('button', { name: /Chọn ngày đi/ }));
         expect(onPickDates).toHaveBeenCalledOnce();
+    });
+
+    it('hero: admin không cho khách đổi thì không có dải chọn', () => {
+        render(
+            <SeasonProvider config={cfg({ allow_guest_switch: false })}>
+                <SeasonalHero onPickDates={() => undefined} />
+            </SeasonProvider>,
+        );
+        expect(screen.queryAllByRole('radio')).toHaveLength(0);
     });
 });

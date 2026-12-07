@@ -45,11 +45,8 @@ export const summer: SeasonTheme = {
         selection: '#ffe8a3',
         selectionText: '#0c2231',
     },
-    fonts: {
-        display: '"Baloo 2", "Be Vietnam Pro", system-ui, sans-serif',
-        accent: '"Pacifico", "Baloo 2", cursive',
-        accentStyle: 'normal',
-        displayWeight: 800,
+    heading: {
+        weight: 800,
         tracking: '-0.015em',
     },
     hero: {

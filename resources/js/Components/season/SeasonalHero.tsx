@@ -1,7 +1,7 @@
 import SeasonArt from '@/Components/season/SeasonArt';
 import SeasonIcon from '@/Components/season/SeasonIcon';
 import SeasonParticles from '@/Components/season/SeasonParticles';
-import { SEASON_ORDER, SEASONS } from '@/seasons';
+import { themeMeta, type ThemeId } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -24,10 +24,8 @@ export default function SeasonalHero({
     aside?: ReactNode;
     onPickDates: () => void;
 }) {
-    const { season, theme, setMode } = useSeason();
+    const { season, theme, config, setChoice } = useSeason();
     const sectionRef = useRef<HTMLElement>(null);
-    const hero = theme.hero;
-    const light = hero.tone === 'light';
 
     // Parallax nhẹ theo chuột — ghi thẳng CSS variable, không re-render React.
     const onPointerMove = (e: PointerEvent<HTMLElement>) => {
@@ -45,15 +43,20 @@ export default function SeasonalHero({
         );
     };
 
-    const pick = (id: typeof season) => (e: MouseEvent<HTMLButtonElement>) => {
+    const pick = (id: ThemeId) => (e: MouseEvent<HTMLButtonElement>) => {
         const r = e.currentTarget.getBoundingClientRect();
-        setMode(
+        setChoice(
             id,
             e.detail === 0
                 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
                 : { x: e.clientX, y: e.clientY },
         );
     };
+
+    // Chỉ render khi đang ở một mùa (Welcome dùng DefaultHero cho giao diện "Mặc định").
+    if (!season || !theme) return null;
+    const hero = theme.hero;
+    const light = hero.tone === 'light';
 
     const titleColor = light ? '#ffffff' : 'rgb(var(--c-ink))';
     const textColor = light ? 'rgba(255,255,255,.9)' : 'rgb(var(--c-body))';
@@ -156,11 +159,12 @@ export default function SeasonalHero({
                                     transition={{ duration: 0.6, ease: EASE }}
                                     className="mb-5"
                                     style={{
-                                        fontFamily: theme.fonts.display,
-                                        fontWeight: theme.fonts.displayWeight,
+                                        fontFamily: 'var(--font-display)',
+                                        fontWeight: 'var(--display-weight)',
                                         fontSize: 'clamp(36px,5.6vw,66px)',
                                         lineHeight: 1.06,
-                                        letterSpacing: theme.fonts.tracking,
+                                        letterSpacing:
+                                            'var(--display-tracking)',
                                         color: titleColor,
                                         textShadow,
                                     }}
@@ -169,8 +173,11 @@ export default function SeasonalHero({
                                     <br />
                                     <span
                                         style={{
-                                            fontFamily: theme.fonts.accent,
-                                            fontStyle: theme.fonts.accentStyle,
+                                            fontFamily: 'var(--font-accent)',
+                                            fontStyle:
+                                                'var(--font-accent-style)',
+                                            fontWeight:
+                                                'var(--font-accent-weight)',
                                             color: hero.accentColor,
                                             // Chữ viết tay cao hơn → bù để dòng không bị lệch nhịp
                                             fontSize:
@@ -178,10 +185,6 @@ export default function SeasonalHero({
                                                 season === 'summer'
                                                     ? '1.04em'
                                                     : '1em',
-                                            fontWeight:
-                                                season === 'summer'
-                                                    ? 400
-                                                    : undefined,
                                         }}
                                     >
                                         {hero.titleAccent}
@@ -300,97 +303,100 @@ export default function SeasonalHero({
                 </div>
             </div>
 
-            {/* Dải chọn mùa dưới đáy hero */}
-            <div
-                className="absolute inset-x-0 z-[3]"
-                style={{ bottom: 'clamp(18px,3vh,30px)' }}
-            >
-                {/* Chừa bên phải cho cột nút nổi Zalo/Góp ý (xem HeroSlideshow). */}
-                <div className="mx-auto max-w-[1400px] px-5 pr-[80px] sm:pr-[128px]">
-                    <div
-                        role="radiogroup"
-                        aria-label="Chọn mùa"
-                        className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[18px] p-1.5"
-                        style={{
-                            background: light
-                                ? 'rgba(12,10,16,.38)'
-                                : 'rgba(255,255,255,.55)',
-                            border: `1px solid ${light ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.8)'}`,
-                            backdropFilter: 'blur(12px)',
-                            WebkitBackdropFilter: 'blur(12px)',
-                        }}
-                    >
-                        {SEASON_ORDER.map((id) => {
-                            const s = SEASONS[id];
-                            const active = id === season;
-                            return (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={active}
-                                    aria-label={s.name}
-                                    onClick={pick(id)}
-                                    className="relative flex flex-none items-center gap-2 rounded-[13px] px-2.5 py-2 text-left transition sm:px-3.5 md:py-2.5"
-                                >
-                                    {active && (
-                                        <motion.span
-                                            layoutId="season-tab-pill"
-                                            className="absolute inset-0 rounded-[13px] bg-card shadow-md"
-                                            transition={{
-                                                type: 'spring',
-                                                stiffness: 380,
-                                                damping: 32,
-                                            }}
-                                        />
-                                    )}
-                                    <span
-                                        className="relative grid h-8 w-8 flex-none place-items-center rounded-full"
-                                        style={{
-                                            background: s.preview,
-                                            color: '#fff',
-                                            boxShadow:
-                                                'inset 0 0 0 2px rgba(255,255,255,.7)',
-                                        }}
+            {/* Dải chọn giao diện dưới đáy hero — chỉ các giao diện admin bật, và chỉ khi
+                admin cho khách tự đổi. */}
+            {config.allow_guest_switch && (
+                <div
+                    className="absolute inset-x-0 z-[3]"
+                    style={{ bottom: 'clamp(18px,3vh,30px)' }}
+                >
+                    {/* Chừa bên phải cho cột nút nổi Zalo/Góp ý (xem HeroSlideshow). */}
+                    <div className="mx-auto max-w-[1400px] px-5 pr-[80px] sm:pr-[128px]">
+                        <div
+                            role="radiogroup"
+                            aria-label="Chọn mùa"
+                            className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[18px] p-1.5"
+                            style={{
+                                background: light
+                                    ? 'rgba(12,10,16,.38)'
+                                    : 'rgba(255,255,255,.55)',
+                                border: `1px solid ${light ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.8)'}`,
+                                backdropFilter: 'blur(12px)',
+                                WebkitBackdropFilter: 'blur(12px)',
+                            }}
+                        >
+                            {config.enabled_themes.map((id) => {
+                                const s = themeMeta(id);
+                                const active = id === season;
+                                return (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={active}
+                                        aria-label={s.name}
+                                        onClick={pick(id)}
+                                        className="relative flex flex-none items-center gap-2 rounded-[13px] px-2.5 py-2 text-left transition sm:px-3.5 md:py-2.5"
                                     >
-                                        <SeasonIcon
-                                            season={id}
-                                            size={16}
-                                            className="drop-shadow"
-                                        />
-                                    </span>
-                                    <span className="relative hidden leading-tight sm:block">
+                                        {active && (
+                                            <motion.span
+                                                layoutId="season-tab-pill"
+                                                className="absolute inset-0 rounded-[13px] bg-card shadow-md"
+                                                transition={{
+                                                    type: 'spring',
+                                                    stiffness: 380,
+                                                    damping: 32,
+                                                }}
+                                            />
+                                        )}
                                         <span
-                                            className="block text-[13.5px] font-bold"
+                                            className="relative grid h-8 w-8 flex-none place-items-center rounded-full"
                                             style={{
-                                                color: active
-                                                    ? 'rgb(var(--c-ink))'
-                                                    : light
-                                                      ? '#fff'
-                                                      : 'rgb(var(--c-ink))',
+                                                background: s.preview,
+                                                color: '#fff',
+                                                boxShadow:
+                                                    'inset 0 0 0 2px rgba(255,255,255,.7)',
                                             }}
                                         >
-                                            {s.name}
+                                            <SeasonIcon
+                                                season={id}
+                                                size={16}
+                                                className="drop-shadow"
+                                            />
                                         </span>
-                                        <span
-                                            className="hidden text-[11px] md:block"
-                                            style={{
-                                                color: active
-                                                    ? 'rgb(var(--c-muted))'
-                                                    : light
-                                                      ? 'rgba(255,255,255,.7)'
-                                                      : 'rgb(var(--c-moss))',
-                                            }}
-                                        >
-                                            {s.tagline}
+                                        <span className="relative hidden leading-tight sm:block">
+                                            <span
+                                                className="block text-[13.5px] font-bold"
+                                                style={{
+                                                    color: active
+                                                        ? 'rgb(var(--c-ink))'
+                                                        : light
+                                                          ? '#fff'
+                                                          : 'rgb(var(--c-ink))',
+                                                }}
+                                            >
+                                                {s.name}
+                                            </span>
+                                            <span
+                                                className="hidden text-[11px] md:block"
+                                                style={{
+                                                    color: active
+                                                        ? 'rgb(var(--c-muted))'
+                                                        : light
+                                                          ? 'rgba(255,255,255,.7)'
+                                                          : 'rgb(var(--c-moss))',
+                                                }}
+                                            >
+                                                {s.tagline}
+                                            </span>
                                         </span>
-                                    </span>
-                                </button>
-                            );
-                        })}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
         </section>
     );
 }

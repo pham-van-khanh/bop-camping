@@ -1,15 +1,17 @@
 import SeasonIcon from '@/Components/season/SeasonIcon';
-import { SEASON_ORDER, seasonForDate, SEASONS } from '@/seasons';
+import { themeMeta, type ThemeId } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 
 /**
- * Nút đổi mùa nổi ở góc TRÁI-dưới (góc phải đã có Zalo + Góp ý), có trên mọi trang khách.
- * Bấm mở bảng 4 mùa (ô xem trước cảnh + tên + mô tả) và chế độ "Tự động theo tháng".
+ * Nút đổi giao diện nổi ở góc TRÁI-dưới (góc phải đã có Zalo + Góp ý), trên mọi trang
+ * khách — CHỈ hiện khi admin bật "Hiện nút đổi mùa nổi" (SiteLayout kiểm). Bấm mở bảng các
+ * giao diện admin đang bật + công tắc "Theo cài đặt của shop" (xoá lựa chọn đã lưu).
  */
 export default function SeasonSwitcher() {
-    const { mode, season, theme, setMode } = useSeason();
+    const { active, choice, config, setChoice } = useSeason();
+    const current = themeMeta(active);
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
 
@@ -28,17 +30,19 @@ export default function SeasonSwitcher() {
         };
     }, [open]);
 
-    const pick = (next: typeof mode) => (e: MouseEvent<HTMLButtonElement>) => {
-        // Bàn phím (detail=0) không có toạ độ thật → lan từ tâm nút.
-        const r = e.currentTarget.getBoundingClientRect();
-        const origin =
-            e.detail === 0
-                ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-                : { x: e.clientX, y: e.clientY };
-        setMode(next, origin);
-    };
+    const pick =
+        (next: ThemeId | null) => (e: MouseEvent<HTMLButtonElement>) => {
+            // Bàn phím (detail=0) không có toạ độ thật → lan từ tâm nút.
+            const r = e.currentTarget.getBoundingClientRect();
+            const origin =
+                e.detail === 0
+                    ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+                    : { x: e.clientX, y: e.clientY };
+            setChoice(next, origin);
+        };
 
-    const autoSeason = SEASONS[seasonForDate(new Date())];
+    const followShop = choice === null;
+    const shopTheme = themeMeta(config.active);
 
     return (
         <div ref={rootRef} className="fixed bottom-5 left-5 z-[80]">
@@ -60,10 +64,10 @@ export default function SeasonSwitcher() {
                         <div className="mb-2.5 flex items-center justify-between px-0.5">
                             <div>
                                 <div className="font-mono text-[10.5px] tracking-[0.14em] text-campfire">
-                                    BỐP CAMPING · 4 MÙA
+                                    BỐP CAMPING · THEO MÙA
                                 </div>
                                 <div className="text-[15px] font-extrabold text-ink">
-                                    Giao diện theo mùa
+                                    Giao diện
                                 </div>
                             </div>
                             <button
@@ -78,21 +82,21 @@ export default function SeasonSwitcher() {
 
                         <div
                             role="radiogroup"
-                            aria-label="Mùa"
+                            aria-label="Giao diện"
                             className="grid grid-cols-2 gap-2"
                         >
-                            {SEASON_ORDER.map((id) => {
-                                const s = SEASONS[id];
-                                const active = mode === id;
+                            {config.enabled_themes.map((id) => {
+                                const s = themeMeta(id);
+                                const on = active === id;
                                 return (
                                     <button
                                         key={id}
                                         type="button"
                                         role="radio"
-                                        aria-checked={active}
+                                        aria-checked={on}
                                         onClick={pick(id)}
                                         className={`group overflow-hidden rounded-[14px] border text-left transition hover:-translate-y-0.5 ${
-                                            active
+                                            on
                                                 ? 'border-grass ring-2 ring-grass/30'
                                                 : 'border-cardBorder hover:border-line2'
                                         }`}
@@ -107,12 +111,11 @@ export default function SeasonSwitcher() {
                                                     size={16}
                                                 />
                                             </span>
-                                            {season === id &&
-                                                mode === 'auto' && (
-                                                    <span className="absolute right-2 top-2 rounded-pill bg-white/85 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#26301c]">
-                                                        TỰ ĐỘNG
-                                                    </span>
-                                                )}
+                                            {config.active === id && (
+                                                <span className="absolute right-2 top-2 rounded-pill bg-white/85 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#26301c]">
+                                                    CỦA SHOP
+                                                </span>
+                                            )}
                                         </span>
                                         <span className="block px-2.5 py-2">
                                             <span className="block text-[13.5px] font-bold text-ink">
@@ -130,23 +133,23 @@ export default function SeasonSwitcher() {
                         <button
                             type="button"
                             role="switch"
-                            aria-checked={mode === 'auto'}
-                            onClick={pick(mode === 'auto' ? season : 'auto')}
+                            aria-checked={followShop}
+                            onClick={pick(followShop ? active : null)}
                             className="mt-2.5 flex w-full items-center gap-3 rounded-[12px] bg-soft2 px-3 py-2.5 text-left transition hover:bg-soft"
                         >
                             <span
-                                className={`relative h-5 w-9 flex-none rounded-pill transition ${mode === 'auto' ? 'bg-grass' : 'bg-line2'}`}
+                                className={`relative h-5 w-9 flex-none rounded-pill transition ${followShop ? 'bg-grass' : 'bg-line2'}`}
                             >
                                 <span
-                                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${mode === 'auto' ? 'left-[18px]' : 'left-0.5'}`}
+                                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${followShop ? 'left-[18px]' : 'left-0.5'}`}
                                 />
                             </span>
                             <span className="leading-tight">
                                 <span className="block text-[13px] font-bold text-ink">
-                                    Tự động theo tháng
+                                    Theo cài đặt của shop
                                 </span>
                                 <span className="block text-[11px] text-muted">
-                                    Bây giờ là {autoSeason.name.toLowerCase()}
+                                    Hiện là {shopTheme.name.toLowerCase()}
                                 </span>
                             </span>
                         </button>
@@ -159,21 +162,21 @@ export default function SeasonSwitcher() {
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
                 aria-controls="season-panel"
-                aria-label={`Giao diện theo mùa — đang là ${theme.name}`}
+                aria-label={`Giao diện — đang là ${current.name}`}
                 className="flex h-12 items-center gap-2 rounded-pill border border-white/60 py-1.5 pl-1.5 pr-1.5 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 sm:pr-4"
-                style={{ background: theme.preview }}
+                style={{ background: current.preview }}
             >
                 <span className="relative grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#26301c]">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.span
-                            key={season}
+                            key={active}
                             initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
                             animate={{ rotate: 0, scale: 1, opacity: 1 }}
                             exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
                             transition={{ duration: 0.35 }}
                             className="grid place-items-center"
                         >
-                            <SeasonIcon season={season} size={19} />
+                            <SeasonIcon season={active} size={19} />
                         </motion.span>
                     </AnimatePresence>
                 </span>
@@ -181,7 +184,7 @@ export default function SeasonSwitcher() {
                     className="hidden [text-shadow:0_1px_6px_rgba(0,0,0,.45)] sm:inline"
                     aria-hidden
                 >
-                    {theme.name}
+                    {current.name}
                 </span>
             </button>
         </div>

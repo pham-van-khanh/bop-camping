@@ -1,7 +1,7 @@
 import { autumn } from './autumn';
 import { spring } from './spring';
 import { summer } from './summer';
-import type { SeasonId, SeasonMode, SeasonPalette, SeasonTheme } from './types';
+import type { SeasonId, SeasonPalette, SeasonTheme, ThemeId } from './types';
 import { winter } from './winter';
 
 export type * from './types';
@@ -21,30 +21,75 @@ export const SEASONS: Record<SeasonId, SeasonTheme> = {
     winter,
 };
 
-/** Key localStorage lưu lựa chọn của khách ('auto' | SeasonId). */
+/** 5 lựa chọn theo thứ tự hiển thị trên dải chọn / nút nổi: Mặc định rồi Xuân → Đông. */
+export const THEME_ORDER: ThemeId[] = ['default', ...SEASON_ORDER];
+
+/** Key localStorage lưu lựa chọn của khách (một ThemeId; không có = theo cài đặt của shop). */
 export const SEASON_STORAGE_KEY = 'bop.season';
+
+/** Màu chính của giao diện gốc (:root trong app.css) — meta theme-color khi ở "Mặc định". */
+export const DEFAULT_THEME_COLOR = '#557A2B';
 
 export function isSeasonId(v: unknown): v is SeasonId {
     return typeof v === 'string' && (SEASON_ORDER as string[]).includes(v);
 }
 
-export function isSeasonMode(v: unknown): v is SeasonMode {
-    return v === 'auto' || isSeasonId(v);
+export function isThemeId(v: unknown): v is ThemeId {
+    return v === 'default' || isSeasonId(v);
 }
 
-/** Mùa theo tháng (miền Bắc VN): Xuân 2–4 · Hè 5–7 · Thu 8–10 · Đông 11–1. */
-export function seasonForDate(date: Date): SeasonId {
-    const m = date.getMonth() + 1;
-    return (
-        SEASON_ORDER.find((id) => SEASONS[id].months.includes(m)) ?? 'spring'
-    );
+/** Nhãn hiển thị của một lựa chọn trên dải chọn / nút nổi. */
+export interface ThemeMeta {
+    id: ThemeId;
+    name: string;
+    short: string;
+    tagline: string;
+    /** Nền ô tròn xem trước. */
+    preview: string;
+    /** Màu chính (chấm màu, meta theme-color). */
+    grass: string;
 }
 
-export function resolveSeason(
-    mode: SeasonMode,
-    now: Date = new Date(),
-): SeasonId {
-    return mode === 'auto' ? seasonForDate(now) : mode;
+/**
+ * Chữ GỐC của site (production) — dùng cho giao diện "Mặc định" và khi admin để "Chữ banner:
+ * Giữ nguyên" (mặc định). Khớp KEEP / CTA_KEEP trong docs/seasonal-theme/design/index.html.
+ * Phần nhấn của tiêu đề ("đi bất cứ đâu.") do admin sửa — prop theme.banner_accent_text.
+ */
+export const KEEP_COPY = {
+    chip: 'Cho thuê theo ngày · Cọc linh hoạt · COD',
+    titleLead: 'Mang cả khu trại',
+    subtitle:
+        'Lều, tăng bạt, bàn ghế, bếp nướng... thuê đủ bộ cho chuyến đi. Chọn ngày nhận và ngày trả, tụi mình kiểm tra còn hàng và giao tận nơi. Trả tiền khi nhận.',
+    ctaPrimary: 'Xem thiết bị',
+    cta: {
+        title: 'Sẵn sàng cho chuyến đi tiếp theo?',
+        text: 'Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.',
+        button: 'Bắt đầu chọn đồ',
+    },
+} as const;
+
+/** Lựa chọn "Mặc định" = giao diện gốc: trời xanh + cỏ (nền trang gốc trong app.css). */
+const DEFAULT_META: ThemeMeta = {
+    id: 'default',
+    name: 'Mặc định',
+    short: 'Mặc định',
+    tagline: 'Giao diện gốc',
+    preview:
+        'linear-gradient(170deg,#a9d8f0 0%,#dceff3 52%,#7fa64b 53%,#557a2b 100%)',
+    grass: DEFAULT_THEME_COLOR,
+};
+
+export function themeMeta(id: ThemeId): ThemeMeta {
+    if (id === 'default') return DEFAULT_META;
+    const t = SEASONS[id];
+    return {
+        id,
+        name: t.name,
+        short: t.short,
+        tagline: t.tagline,
+        preview: t.preview,
+        grass: t.palette.grass,
+    };
 }
 
 /** "#3E7F3A" → "62 127 58" (dạng tailwind cần cho `rgb(var(--x) / <alpha>)`). */
@@ -71,7 +116,7 @@ export function seasonVars(theme: SeasonTheme): string {
         string,
     ][];
     const s = theme.surfaces;
-    const f = theme.fonts;
+    const h = theme.heading;
     return [
         ...palette.map(([k, v]) => `--c-${kebab(k)}:${hexToTriplet(v)}`),
         `--page-bg:${s.page}`,
@@ -86,11 +131,9 @@ export function seasonVars(theme: SeasonTheme): string {
         `--shadow-card-hover:${s.cardHoverShadow}`,
         `--selection-bg:${s.selection}`,
         `--selection-text:${s.selectionText}`,
-        `--font-display:${f.display}`,
-        `--font-accent:${f.accent}`,
-        `--font-accent-style:${f.accentStyle}`,
-        `--display-weight:${f.displayWeight}`,
-        `--display-tracking:${f.tracking}`,
+        // Font family KHÔNG ở đây: admin chọn, server in lên <html style> (app.blade.php).
+        `--display-weight:${h.weight}`,
+        `--display-tracking:${h.tracking}`,
     ].join(';');
 }
 

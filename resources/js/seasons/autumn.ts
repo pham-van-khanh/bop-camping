@@ -45,11 +45,8 @@ export const autumn: SeasonTheme = {
         selection: '#f3d39a',
         selectionText: '#2a1d10',
     },
-    fonts: {
-        display: '"Bitter", "Be Vietnam Pro", system-ui, sans-serif',
-        accent: '"Bitter", Georgia, serif',
-        accentStyle: 'italic',
-        displayWeight: 800,
+    heading: {
+        weight: 800,
         tracking: '-0.02em',
     },
     hero: {
