@@ -490,6 +490,26 @@ class Order extends Model
         return max(0, $this->feeOutstanding() - $this->depositPaidAmount());
     }
 
+    /**
+     * Tiền thuê + phụ phí khách đưa TRỰC TIẾP, không gồm cọc và không gồm phần trừ từ cọc
+     * (bopcamping-qh3x) — con số để đối soát với sao kê ngân hàng.
+     *
+     * Không lấy rentalPaidAmount() + feePaidAmount() được, vì hai chỗ đếm đôi:
+     *   - đơn cũ (fee_paid_amount = null): phụ phí đã nằm sẵn trong rental_paid_amount,
+     *     feePaidAmount() chỉ SUY RA lại phần đó (legacyFeeCredit);
+     *   - hoàn cọc xong: markRefunded() cộng phần giữ lại vào fee_paid_amount, nhưng tiền đó
+     *     đến từ cọc chứ khách không đưa thêm — nó là refundWithheld(), cột bù trừ.
+     *
+     * Thu đủ thì rentalFeeReceived() + refundWithheld() = rental_due.
+     */
+    public function rentalFeeReceived(): int
+    {
+        $fee = $this->fee_paid_amount !== null ? (int) $this->fee_paid_amount : 0;
+        $fromDeposit = $this->deposit_refund_status === 'refunded' ? $this->refundWithheld() : 0;
+
+        return $this->rentalPaidAmount() + max(0, $fee - $fromDeposit);
+    }
+
     /** Riêng phần TIỀN THUÊ phải thu (đã gồm phụ phí, đã trừ giảm giá) — không gồm cọc. */
     public function getRentalDueAttribute(): int
     {

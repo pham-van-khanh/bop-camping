@@ -193,6 +193,67 @@ class AdminStatsTest extends TestCase
     /**
      * @test
      *
+     * bopcamping-qh3x — đối soát với ngân hàng: mỗi đơn tách cọc đã thu, tiền nhận TRỰC
+     * TIẾP (thuê + phụ phí, không qua cọc), bù trừ (phụ phí trừ vào cọc) và độ lệch
+     * gap = nhận + bù trừ − doanh thu. Đơn thu đủ thì gap = 0.
+     */
+    public function revenue_by_day_breaks_down_deposit_received_and_offset_per_order(): void
+    {
+        $this->travelTo(Carbon::parse('2026-09-10 10:00'));
+
+        // A: thu tiền thuê + cọc, phụ phí 50k chưa thu → lúc hoàn cọc giữ lại 50k.
+        $a = $this->order('returned', 500000, 0, 50000);
+        $a->markPaid('rental', true);
+        $a->markPaid('deposit', true);
+        $a->markRefunded(true, null);
+
+        // B: thu đủ, cọc chưa hoàn — tiền cọc vẫn nằm trong tài khoản.
+        $b = $this->order('returned', 200000);
+        $b->markPaid('rental', true);
+        $b->markPaid('deposit', true);
+
+        // C: đã trả đồ nhưng chưa ghi nhận thu đồng nào.
+        $c = $this->order('returned', 300000);
+
+        // D: đơn CŨ (trước bopcamping-urqo) — tiền thuê đã thu GỒM sẵn phụ phí,
+        // fee_paid_amount = null. Cộng thêm feePaidAmount() vào là đếm đôi 50k.
+        $d = $this->order('returned', 400000, 0, 50000);
+        $d->forceFill([
+            'rental_paid_at' => now(), 'rental_paid_amount' => 450000,
+            'deposit_paid_at' => now(), 'deposit_paid_amount' => 100000,
+        ])->save();
+
+        foreach ([$a, $b, $c, $d] as $o) {
+            $this->returnedOn($o, Carbon::parse('2026-09-05 09:00'));
+        }
+
+        $orders = collect($this->statsProps()['revenue_by_day'][4]['orders'])->keyBy('code');
+        $pick = fn (string $code) => array_intersect_key(
+            $orders[$code],
+            array_flip(['amount', 'deposit', 'received', 'offset', 'gap', 'deposit_refunded']),
+        );
+
+        $this->assertSame(
+            ['amount' => 550000, 'deposit' => 100000, 'received' => 500000, 'offset' => 50000, 'gap' => 0, 'deposit_refunded' => true],
+            $pick($a->code),
+        );
+        $this->assertSame(
+            ['amount' => 200000, 'deposit' => 100000, 'received' => 200000, 'offset' => 0, 'gap' => 0, 'deposit_refunded' => false],
+            $pick($b->code),
+        );
+        $this->assertSame(
+            ['amount' => 300000, 'deposit' => 0, 'received' => 0, 'offset' => 0, 'gap' => -300000, 'deposit_refunded' => false],
+            $pick($c->code),
+        );
+        $this->assertSame(
+            ['amount' => 450000, 'deposit' => 100000, 'received' => 450000, 'offset' => 0, 'gap' => 0, 'deposit_refunded' => false],
+            $pick($d->code),
+        );
+    }
+
+    /**
+     * @test
+     *
      * bopcamping-wlee — chỉ tổng hợp từ 08/2026 trở đi; tháng ngoài khoảng rơi về mặc định.
      */
     public function revenue_month_options_start_at_august_2026_and_clamp_bad_input(): void
