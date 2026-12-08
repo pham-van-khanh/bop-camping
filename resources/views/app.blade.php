@@ -182,9 +182,13 @@
         <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap" rel="stylesheet" />
         {{-- Font tiêu đề của giao diện đang hiển thị — ĐÚNG 1 thẻ, không tải font mùa khác
              (SPEC §3.5). Font gốc hoặc giao diện "Mặc định" → không in gì. Khách đổi mùa trên
-             site thì SeasonProvider tải font mùa mới bằng JS. --}}
+             site thì SeasonProvider tải font mùa mới bằng JS.
+             Tải KHÔNG chặn vẽ trang (preload → stylesheet khi tải xong): font dùng
+             display=swap nên chữ hiện ngay bằng font gốc rồi mới đổi; chặn vẽ để chờ CSS
+             font làm First Contentful Paint mobile chậm thêm (đo Phase 6, 08/12/2026). --}}
         @if ($themeFont && $themeFont['href'])
-            <link href="{{ $themeFont['href'] }}" rel="stylesheet" />
+            <link rel="preload" as="style" href="{{ $themeFont['href'] }}" onload="this.onload=null;this.rel='stylesheet'" />
+            <noscript><link rel="stylesheet" href="{{ $themeFont['href'] }}" /></noscript>
         @endif
 
         <!-- Scripts -->

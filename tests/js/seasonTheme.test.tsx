@@ -193,6 +193,25 @@ describe('đổi giao diện (5 lựa chọn)', () => {
         expect(window.localStorage.getItem(SEASON_STORAGE_KEY)).toBe('default');
     });
 
+    it('font server đã in sẵn dạng preload → đổi sang mùa đó không tải lần nữa', () => {
+        const pre = document.createElement('link');
+        pre.rel = 'preload';
+        pre.setAttribute('as', 'style');
+        pre.href = 'https://fonts.test/baloo';
+        document.head.appendChild(pre);
+        render(
+            <SeasonProvider config={cfg()}>
+                <SeasonSwitcher />
+            </SeasonProvider>,
+        );
+        fireEvent.click(screen.getByRole('button', { name: /Giao diện —/ }));
+        fireEvent.click(screen.getByRole('radio', { name: /Mùa hè/ }));
+        expect(
+            document.querySelectorAll('link[href="https://fonts.test/baloo"]'),
+        ).toHaveLength(1);
+        pre.remove();
+    });
+
     it('"Theo cài đặt của shop" xoá lựa chọn đã lưu, quay về giao diện server chọn', () => {
         window.localStorage.setItem(SEASON_STORAGE_KEY, 'spring');
         render(

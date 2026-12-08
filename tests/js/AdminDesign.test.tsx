@@ -148,6 +148,24 @@ describe('Admin Thiết kế', () => {
         );
     });
 
+    it('cấu hình cũ cố định vào giao diện đang tắt → form lấy giao diện đang bật đầu tiên', () => {
+        state.settings = {
+            ...base(),
+            mode: 'auto',
+            enabled_themes: ['spring', 'summer'],
+            fixed_theme: 'winter',
+        };
+        render(<AdminDesign />);
+        expect(
+            screen.getByRole('combobox', { name: 'Giao diện cố định' }),
+        ).toHaveValue('spring');
+        fireEvent.submit(screen.getByRole('button', { name: 'Lưu' }));
+        expect(state.put).toHaveBeenCalledWith(
+            '/admin.design.update',
+            expect.objectContaining({ fixed_theme: 'spring' }),
+        );
+    });
+
     it('câu xem trước hiện bằng font đang chọn và đổi theo select', () => {
         render(<AdminDesign />);
         const preview = screen.getByTestId('font-preview-autumn');

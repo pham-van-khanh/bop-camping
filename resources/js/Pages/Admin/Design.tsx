@@ -57,7 +57,16 @@ export default function AdminDesign() {
     const { settings, fontOptions, previewFontHref } = usePage<Props>().props;
     const [toast, setToast] = useState('');
     const { data, setData, put, processing, errors, isDirty, setDefaults } =
-        useForm<DesignSettings>(settings);
+        useForm<DesignSettings>({
+            ...settings,
+            // Cấu hình cũ/sửa tay có thể để giao diện cố định là một giao diện đang tắt (server
+            // khi đó quay về tự động). Ô chọn chỉ liệt kê giao diện đang bật nên trình duyệt
+            // hiện ô đầu tiên — cho dữ liệu form khớp với cái admin nhìn thấy, kẻo bấm Lưu
+            // lại bị báo lỗi "giao diện cố định" mà không hiểu vì sao.
+            fixed_theme: settings.enabled_themes.includes(settings.fixed_theme)
+                ? settings.fixed_theme
+                : settings.enabled_themes[0],
+        });
     const err = errors as Record<string, string | undefined>;
 
     // Hiện thông báo sau MỖI lần lưu (lưu lần 2 cùng câu flash thì effect theo flash sẽ

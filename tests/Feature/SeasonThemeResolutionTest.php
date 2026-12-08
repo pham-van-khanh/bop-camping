@@ -45,7 +45,10 @@ class SeasonThemeResolutionTest extends TestCase
      */
     private function seasonFontLinks(string $html): array
     {
-        preg_match_all('#<link href="https://fonts\.bunny\.net/css\?family=([^"&]+)#', $html, $m);
+        // Thẻ thật ngoài <noscript>: font gốc là <link href=...>, font mùa là
+        // <link rel="preload" as="style" href=... onload=...> (tải không chặn vẽ).
+        $html = preg_replace('#<noscript>.*?</noscript>#s', '', $html);
+        preg_match_all('#<link (?:rel="preload" as="style" )?href="https://fonts\.bunny\.net/css\?family=([^"&]+)#', $html, $m);
 
         return array_values(array_filter($m[1], fn ($f) => ! str_starts_with($f, 'be-vietnam-pro')));
     }
@@ -218,6 +221,9 @@ class SeasonThemeResolutionTest extends TestCase
 
         $this->assertStringContainsString('data-season="autumn"', $html);
         $this->assertSame(['alegreya:800,700i'], $this->seasonFontLinks($html));
+        // Không chặn vẽ trang (FCP mobile): preload → stylesheet khi tải xong, có <noscript>.
+        $this->assertStringContainsString('<link rel="preload" as="style" href="https://fonts.bunny.net/css?family=alegreya', $html);
+        $this->assertMatchesRegularExpression('#<noscript><link rel="stylesheet" href="https://fonts\.bunny\.net/css\?family=alegreya#', $html);
         $this->assertStringContainsString('--font-display:&quot;Alegreya&quot;', $html);
     }
 

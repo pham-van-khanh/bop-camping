@@ -105,8 +105,11 @@ function storeChoice(choice: ThemeId | null) {
 /** Tải CSS font của mùa (một lần) — khi khách đổi sang mùa server chưa in link. */
 function loadFont(href: string | null) {
     if (!href) return;
+    // Kể cả thẻ server in sẵn dạng preload (app.blade.php) chưa kịp đổi sang stylesheet.
     const loaded = Array.from(
-        document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+        document.querySelectorAll<HTMLLinkElement>(
+            'link[rel="stylesheet"], link[rel="preload"][as="style"]',
+        ),
     ).some((l) => l.getAttribute('href') === href);
     if (loaded) return;
     const link = document.createElement('link');
