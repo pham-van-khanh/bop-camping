@@ -494,6 +494,24 @@ const NAV = [
             </svg>
         ),
     },
+    {
+        href: '/admin/thiet-ke',
+        name: 'admin.design',
+        label: 'Thiết kế',
+        icon: (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path
+                    d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-.9-1.6-.9-2.6 0-1 .8-1.7 1.8-1.7h2.1c2 0 3.7-1.6 3.7-3.6 0-4.1-3.8-7.4-8.5-7.4Z"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                />
+                <circle cx="7.6" cy="11.2" r="1.2" fill="currentColor" />
+                <circle cx="10.6" cy="7.6" r="1.2" fill="currentColor" />
+                <circle cx="15" cy="8.2" r="1.2" fill="currentColor" />
+            </svg>
+        ),
+    },
 ];
 
 type NavCounts = Partial<Record<string, number | null>>;

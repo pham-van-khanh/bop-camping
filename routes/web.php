@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ComboController as AdminComboController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeliveryScheduleController as AdminDeliveryScheduleController;
+use App\Http\Controllers\Admin\DesignController as AdminDesignController;
 use App\Http\Controllers\Admin\EditorImageController as AdminEditorImageController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
@@ -286,6 +287,10 @@ Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function ()
     // Cài đặt shop — thông tin liên hệ/mạng xã hội (ADR home_faq_contact)
     Route::get('/settings', [AdminSiteSettingController::class, 'edit'])->name('settings');
     Route::put('/settings', [AdminSiteSettingController::class, 'update'])->name('settings.update')->middleware('throttle:30,1');
+
+    // Thiết kế — giao diện theo mùa (bopcamping-md6g, docs/seasonal-theme/SPEC.md §5)
+    Route::get('/thiet-ke', [AdminDesignController::class, 'edit'])->name('design');
+    Route::put('/thiet-ke', [AdminDesignController::class, 'update'])->name('design.update')->middleware('throttle:30,1');
 
     // FAQ trang chủ — CRUD (ADR home_faq_contact)
     Route::get('/faqs', [AdminFaqController::class, 'index'])->name('faqs');
