@@ -79,7 +79,7 @@ export default function AreaLanding({
                         >
                             Thuê đồ cắm trại tại {location.name}
                         </h1>
-                        <p className="max-w-[720px] whitespace-pre-line text-[16px] leading-[1.7] text-[#3f4a32]">
+                        <p className="max-w-[720px] whitespace-pre-line text-[16px] leading-[1.7] text-body">
                             {intro}
                         </p>
                         <div className="mt-5 flex flex-wrap gap-3">
@@ -223,7 +223,7 @@ export default function AreaLanding({
                 )}
 
                 {/* Giao nhận — từ Order::deliveryMethodOptions() + giờ giao/thu của shop */}
-                <section className="mt-10 rounded-[18px] border border-[#d3ddb9] bg-[#eef2e3] p-5 sm:p-7">
+                <section className="mt-10 rounded-[18px] border border-[#d3ddb9] bg-soft p-5 sm:p-7">
                     <h2 className="mb-1 text-[20px] font-extrabold tracking-tight text-ink">
                         Nhận và trả đồ ở {location.name}
                     </h2>
@@ -240,14 +240,14 @@ export default function AreaLanding({
                                 <div className="text-[15px] font-bold text-pine">
                                     {m.label}
                                 </div>
-                                <p className="mt-1 text-[14px] leading-[1.55] text-[#3f4a32]">
+                                <p className="mt-1 text-[14px] leading-[1.55] text-body">
                                     {m.hint}
                                 </p>
                             </div>
                         ))}
                     </div>
                     {(pickup || ret) && (
-                        <p className="mt-4 text-[14px] text-[#3f4a32]">
+                        <p className="mt-4 text-[14px] text-body">
                             Giờ giao đồ mặc định{' '}
                             <b className="font-mono">{pickup}</b>
                             {ret && (

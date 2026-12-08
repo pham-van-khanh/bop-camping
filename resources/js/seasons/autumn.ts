@@ -47,7 +47,7 @@ export const autumn: SeasonTheme = {
     },
     heading: {
         weight: 800,
-        tracking: '-0.02em',
+        tracking: 'normal',
     },
     hero: {
         eyebrow: 'Mùa thu · trekking rừng núi',

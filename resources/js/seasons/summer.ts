@@ -47,7 +47,7 @@ export const summer: SeasonTheme = {
     },
     heading: {
         weight: 800,
-        tracking: '-0.015em',
+        tracking: 'normal',
     },
     hero: {
         eyebrow: 'Mùa hè · cắm trại biển',

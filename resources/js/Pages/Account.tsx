@@ -234,7 +234,7 @@ export default function Account() {
                 {flash.success && (
                     <div
                         role="status"
-                        className="mb-4 rounded-control border border-[#cdd6b6] bg-[#eef2e3] px-4 py-3 text-[13.5px] font-semibold text-grass"
+                        className="mb-4 rounded-control border border-line bg-soft px-4 py-3 text-[13.5px] font-semibold text-grass"
                     >
                         {flash.success}
                     </div>
@@ -929,7 +929,7 @@ function OrderDetail({
                     {order.can_edit_items && (
                         <Link
                             href={route('account.orders.items.edit', order.id)}
-                            className="inline-flex h-10 items-center rounded-control border border-grass bg-white px-4 text-[13px] font-bold text-grass transition hover:bg-[#f1f4ea]"
+                            className="inline-flex h-10 items-center rounded-control border border-grass bg-white px-4 text-[13px] font-bold text-grass transition hover:bg-soft2"
                         >
                             Sửa món
                         </Link>

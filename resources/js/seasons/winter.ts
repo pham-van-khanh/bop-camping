@@ -48,7 +48,7 @@ export const winter: SeasonTheme = {
     },
     heading: {
         weight: 800,
-        tracking: '-0.01em',
+        tracking: 'normal',
     },
     hero: {
         eyebrow: 'Mùa đông · cozy camping',

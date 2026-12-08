@@ -27,7 +27,7 @@ export default function ItemFaq({
             >
                 CÂU HỎI THƯỜNG GẶP
             </h2>
-            <div className="divide-y divide-[#f1f4ea]">
+            <div className="divide-y divide-soft2">
                 {faqs.map((row, i) => (
                     <details key={i} className="group py-1" open={i === 0}>
                         <summary className="flex cursor-pointer list-none items-start justify-between gap-3 py-2 text-[14.5px] font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">

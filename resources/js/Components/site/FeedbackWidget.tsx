@@ -82,10 +82,12 @@ export default function FeedbackWidget() {
                                     >
                                         <path
                                             d="m5 12.5 4.5 4.5L19 7.5"
-                                            stroke="#557A2B"
                                             strokeWidth="2.4"
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
+                                            style={{
+                                                stroke: 'rgb(var(--c-grass))',
+                                            }}
                                         />
                                     </svg>
                                 </div>

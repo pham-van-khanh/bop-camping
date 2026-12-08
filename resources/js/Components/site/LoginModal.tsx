@@ -284,7 +284,7 @@ export default function LoginModal() {
                                     />
                                     <path
                                         d="M12 10l-4 9h8l-4-9Z"
-                                        fill="#557A2B"
+                                        style={{ fill: 'rgb(var(--c-grass))' }}
                                     />
                                 </svg>
                             </span>

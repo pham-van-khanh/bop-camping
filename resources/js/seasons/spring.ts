@@ -47,7 +47,7 @@ export const spring: SeasonTheme = {
     },
     heading: {
         weight: 800,
-        tracking: '-0.02em',
+        tracking: 'normal',
     },
     hero: {
         eyebrow: 'Mùa xuân · cắm trại đồng cỏ',

@@ -1,4 +1,6 @@
+import ThemeStrip from '@/Components/season/ThemeStrip';
 import HeroSlideshow from '@/Components/site/HeroSlideshow';
+import { useSeason } from '@/seasons/SeasonProvider';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ReactNode } from 'react';
@@ -14,6 +16,10 @@ type Slide = { src: string; title: string };
  *
  * Màu ở đây cố ý là mã cứng của bản gốc (không theo token mùa) — giao diện Mặc định
  * phải trông y như production.
+ *
+ * Theo cài đặt admin "Thiết kế": phần chữ nhấn của tiêu đề = banner_accent_text; khi cho
+ * khách đổi giao diện thì dải chọn nằm góc trái-dưới, ngay trên hàng ảnh nhỏ (chủ shop
+ * chọn 08/12/2026) — thumbnail và mũi tên giữ nguyên.
  */
 export default function DefaultHero({
     slides,
@@ -24,8 +30,17 @@ export default function DefaultHero({
     aside: ReactNode;
     onPickDates: () => void;
 }) {
+    const { config } = useSeason();
     return (
-        <HeroSlideshow slides={slides} aside={aside}>
+        <HeroSlideshow
+            slides={slides}
+            aside={aside}
+            controlsTop={
+                config.allow_guest_switch ? (
+                    <ThemeStrip tone="light" />
+                ) : undefined
+            }
+        >
             <motion.div
                 initial={{ opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -61,7 +76,9 @@ export default function DefaultHero({
                 >
                     Mang cả khu trại
                     <br />
-                    <span style={{ color: '#bfe06a' }}>đi bất cứ đâu.</span>
+                    <span style={{ color: '#bfe06a' }}>
+                        {config.banner_accent_text}
+                    </span>
                 </h1>
                 <p
                     className="mb-[30px] max-w-[520px] text-white/90"

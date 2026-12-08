@@ -103,6 +103,7 @@ export default function Home({
             locations={service_locations}
             suggested={suggested_spots}
             onOpenGuide={() => setGuideOpen(true)}
+            solid={!!theme}
         />
     );
     const openCities = service_locations.filter((l) => l.status === 'open');
@@ -140,183 +141,153 @@ export default function Home({
                 />
             )}
 
-            {/* Gợi ý danh mục theo mùa — admin bật/tắt được, không có ở "Mặc định". */}
-            {theme && config.show_picks && <SeasonPicks />}
-
-            {/* Một bộ đồ, đi khắp địa hình (cảnh 3D đổi biôm) */}
-            <section
-                className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-2.5 pt-12"
-                style={{
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
-                }}
-            >
-                <motion.div {...reveal}>
-                    <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
-                        CÙNG MỘT KHU TRẠI
-                    </div>
-                    <h2
-                        className="mb-3.5 font-extrabold tracking-tight text-ink"
-                        style={{ fontSize: 'clamp(24px,3vw,34px)' }}
-                    >
-                        Một bộ đồ, đi khắp địa hình
-                    </h2>
-                    <p
-                        className="mb-[18px] max-w-[480px] text-body"
-                        style={{
-                            fontSize: 'clamp(15px,1.6vw,18px)',
-                            lineHeight: 1.65,
-                        }}
-                    >
-                        Từ đồng cỏ, rừng thông, lên núi cao rồi ra bờ biển, vẫn
-                        là khu trại đó. Tụi mình gói sẵn từng combo theo địa
-                        hình để bạn chỉ việc xách đi và tận hưởng.
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                        {biomes.map((b) => (
-                            <span
-                                key={b}
-                                className="rounded-pill px-3.5 py-[7px] font-mono text-[13px]"
-                                style={{
-                                    color: 'rgb(var(--c-deep))',
-                                    background: 'rgb(var(--c-soft))',
-                                    border: '1px solid rgb(var(--c-line))',
-                                }}
-                            >
-                                {b}
-                            </span>
-                        ))}
-                    </div>
-                </motion.div>
-
-                <motion.div {...reveal}>
-                    <BiomeHero wind={1.3} />
-                    <p className="mt-3.5 text-center font-mono text-[12px] tracking-[0.02em] text-muted">
-                        Cùng một khu trại · đổi địa điểm theo mùa
-                    </p>
-                </motion.div>
-            </section>
-
-            {/* Dải số liệu */}
-            <section className="mx-auto max-w-[1400px] px-5 py-2">
-                <motion.div
-                    {...reveal}
-                    className="grid overflow-hidden rounded-[18px]"
+            {/* 4 mùa: nền mùa trải từ ngay dưới banner (nối đường cong đáy banner, bản demo
+                .below). Mặc định: trong suốt — nền trời/cỏ cố định như production. */}
+            <div style={theme ? { background: 'var(--page-bg)' } : undefined}>
+                {/* Một bộ đồ, đi khắp địa hình (cảnh 3D đổi biôm) */}
+                <section
+                    className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-2.5 pt-12"
                     style={{
                         gridTemplateColumns:
-                            'repeat(auto-fit, minmax(150px, 1fr))',
-                        gap: 1,
-                        background: 'rgb(var(--c-card-border))',
-                        border: '1px solid rgb(var(--c-card-border))',
+                            'repeat(auto-fit, minmax(330px, 1fr))',
                     }}
                 >
-                    {stats.map(([n, l], i) => (
-                        <div
-                            key={i}
-                            className="bg-card px-[18px] py-[22px] text-center"
-                        >
-                            <div className="font-mono text-[26px] font-bold text-grass">
-                                {n}
-                            </div>
-                            <div className="mt-[5px] text-[13px] text-moss">
-                                {l}
-                            </div>
-                        </div>
-                    ))}
-                </motion.div>
-            </section>
-
-            {/* Dải banner khuyến mãi (promo) — admin quản lý */}
-            {promo_banners.length > 0 && (
-                <section className="mx-auto max-w-[1400px] px-5 py-6">
-                    <div className="flex flex-col gap-4">
-                        {promo_banners.map((b) => (
-                            <PromoBannerCard key={b.id} banner={b} />
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {/* Khách nói gì (đánh giá hệ thống) + chỗ tự viết đánh giá (bopcamping-saeb).
-                Vẫn hiện khối này khi CHƯA có đánh giá nào miễn là khách đủ điều kiện viết —
-                nếu không thì shop mới chạy sẽ không bao giờ có đánh giá đầu tiên. */}
-            {(system_reviews.length > 0 || can_review_system) && (
-                <section className="mx-auto max-w-[1400px] px-5 pb-2 pt-12">
-                    <motion.div {...reveal} className="mb-6 text-center">
-                        <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
-                            KHÁCH NÓI GÌ
-                        </div>
-                        <h2
-                            className="font-extrabold tracking-tight text-ink"
-                            style={{ fontSize: 'clamp(24px,3vw,32px)' }}
-                        >
-                            Trải nghiệm thật từ những chuyến đi
-                        </h2>
-                    </motion.div>
-                    {system_reviews.length > 0 && (
-                        <motion.div {...reveal}>
-                            <SystemReviews reviews={system_reviews} />
-                        </motion.div>
-                    )}
-                    <motion.div {...reveal} className="mt-6">
-                        <SystemReviewCta
-                            isLoggedIn={!!auth.user}
-                            canReview={can_review_system}
-                        />
-                    </motion.div>
-                </section>
-            )}
-
-            {/* Thiết bị nổi bật */}
-            <section className="mx-auto max-w-[1400px] px-5 pb-2.5 pt-12">
-                <div className="mb-[22px] flex items-end justify-between gap-4">
                     <motion.div {...reveal}>
                         <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
-                            ĐƯỢC THUÊ NHIỀU
+                            CÙNG MỘT KHU TRẠI
                         </div>
                         <h2
-                            className="font-extrabold tracking-tight text-ink"
-                            style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                            className="mb-3.5 font-extrabold tracking-tight text-ink"
+                            style={{ fontSize: 'clamp(24px,3vw,34px)' }}
                         >
-                            Thiết bị nổi bật
+                            Một bộ đồ, đi khắp địa hình
                         </h2>
+                        <p
+                            className="mb-[18px] max-w-[480px] text-body"
+                            style={{
+                                fontSize: 'clamp(15px,1.6vw,18px)',
+                                lineHeight: 1.65,
+                            }}
+                        >
+                            Từ đồng cỏ, rừng thông, lên núi cao rồi ra bờ biển,
+                            vẫn là khu trại đó. Tụi mình gói sẵn từng combo theo
+                            địa hình để bạn chỉ việc xách đi và tận hưởng.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                            {biomes.map((b) => (
+                                <span
+                                    key={b}
+                                    className="rounded-pill px-3.5 py-[7px] font-mono text-[13px]"
+                                    style={{
+                                        color: 'rgb(var(--c-deep))',
+                                        background: 'rgb(var(--c-soft))',
+                                        border: '1px solid rgb(var(--c-line))',
+                                    }}
+                                >
+                                    {b}
+                                </span>
+                            ))}
+                        </div>
                     </motion.div>
-                    <Link
-                        href="/thiet-bi"
-                        className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine"
-                    >
-                        Xem tất cả →
-                    </Link>
-                </div>
-                <div
-                    className="grid gap-[18px]"
-                    style={{
-                        gridTemplateColumns:
-                            'repeat(auto-fill, minmax(290px, 1fr))',
-                    }}
-                >
-                    {featured.map((p, i) => (
-                        <ProductCard key={p.id} p={p} compact index={i} />
-                    ))}
-                </div>
-            </section>
 
-            {/* Combo tiết kiệm (PRD combo mục 6 — 3–4 combo nổi bật theo sort_order) */}
-            {featured_combos.length > 0 && (
-                <section className="mx-auto max-w-[1400px] px-5 pb-2.5 pt-12">
-                    <div className="mb-[22px] flex items-end justify-between gap-4">
-                        <motion.div {...reveal}>
+                    <motion.div {...reveal}>
+                        <BiomeHero wind={1.3} />
+                        <p className="mt-3.5 text-center font-mono text-[12px] tracking-[0.02em] text-muted">
+                            Cùng một khu trại · đổi địa điểm theo mùa
+                        </p>
+                    </motion.div>
+                </section>
+
+                {/* Gợi ý danh mục theo mùa (sau "Một bộ đồ", như demo) — admin bật/tắt được,
+                không có ở "Mặc định". */}
+                {theme && config.show_picks && <SeasonPicks />}
+
+                {/* Dải số liệu */}
+                <section className="mx-auto max-w-[1400px] px-5 py-2">
+                    <motion.div
+                        {...reveal}
+                        className="grid overflow-hidden rounded-[18px]"
+                        style={{
+                            gridTemplateColumns:
+                                'repeat(auto-fit, minmax(150px, 1fr))',
+                            gap: 1,
+                            background: 'rgb(var(--c-card-border))',
+                            border: '1px solid rgb(var(--c-card-border))',
+                        }}
+                    >
+                        {stats.map(([n, l], i) => (
+                            <div
+                                key={i}
+                                className="bg-card px-[18px] py-[22px] text-center"
+                            >
+                                <div className="font-mono text-[26px] font-bold text-grass">
+                                    {n}
+                                </div>
+                                <div className="mt-[5px] text-[13px] text-moss">
+                                    {l}
+                                </div>
+                            </div>
+                        ))}
+                    </motion.div>
+                </section>
+
+                {/* Dải banner khuyến mãi (promo) — admin quản lý */}
+                {promo_banners.length > 0 && (
+                    <section className="mx-auto max-w-[1400px] px-5 py-6">
+                        <div className="flex flex-col gap-4">
+                            {promo_banners.map((b) => (
+                                <PromoBannerCard key={b.id} banner={b} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Khách nói gì (đánh giá hệ thống) + chỗ tự viết đánh giá (bopcamping-saeb).
+                Vẫn hiện khối này khi CHƯA có đánh giá nào miễn là khách đủ điều kiện viết —
+                nếu không thì shop mới chạy sẽ không bao giờ có đánh giá đầu tiên. */}
+                {(system_reviews.length > 0 || can_review_system) && (
+                    <section className="mx-auto max-w-[1400px] px-5 pb-2 pt-12">
+                        <motion.div {...reveal} className="mb-6 text-center">
                             <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
-                                THUÊ TRỌN BỘ · RẺ HƠN THUÊ LẺ
+                                KHÁCH NÓI GÌ
                             </div>
                             <h2
                                 className="font-extrabold tracking-tight text-ink"
                                 style={{ fontSize: 'clamp(24px,3vw,32px)' }}
                             >
-                                Combo tiết kiệm
+                                Trải nghiệm thật từ những chuyến đi
+                            </h2>
+                        </motion.div>
+                        {system_reviews.length > 0 && (
+                            <motion.div {...reveal}>
+                                <SystemReviews reviews={system_reviews} />
+                            </motion.div>
+                        )}
+                        <motion.div {...reveal} className="mt-6">
+                            <SystemReviewCta
+                                isLoggedIn={!!auth.user}
+                                canReview={can_review_system}
+                            />
+                        </motion.div>
+                    </section>
+                )}
+
+                {/* Thiết bị nổi bật */}
+                <section className="mx-auto max-w-[1400px] px-5 pb-2.5 pt-12">
+                    <div className="mb-[22px] flex items-end justify-between gap-4">
+                        <motion.div {...reveal}>
+                            <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
+                                ĐƯỢC THUÊ NHIỀU
+                            </div>
+                            <h2
+                                className="font-extrabold tracking-tight text-ink"
+                                style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                            >
+                                Thiết bị nổi bật
                             </h2>
                         </motion.div>
                         <Link
-                            href="/combos"
+                            href="/thiet-bi"
                             className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine"
                         >
                             Xem tất cả →
@@ -329,109 +300,145 @@ export default function Home({
                                 'repeat(auto-fill, minmax(290px, 1fr))',
                         }}
                     >
-                        {featured_combos.map((c, i) => (
-                            <ComboCard key={c.id} c={c} index={i} />
+                        {featured.map((p, i) => (
+                            <ProductCard key={p.id} p={p} compact index={i} />
                         ))}
                     </div>
                 </section>
-            )}
 
-            {/* Thuê đồ 3 bước */}
-            <section className="mx-auto max-w-[1400px] px-5 pb-5 pt-[54px]">
-                <motion.h2
-                    {...reveal}
-                    className="mb-2 text-center font-extrabold tracking-tight text-ink"
-                    style={{ fontSize: 'clamp(24px,3vw,32px)' }}
-                >
-                    Thuê đồ trong 3 bước
-                </motion.h2>
-                <motion.p
-                    {...reveal}
-                    className="mx-auto mb-[34px] max-w-[520px] text-center text-moss"
-                >
-                    Không cần tài khoản rườm rà. Chỉ cần số điện thoại và tên là
-                    xong.
-                </motion.p>
-                <div
-                    className="grid gap-[18px]"
-                    style={{
-                        gridTemplateColumns:
-                            'repeat(auto-fit, minmax(250px, 1fr))',
-                    }}
-                >
-                    {steps.map((s, i) => (
-                        <motion.div
-                            key={s.n}
-                            initial={{ opacity: 0, y: 18 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.3 }}
-                            transition={{
-                                duration: 0.6,
-                                delay: i * 0.08,
-                                ease: EASE,
+                {/* Combo tiết kiệm (PRD combo mục 6 — 3–4 combo nổi bật theo sort_order) */}
+                {featured_combos.length > 0 && (
+                    <section className="mx-auto max-w-[1400px] px-5 pb-2.5 pt-12">
+                        <div className="mb-[22px] flex items-end justify-between gap-4">
+                            <motion.div {...reveal}>
+                                <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
+                                    THUÊ TRỌN BỘ · RẺ HƠN THUÊ LẺ
+                                </div>
+                                <h2
+                                    className="font-extrabold tracking-tight text-ink"
+                                    style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                                >
+                                    Combo tiết kiệm
+                                </h2>
+                            </motion.div>
+                            <Link
+                                href="/combos"
+                                className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine"
+                            >
+                                Xem tất cả →
+                            </Link>
+                        </div>
+                        <div
+                            className="grid gap-[18px]"
+                            style={{
+                                gridTemplateColumns:
+                                    'repeat(auto-fill, minmax(290px, 1fr))',
                             }}
-                            className="rounded-card border border-cardBorder bg-card px-[22px] py-[26px]"
                         >
-                            <span className="mb-4 grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-grass font-mono text-[13px] font-bold text-white">
-                                {s.n}
-                            </span>
-                            <h3 className="mb-[7px] text-[17px] font-bold text-ink">
-                                {s.t}
-                            </h3>
-                            <p className="text-[14px] leading-[1.55] text-moss">
-                                {s.d}
-                            </p>
-                        </motion.div>
-                    ))}
-                </div>
-            </section>
+                            {featured_combos.map((c, i) => (
+                                <ComboCard key={c.id} c={c} index={i} />
+                            ))}
+                        </div>
+                    </section>
+                )}
 
-            {/* Câu hỏi thường gặp (admin quản lý) — ẩn khi chưa có FAQ nào */}
-            <FaqSection faqs={faqs} />
-
-            {/* CTA */}
-            <section className="mx-auto my-[46px] max-w-[1400px] px-5">
-                <motion.div
-                    {...reveal}
-                    className="relative overflow-hidden rounded-[24px] text-center"
-                    style={{
-                        background:
-                            'linear-gradient(120deg,rgb(var(--c-pine)),#3f5a2a 60%,rgb(var(--c-grass)))',
-                        padding: 'clamp(34px,5vw,56px)',
-                    }}
-                >
+                {/* Thuê đồ 3 bước */}
+                <section className="mx-auto max-w-[1400px] px-5 pb-5 pt-[54px]">
+                    <motion.h2
+                        {...reveal}
+                        className="mb-2 text-center font-extrabold tracking-tight text-ink"
+                        style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                    >
+                        Thuê đồ trong 3 bước
+                    </motion.h2>
+                    <motion.p
+                        {...reveal}
+                        className="mx-auto mb-[34px] max-w-[520px] text-center text-moss"
+                    >
+                        Không cần tài khoản rườm rà. Chỉ cần số điện thoại và
+                        tên là xong.
+                    </motion.p>
                     <div
-                        className="absolute"
+                        className="grid gap-[18px]"
                         style={{
-                            top: -40,
-                            right: -30,
-                            width: 180,
-                            height: 180,
-                            borderRadius: '50%',
-                            background: 'rgba(201,123,54,.28)',
-                            filter: 'blur(8px)',
+                            gridTemplateColumns:
+                                'repeat(auto-fit, minmax(250px, 1fr))',
                         }}
-                    />
-                    <h2
-                        className="relative mb-3 font-extrabold tracking-tight text-white"
-                        style={{ fontSize: 'clamp(26px,3.4vw,38px)' }}
                     >
-                        {cta.title}
-                    </h2>
-                    <p
-                        className="relative mx-auto mb-[26px] max-w-[480px] text-[17px]"
-                        style={{ color: 'var(--cta-text)' }}
+                        {steps.map((s, i) => (
+                            <motion.div
+                                key={s.n}
+                                initial={{ opacity: 0, y: 18 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.3 }}
+                                transition={{
+                                    duration: 0.6,
+                                    delay: i * 0.08,
+                                    ease: EASE,
+                                }}
+                                className="rounded-card border border-cardBorder bg-card px-[22px] py-[26px]"
+                            >
+                                <span className="mb-4 grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-grass font-mono text-[13px] font-bold text-white">
+                                    {s.n}
+                                </span>
+                                <h3 className="mb-[7px] text-[17px] font-bold text-ink">
+                                    {s.t}
+                                </h3>
+                                <p className="text-[14px] leading-[1.55] text-moss">
+                                    {s.d}
+                                </p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Câu hỏi thường gặp (admin quản lý) — ẩn khi chưa có FAQ nào */}
+                <FaqSection faqs={faqs} />
+
+                {/* CTA */}
+                <section className="mx-auto my-[46px] max-w-[1400px] px-5">
+                    <motion.div
+                        {...reveal}
+                        className="relative overflow-hidden rounded-[24px] text-center"
+                        style={{
+                            background:
+                                'linear-gradient(120deg,rgb(var(--c-pine)),#3f5a2a 60%,rgb(var(--c-grass)))',
+                            padding: 'clamp(34px,5vw,56px)',
+                        }}
                     >
-                        {cta.text}
-                    </p>
-                    <Link
-                        href="/thiet-bi"
-                        className="relative inline-grid h-[54px] place-items-center rounded-[14px] bg-white px-8 text-[17px] font-bold text-pine transition hover:-translate-y-0.5"
-                    >
-                        {cta.button}
-                    </Link>
-                </motion.div>
-            </section>
+                        <div
+                            className="absolute"
+                            style={{
+                                top: -40,
+                                right: -30,
+                                width: 180,
+                                height: 180,
+                                borderRadius: '50%',
+                                background: 'rgba(201,123,54,.28)',
+                                filter: 'blur(8px)',
+                            }}
+                        />
+                        <h2
+                            className="relative mb-3 font-extrabold tracking-tight text-white"
+                            style={{ fontSize: 'clamp(26px,3.4vw,38px)' }}
+                        >
+                            {cta.title}
+                        </h2>
+                        <p
+                            className="relative mx-auto mb-[26px] max-w-[480px] text-[17px]"
+                            style={{ color: 'var(--cta-text)' }}
+                        >
+                            {cta.text}
+                        </p>
+                        <Link
+                            href="/thiet-bi"
+                            className="relative inline-grid h-[54px] place-items-center rounded-[14px] bg-white px-8 text-[17px] font-bold text-pine transition hover:-translate-y-0.5"
+                        >
+                            {cta.button}
+                        </Link>
+                    </motion.div>
+                </section>
+            </div>
 
             {guideOpen && (
                 <CampingGuideModal

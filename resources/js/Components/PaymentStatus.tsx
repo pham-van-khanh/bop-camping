@@ -24,7 +24,7 @@ function StatusPill({ due, received }: { due: number; received: number }) {
         // Tương phản 4.5:1 theo WCAG AA cho chữ nhỏ — bản đầu dùng #8b957a chỉ được
         // 2.83:1, tức trạng thái quan trọng nhất lại là cái khó đọc nhất.
         return (
-            <span className="shrink-0 whitespace-nowrap rounded-pill bg-[#f1f4ea] px-2.5 py-1 text-[11.5px] font-bold text-[#5f6650]">
+            <span className="shrink-0 whitespace-nowrap rounded-pill bg-soft2 px-2.5 py-1 text-[11.5px] font-bold text-[#5f6650]">
                 Chưa nhận
             </span>
         );
@@ -39,7 +39,7 @@ function StatusPill({ due, received }: { due: number; received: number }) {
     }
 
     return (
-        <span className="shrink-0 whitespace-nowrap rounded-pill bg-[#dcebc4] px-2.5 py-1 text-[11.5px] font-bold text-[#3a5a1f]">
+        <span className="shrink-0 whitespace-nowrap rounded-pill bg-tint px-2.5 py-1 text-[11.5px] font-bold text-deep">
             ✓ Shop đã nhận
         </span>
     );
@@ -83,7 +83,7 @@ export default function PaymentStatus({
     ];
 
     return (
-        <div className="rounded-[10px] border border-[#eef2e3] bg-white p-3">
+        <div className="rounded-[10px] border border-soft bg-white p-3">
             <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
                 Tình trạng thanh toán
             </div>
@@ -106,14 +106,14 @@ export default function PaymentStatus({
             </div>
 
             {feeFromDeposit > 0 && (
-                <p className="mt-2 border-t border-[#f1f4ea] pt-2 text-[11.5px] text-[#5f6650]">
+                <p className="mt-2 border-t border-soft2 pt-2 text-[11.5px] text-[#5f6650]">
                     Phụ phí {money(feeFromDeposit)} sẽ trừ vào tiền cọc khi hoàn
                     — bạn không cần chuyển thêm.
                 </p>
             )}
 
             {feeFromDeposit === 0 && rows.some((r) => r.received < r.due) && (
-                <p className="mt-2 border-t border-[#f1f4ea] pt-2 text-[11.5px] text-[#5f6650]">
+                <p className="mt-2 border-t border-soft2 pt-2 text-[11.5px] text-[#5f6650]">
                     Shop cập nhật mục này sau khi nhận được tiền.
                 </p>
             )}

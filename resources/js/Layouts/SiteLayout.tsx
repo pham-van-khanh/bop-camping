@@ -8,7 +8,7 @@ import Toast from '@/Components/site/Toast';
 import ZaloFloatButton from '@/Components/site/ZaloFloatButton';
 import { EVENTS, on } from '@/lib/bus';
 import { cartCount, getCart } from '@/lib/cart';
-import { SeasonProvider } from '@/seasons/SeasonProvider';
+import { SeasonProvider, useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useState } from 'react';
@@ -74,7 +74,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
             <Footer />
-            <SiteCreatures butterflies={pageComponent === 'Welcome'} />
+            <DefaultThemeCreatures butterflies={pageComponent === 'Welcome'} />
             <Toast />
             <LoginModal />
             <ZaloFloatButton />
@@ -82,4 +82,13 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             {theme?.show_floating_switcher && <SeasonSwitcher />}
         </SeasonProvider>
     );
+}
+
+/**
+ * Chim/bướm/đom đóm chỉ bay ở giao diện "Mặc định". 4 mùa đã có hạt rơi riêng (hoa, lấp
+ * lánh, lá, tuyết) như bản demo — chủ shop chọn tắt chim/bướm ở 4 mùa (08/12/2026).
+ */
+function DefaultThemeCreatures({ butterflies }: { butterflies: boolean }) {
+    const { season } = useSeason();
+    return season ? null : <SiteCreatures butterflies={butterflies} />;
 }

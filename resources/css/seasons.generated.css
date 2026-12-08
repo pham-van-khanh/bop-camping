@@ -33,7 +33,7 @@ html[data-season="spring"] {
     --selection-bg:#f8d3df;
     --selection-text:#4a1d2c;
     --display-weight:800;
-    --display-tracking:-0.02em;
+    --display-tracking:normal;
 }
 
 html[data-season="summer"] {
@@ -68,7 +68,7 @@ html[data-season="summer"] {
     --selection-bg:#ffe8a3;
     --selection-text:#0c2231;
     --display-weight:800;
-    --display-tracking:-0.015em;
+    --display-tracking:normal;
 }
 
 html[data-season="autumn"] {
@@ -103,7 +103,7 @@ html[data-season="autumn"] {
     --selection-bg:#f3d39a;
     --selection-text:#2a1d10;
     --display-weight:800;
-    --display-tracking:-0.02em;
+    --display-tracking:normal;
 }
 
 html[data-season="winter"] {
@@ -138,5 +138,5 @@ html[data-season="winter"] {
     --selection-bg:#f6d2a8;
     --selection-text:#241812;
     --display-weight:800;
-    --display-tracking:-0.01em;
+    --display-tracking:normal;
 }

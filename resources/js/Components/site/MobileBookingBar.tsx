@@ -85,7 +85,7 @@ export default function MobileBookingBar({
                     onClick={onAction}
                     disabled={disabled}
                     tabIndex={visible ? 0 : -1}
-                    className="h-12 flex-none rounded-control bg-grass px-5 text-[15px] font-bold text-white transition hover:bg-pine disabled:cursor-not-allowed disabled:bg-[#c4cfae]"
+                    className="h-12 flex-none rounded-control bg-grass px-5 text-[15px] font-bold text-white transition hover:bg-pine disabled:cursor-not-allowed disabled:bg-line2"
                 >
                     {actionLabel}
                 </button>

@@ -55,6 +55,12 @@
         background-attachment: fixed;
         background-color: var(--page-color);
     }
+    /* 4 mùa (bản demo): nền trang cuộn theo nội dung, không cố định theo viewport —
+       trang chủ trải nền mùa ngay dưới banner (.season-below) để nối liền đường cong
+       đáy banner (--page-top). */
+    html[data-season] {
+        background-attachment: scroll;
+    }
     body {
         color: rgb(var(--c-ink));
     }
@@ -280,8 +286,36 @@ html.season-fading div {
 }
 @keyframes season-fall {
     0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-    50%  { transform: translate3d(var(--dx, 0px), 55vh, 0) rotate(calc(var(--rot, 180deg) / 2)); }
-    100% { transform: translate3d(0, 115vh, 0) rotate(var(--rot, 360deg)); }
+    50%  { transform: translate3d(var(--dx, 0px), 340px, 0) rotate(calc(var(--rot, 180deg) / 2)); }
+    100% { transform: translate3d(0, 720px, 0) rotate(var(--rot, 360deg)); }
+}
+
+/* Banner mùa ra khỏi màn hình → dừng mọi chuyển động (IntersectionObserver gắn .off). */
+.season-hero.off .season-scene *,
+.season-hero.off .season-particles span {
+    animation-play-state: paused !important;
+}
+/* Admin "Thiết kế" tắt hiệu ứng (.still) / tắt trên điện thoại (.still-m): cảnh đứng yên,
+   không có hạt rơi. */
+.season-hero.still .season-scene * {
+    animation: none !important;
+}
+.season-hero.still .season-particles {
+    display: none;
+}
+@media (max-width: 640px) {
+    .season-hero.still-m .season-scene * {
+        animation: none !important;
+    }
+    .season-hero.still-m .season-particles {
+        display: none;
+    }
+}
+/* Màn hẹp: chữ nằm trên cảnh → lớp phủ dọc của mùa (bản demo, ≤600px). */
+@media (max-width: 600px) {
+    .season-hero .season-scrim {
+        background-image: var(--scrim-m) !important;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

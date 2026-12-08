@@ -30,7 +30,7 @@ export default function Toast() {
                 >
                     <span
                         className="grid h-6 w-6 flex-none place-items-center rounded-full"
-                        style={{ background: '#7FA64B' }}
+                        style={{ background: 'rgb(var(--c-grass-light))' }}
                     >
                         <svg
                             width="14"

@@ -205,14 +205,14 @@ export default function Products({
                                 cx="11"
                                 cy="11"
                                 r="7"
-                                stroke="#8a967a"
                                 strokeWidth="1.8"
+                                style={{ stroke: 'rgb(var(--c-muted))' }}
                             />
                             <path
                                 d="m20 20-3.2-3.2"
-                                stroke="#8a967a"
                                 strokeWidth="1.8"
                                 strokeLinecap="round"
+                                style={{ stroke: 'rgb(var(--c-muted))' }}
                             />
                         </svg>
                         <input

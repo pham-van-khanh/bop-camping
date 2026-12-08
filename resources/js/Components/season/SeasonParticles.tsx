@@ -5,6 +5,7 @@ import { CSSProperties, useEffect, useMemo, useState } from 'react';
  * Lớp hạt trang trí bay trên hero: cánh hoa (xuân) · lấp lánh (hè) · lá rơi (thu) · tuyết (đông).
  * Thuần CSS animation (transform/opacity, chạy trên GPU), vị trí sinh từ seed cố định để
  * không nhảy lung tung mỗi lần render. Ẩn hẳn khi người dùng bật giảm chuyển động.
+ * Số liệu (số hạt, kích thước, thời gian) lấy nguyên hàm particles() của bản demo.
  */
 
 /** PRNG nhỏ, có seed — cùng seed ra cùng dãy số. */
@@ -78,7 +79,7 @@ export default function SeasonParticles({ config }: { config: Config }) {
                         width: s,
                         height: s,
                         background: `radial-gradient(circle, ${p.color} 0%, ${p.color}00 70%)`,
-                        animation: `season-twinkle ${2.2 + p.duration * 3}s ease-in-out ${-p.delay * 5}s infinite`,
+                        animation: `season-twinkle ${2.2 + p.duration * 3}s ease-in-out ${-p.delay * 5}s infinite alternate`,
                     };
                     return (
                         <span
@@ -111,10 +112,6 @@ export default function SeasonParticles({ config }: { config: Config }) {
                     animation: `season-fall ${dur}s linear ${-p.delay * dur}s infinite`,
                     opacity:
                         config.kind === 'snow' ? 0.55 + p.size * 0.45 : 0.9,
-                    filter:
-                        config.kind === 'snow' && p.size < 0.3
-                            ? 'blur(1px)'
-                            : undefined,
                 } as CSSProperties;
 
                 return (

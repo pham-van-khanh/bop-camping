@@ -1,8 +1,10 @@
 import SeasonalHero from '@/Components/season/SeasonalHero';
 import SeasonSwitcher from '@/Components/season/SeasonSwitcher';
+import DefaultHero from '@/Components/site/DefaultHero';
 import {
     buildSeasonCss,
     hexToTriplet,
+    KEEP_COPY,
     SEASON_ORDER,
     SEASON_STORAGE_KEY,
     SEASONS,
@@ -12,7 +14,7 @@ import {
     FALLBACK_THEME_CONFIG,
     SeasonProvider,
 } from '@/seasons/SeasonProvider';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ReactNode } from 'react';
@@ -296,5 +298,135 @@ describe('đổi giao diện (5 lựa chọn)', () => {
             </SeasonProvider>,
         );
         expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    });
+});
+
+describe('banner theo cài đặt admin "Thiết kế"', () => {
+    beforeEach(() => {
+        window.localStorage.clear();
+        delete html().dataset.season;
+    });
+
+    it('Chữ banner "Giữ nguyên": chữ gốc của site + phần nhấn admin sửa', () => {
+        render(
+            <SeasonProvider
+                config={cfg({
+                    active: 'autumn',
+                    banner_text: 'keep',
+                    banner_accent_text: 'lên núi thôi.',
+                })}
+            >
+                <SeasonalHero onPickDates={() => undefined} />
+            </SeasonProvider>,
+        );
+        const h1 = screen.getByRole('heading', { level: 1 });
+        expect(h1).toHaveTextContent(`${KEEP_COPY.titleLead}lên núi thôi.`);
+        expect(screen.getByText(KEEP_COPY.chip)).toBeInTheDocument();
+        expect(
+            screen.getByRole('link', { name: `${KEEP_COPY.ctaPrimary} →` }),
+        ).toHaveAttribute('href', '/thiet-bi');
+    });
+
+    it('Chữ banner "Theo mùa": chữ riêng của mùa', () => {
+        render(
+            <SeasonProvider config={cfg({ active: 'winter' })}>
+                <SeasonalHero onPickDates={() => undefined} />
+            </SeasonProvider>,
+        );
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            SEASONS.winter.hero.titleLead + SEASONS.winter.hero.titleAccent,
+        );
+        expect(screen.getByText(SEASONS.winter.hero.eyebrow)).toBeVisible();
+    });
+
+    it.each([
+        [{ enabled: true, mobile: true }, '', true],
+        [{ enabled: true, mobile: false }, 'still-m', true],
+        [{ enabled: false, mobile: true }, 'still', false],
+    ])('hiệu ứng %o → class "%s", có hạt rơi: %s', (motion, cls, particles) => {
+        const { container } = render(
+            <SeasonProvider config={cfg({ motion })}>
+                <SeasonalHero onPickDates={() => undefined} />
+            </SeasonProvider>,
+        );
+        const hero = container.querySelector('.season-hero')!;
+        for (const c of ['still', 'still-m']) {
+            expect(hero.classList.contains(c)).toBe(c === cls);
+        }
+        expect(!!container.querySelector('.season-particles')).toBe(particles);
+    });
+
+    it('banner ra khỏi màn hình → gắn .off để dừng chuyển động', () => {
+        let cb: (e: { isIntersecting: boolean }[]) => void = () => undefined;
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(fn: typeof cb) {
+                    cb = fn;
+                }
+                observe() {}
+                disconnect() {}
+            },
+        );
+        const { container } = render(
+            <SeasonProvider config={cfg()}>
+                <SeasonalHero onPickDates={() => undefined} />
+            </SeasonProvider>,
+        );
+        const hero = container.querySelector('.season-hero')!;
+        act(() => cb([{ isIntersecting: false }]));
+        expect(hero).toHaveClass('off');
+        act(() => cb([{ isIntersecting: true }]));
+        expect(hero).not.toHaveClass('off');
+        vi.unstubAllGlobals();
+    });
+
+    it('banner Mặc định: phần nhấn theo admin, dải chọn nằm trên hàng ảnh nhỏ', () => {
+        const { container } = render(
+            <SeasonProvider
+                config={cfg({
+                    active: 'default',
+                    banner_accent_text: 'đi muôn nơi.',
+                })}
+            >
+                <DefaultHero
+                    slides={[{ src: '/a.webp', title: 'Ảnh A' }]}
+                    aside={null}
+                    onPickDates={() => undefined}
+                />
+            </SeasonProvider>,
+        );
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            'Mang cả khu trạiđi muôn nơi.',
+        );
+        const strip = screen.getByRole('radiogroup', {
+            name: 'Đổi giao diện',
+        });
+        const thumb = screen.getByRole('button', { name: 'Ảnh A' });
+        // Dải chọn đứng TRƯỚC hàng thumbnail trong cùng khối điều khiển đáy banner.
+        expect(
+            strip.compareDocumentPosition(thumb) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(screen.getByRole('radio', { name: 'Mặc định' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
+        expect(container.querySelector('[data-hero-slideshow]')).toBeTruthy();
+    });
+
+    it('banner Mặc định: admin không cho khách đổi thì không có dải chọn', () => {
+        render(
+            <SeasonProvider
+                config={cfg({ active: 'default', allow_guest_switch: false })}
+            >
+                <DefaultHero
+                    slides={[{ src: '/a.webp', title: 'Ảnh A' }]}
+                    aside={null}
+                    onPickDates={() => undefined}
+                />
+            </SeasonProvider>,
+        );
+        expect(screen.queryByRole('radiogroup')).toBeNull();
     });
 });

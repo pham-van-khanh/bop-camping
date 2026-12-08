@@ -318,7 +318,7 @@ export default function OrderItemsEditor({
                                         className={`text-[14px] font-semibold ${n === 0 ? 'text-[#a3ab92] line-through' : 'text-pine'}`}
                                     >
                                         {r.kind === 'c' && (
-                                            <span className="mr-1.5 rounded-pill bg-[#eef2e3] px-2 py-0.5 text-[10.5px] font-bold text-grass">
+                                            <span className="mr-1.5 rounded-pill bg-soft px-2 py-0.5 text-[10.5px] font-bold text-grass">
                                                 COMBO
                                             </span>
                                         )}
