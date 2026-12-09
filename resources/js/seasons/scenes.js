@@ -285,14 +285,14 @@ for (let x = -60; x < 1680; x += 11 + rnd() * 12) { const y = yAt(m2, x) + 18 + 
 b += par(12, area(m2, 'url(#wi-m2)') + f2 + haze('wi-hz', 560, 712));
 const g = ridge(rnd, 690, 18, { waves: [[0.003, 1], [0.011, 0.35]] });
 let f3 = '';
-for (let x = -40; x < 1680; x += 34 + rnd() * 40) { if (x > 860 && x < 1240) continue; const y = yAt(g, x) + 8, h = 80 + rnd() * 70; f3 += pine(rnd, x, y, h, { c: '#1c2747', lit: '#3a4a7a', litOp: 0.5 }, { snow: '#e6ecf8' }); }
+for (let x = -40; x < 1680; x += 34 + rnd() * 40) { if (x > 700 && x < 1180) continue; const y = yAt(g, x) + 8, h = 80 + rnd() * 70; f3 += pine(rnd, x, y, h, { c: '#1c2747', lit: '#3a4a7a', litOp: 0.5 }, { snow: '#e6ecf8' }); }
 const tx = 1000, ty = yAt(g, tx) + 26;
 const tent = `<ellipse cx="${tx + 20}" cy="${ty + 6}" rx="210" ry="46" fill="url(#wi-warm)" style="animation:season-glow 2.4s ease-in-out 0s infinite alternate"/>
 <path d="M${tx - 86} ${ty} L${tx} ${ty - 124} L${tx + 86} ${ty}Z" fill="#c4572e"/><path d="M${tx} ${ty - 124} L${tx + 86} ${ty} L${tx + 150} ${ty - 10} L${tx + 70} ${ty - 132}Z" fill="#8f3a1d"/>
 <path d="M${tx - 86} ${ty} L${tx} ${ty - 124} L${tx - 50} ${ty - 70}Z" fill="#e7f0ff" opacity=".55"/><path d="M${tx} ${ty - 124} L${tx + 70} ${ty - 132} L${tx + 100} ${ty - 84} L${tx + 30} ${ty - 82}Z" fill="#eef3fc" opacity=".8"/>
 <path d="M${tx - 32} ${ty} L${tx} ${ty - 74} L${tx + 32} ${ty}Z" fill="#ffc46a" style="animation:season-glow 2.4s ease-in-out 0s infinite alternate"/>
 <path d="M${tx - 86} ${ty} L${tx - 112} ${ty + 8} M${tx + 150} ${ty - 10} L${tx + 172} ${ty}" stroke="#0e1428" stroke-width="1.4" opacity=".6"/>`;
-const fx = 1190, fy = ty + 22;
+const fx = 800, fy = yAt(g, fx) + 48; // bên trái lều — bên phải bị panel "Đang phục vụ tại" che
 const fire = `<ellipse cx="${fx}" cy="${fy - 10}" rx="120" ry="60" fill="url(#wi-fire)" style="animation:season-glow 1.6s ease-in-out 0s infinite alternate"/>
 <path d="M${fx - 24} ${fy} L${fx + 22} ${fy - 8} M${fx - 20} ${fy - 8} L${fx + 26} ${fy}" stroke="#4a2c1a" stroke-width="7" stroke-linecap="round"/>
 ${anim('season-flicker .5s ease-in-out 0s infinite alternate', `<path d="M${fx - 16} ${fy - 6} C ${fx - 20} ${fy - 30}, ${fx - 4} ${fy - 40}, ${fx} ${fy - 58} C ${fx + 6} ${fy - 40}, ${fx + 22} ${fy - 30}, ${fx + 16} ${fy - 6}Z" fill="#ff8a2a"/><path d="M${fx - 8} ${fy - 6} C ${fx - 10} ${fy - 22}, ${fx - 2} ${fy - 28}, ${fx} ${fy - 40} C ${fx + 4} ${fy - 28}, ${fx + 12} ${fy - 22}, ${fx + 8} ${fy - 6}Z" fill="#ffd36a"/>`, '50% 100%')}
