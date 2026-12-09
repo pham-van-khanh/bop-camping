@@ -108,6 +108,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Giao diện theo mùa + admin “Thiết kế”</td>
+            <td class="desc">5 giao diện: <b>Mặc định</b> (như cũ, slideshow ảnh) + <b>Xuân / Hè / Thu / Đông</b> (màu, font tiêu đề, banner là cảnh vẽ động, khối “Gợi ý mùa này”). Cấu hình ở admin <b>Thiết kế</b> (<code>/admin/thiet-ke</code>): bật/tắt từng giao diện, tự động theo tháng hoặc cố định, cho khách tự đổi, font mỗi mùa, hiệu ứng. Mặc định để <b>tự động theo tháng</b> → tháng 12 khách thấy <b>mùa Đông</b>; muốn giữ giao diện cũ thì vào Thiết kế chọn “Cố định: Mặc định”. Có <b>1 migration</b> (cột <code>theme</code> ở <code>site_settings</code>) — revert code không gỡ cột; muốn gỡ thì <code>php artisan migrate:rollback --step=1</code> trước. Revert: <code>git revert -m 1 bf7d6c6</code>.</td>
+            <td class="branch"><code>feature/seasonal-theme</code></td>
+            <td class="date">09/12/2026</td>
+            <td class="sha"><code>bf7d6c6</code></td>
+          </tr>
+          <tr>
             <td class="feature">Thống kê — đối soát doanh thu theo ngày</td>
             <td class="desc">Bảng “Doanh thu theo ngày” ở màn Thống kê thêm cột <b>Tiền cọc</b> (cọc đã thu, ghi “chưa hoàn” nếu cọc còn trong tài khoản), <b>Tiền nhận</b> (tiền thuê + phụ phí khách trả trực tiếp, không gồm cọc), <b>Bù trừ</b> (phụ phí trừ vào cọc khi hoàn); đơn có Nhận + Bù trừ ≠ Doanh thu hiện “còn thiếu / thu dư”. Thêm nút <b>Chỉ ngày có doanh thu</b>. Dùng để đối soát với số dư ngân hàng. Không có migration. Revert: <code>git revert -m 1 9f320b6</code>.</td>
             <td class="branch"><code>feature/doanh-thu-doi-soat</code></td>
@@ -410,7 +417,7 @@
   </section>
 
   <footer>
-    <span>Cập nhật lần cuối: 07/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
+    <span>Cập nhật lần cuối: 09/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
     <span>Tra lại nếu nghi sổ lạc hậu: <code>git branch -r --merged origin/develop --no-merged origin/feat/scaffold-laravel</code></span>
   </footer>
 
