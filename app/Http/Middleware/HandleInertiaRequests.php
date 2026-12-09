@@ -10,6 +10,7 @@ use App\Models\ReferralCode;
 use App\Models\Review;
 use App\Models\ServiceLocation;
 use App\Models\SiteSetting;
+use App\Services\SeasonThemeService;
 use App\Services\SeoService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -102,6 +103,12 @@ class HandleInertiaRequests extends Middleware
                 : null,
             // Thông tin liên hệ/mạng xã hội (footer + dải Zalo đọc chung) — lazy, 1 row.
             'site' => fn () => $this->sharedSite(),
+            // Giao diện theo mùa (bopcamping-md6g): giao diện server chọn + các lựa chọn khách
+            // được đổi + font từng mùa. app.blade.php đọc lại prop này để in sẵn data-season
+            // và đúng 1 thẻ font. Trang admin không theo mùa → null.
+            'theme' => fn () => $request->is('admin', 'admin/*')
+                ? null
+                : app(SeasonThemeService::class)->forRequest($request),
             // SEO mặc định site-wide (controller có thể ghi đè bằng prop 'seo'); blade dựng meta head.
             'seo' => [
                 'url' => $request->url(),

@@ -15,7 +15,7 @@ class AdminAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    private array $adminRoutes = ['admin.orders', 'admin.products', 'admin.categories', 'admin.users'];
+    private array $adminRoutes = ['admin.orders', 'admin.products', 'admin.categories', 'admin.users', 'admin.design'];
 
     /** @test */
     public function guest_cannot_access_admin_pages(): void

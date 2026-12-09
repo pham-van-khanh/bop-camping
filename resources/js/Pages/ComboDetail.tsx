@@ -378,7 +378,10 @@ export default function ComboDetail({
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[11px]"
                 style={{
-                    border: i === activeImg ? '2px solid #557A2B' : 'none',
+                    border:
+                        i === activeImg
+                            ? '2px solid rgb(var(--c-grass))'
+                            : 'none',
                 }}
             />
         </button>
@@ -404,7 +407,7 @@ export default function ComboDetail({
                                 className="h-11 w-11 flex-none rounded-[9px] object-cover"
                             />
                         ) : (
-                            <div className="grid h-11 w-11 flex-none place-items-center rounded-[9px] bg-[#f1f4ea] text-[17px]">
+                            <div className="grid h-11 w-11 flex-none place-items-center rounded-[9px] bg-soft2 text-[17px]">
                                 ⛺
                             </div>
                         )}
@@ -416,7 +419,7 @@ export default function ComboDetail({
                                 {money(it.price_per_day)}/ngày · lẻ
                             </div>
                         </div>
-                        <span className="rounded-pill bg-[#eef2e3] px-2.5 py-1 font-mono text-[12px] font-bold text-grass">
+                        <span className="rounded-pill bg-soft px-2.5 py-1 font-mono text-[12px] font-bold text-grass">
                             ×{it.quantity}
                         </span>
                     </Link>
@@ -612,7 +615,7 @@ export default function ComboDetail({
                                     className="rounded-pill px-2.5 py-1 text-[12px] font-semibold"
                                     style={{
                                         background: '#e7eed5',
-                                        color: '#3a5a1f',
+                                        color: 'rgb(var(--c-deep))',
                                     }}
                                 >
                                     Hợp cho {combo.suitable_for} người
@@ -629,10 +632,12 @@ export default function ComboDetail({
                                     >
                                         <path
                                             d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                            fill="#C97B36"
-                                            stroke="#C97B36"
                                             strokeWidth="1.5"
                                             strokeLinejoin="round"
+                                            style={{
+                                                fill: 'rgb(var(--c-campfire))',
+                                                stroke: 'rgb(var(--c-campfire))',
+                                            }}
                                         />
                                         <circle
                                             cx="12"
@@ -663,7 +668,7 @@ export default function ComboDetail({
                         {/* So sánh giá lẻ vs combo (US-05) */}
                         <div className="mb-5 overflow-hidden rounded-[14px] border border-cardBorder bg-white">
                             <div
-                                className="border-b border-[#eef2e3] px-4 py-3 text-[13.5px] font-bold text-ink"
+                                className="border-b border-soft px-4 py-3 text-[13.5px] font-bold text-ink"
                                 style={{ background: '#f8faf4' }}
                             >
                                 Thuê combo rẻ hơn bao nhiêu?
@@ -692,7 +697,7 @@ export default function ComboDetail({
                                     <span className="text-moss">
                                         Tổng thuê lẻ
                                     </span>
-                                    <span className="font-mono font-semibold text-[#8a967a] line-through">
+                                    <span className="font-mono font-semibold text-muted line-through">
                                         {money(combo.sum_individual)}/ngày
                                     </span>
                                 </div>
@@ -735,10 +740,12 @@ export default function ComboDetail({
                                     >
                                         <path
                                             d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                            fill="#C97B36"
-                                            stroke="#C97B36"
                                             strokeWidth="1.5"
                                             strokeLinejoin="round"
+                                            style={{
+                                                fill: 'rgb(var(--c-campfire))',
+                                                stroke: 'rgb(var(--c-campfire))',
+                                            }}
                                         />
                                         <circle
                                             cx="12"
@@ -832,7 +839,7 @@ export default function ComboDetail({
                                                 />
                                             </svg>
                                             <span>
-                                                <span className="block text-[12px] text-[#8a967a]">
+                                                <span className="block text-[12px] text-muted">
                                                     {rentMode === 'session'
                                                         ? 'Ngày thuê (1 buổi)'
                                                         : 'Ngày nhận và trả'}
@@ -935,7 +942,7 @@ export default function ComboDetail({
                                                     setCalOpen(false)
                                                 }
                                                 aria-label="Đóng"
-                                                className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#f1f4ea] text-[18px] text-pine transition hover:bg-[#e3e8d6]"
+                                                className="grid h-9 w-9 flex-none place-items-center rounded-full bg-soft2 text-[18px] text-pine transition hover:bg-cardBorder"
                                             >
                                                 ×
                                             </button>
@@ -959,7 +966,7 @@ export default function ComboDetail({
                             <div className="mt-4 rounded-[14px] border border-cardBorder bg-white p-4">
                                 <div className="mb-3 flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-[12px] text-[#8a967a]">
+                                        <div className="text-[12px] text-muted">
                                             Khoảng thuê
                                         </div>
                                         <div className="font-mono text-[15px] font-bold text-ink">
@@ -977,7 +984,7 @@ export default function ComboDetail({
                                                         Math.max(1, q - 1),
                                                     )
                                                 }
-                                                className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                                className="h-9 w-[34px] bg-soft2 text-[18px] text-grass"
                                             >
                                                 −
                                             </button>
@@ -998,7 +1005,7 @@ export default function ComboDetail({
                                                             : q + 1,
                                                     )
                                                 }
-                                                className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                                className="h-9 w-[34px] bg-soft2 text-[18px] text-grass"
                                             >
                                                 +
                                             </button>
@@ -1012,7 +1019,8 @@ export default function ComboDetail({
                                         <div
                                             className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
                                             style={{
-                                                background: '#f1f4ea',
+                                                background:
+                                                    'rgb(var(--c-soft2))',
                                                 color: '#5a6b47',
                                             }}
                                         >
@@ -1022,8 +1030,9 @@ export default function ComboDetail({
                                         <div
                                             className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
                                             style={{
-                                                background: '#dcebc4',
-                                                color: '#3a5a1f',
+                                                background:
+                                                    'rgb(var(--c-tint))',
+                                                color: 'rgb(var(--c-deep))',
                                             }}
                                         >
                                             Còn đủ {avail.available} bộ combo
@@ -1058,7 +1067,7 @@ export default function ComboDetail({
                                             {avail.next_window && (
                                                 <button
                                                     onClick={applyNextWindow}
-                                                    className="mt-2.5 rounded-[9px] bg-white px-3 py-2 text-[12.5px] font-bold text-grass transition hover:bg-[#f1f4ea]"
+                                                    className="mt-2.5 rounded-[9px] bg-white px-3 py-2 text-[12.5px] font-bold text-grass transition hover:bg-soft2"
                                                 >
                                                     Gần nhất còn đủ:{' '}
                                                     {ddmm(
@@ -1094,7 +1103,7 @@ export default function ComboDetail({
                                                                             className="h-6 w-6 rounded-[6px] object-cover"
                                                                         />
                                                                     ) : (
-                                                                        <span className="grid h-6 w-6 place-items-center rounded-[6px] bg-[#f1f4ea] text-[11px]">
+                                                                        <span className="grid h-6 w-6 place-items-center rounded-[6px] bg-soft2 text-[11px]">
                                                                             ⛺
                                                                         </span>
                                                                     )}
@@ -1147,7 +1156,7 @@ export default function ComboDetail({
 
                                 <div className="mt-3.5 flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-[12px] text-[#8a967a]">
+                                        <div className="text-[12px] text-muted">
                                             Tạm tính{' '}
                                             {days > 0 ? `(${days} ngày)` : ''}
                                         </div>
@@ -1178,8 +1187,8 @@ export default function ComboDetail({
                                                 canAdd ||
                                                 !hasRange ||
                                                 rentMode === null
-                                                    ? '#557A2B'
-                                                    : '#c4cfae',
+                                                    ? 'rgb(var(--c-grass))'
+                                                    : 'rgb(var(--c-line2))',
                                         }}
                                     >
                                         {rentMode === null
@@ -1316,10 +1325,12 @@ export default function ComboDetail({
                             >
                                 <path
                                     d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                    fill="#C97B36"
-                                    stroke="#C97B36"
                                     strokeWidth="1.5"
                                     strokeLinejoin="round"
+                                    style={{
+                                        fill: 'rgb(var(--c-campfire))',
+                                        stroke: 'rgb(var(--c-campfire))',
+                                    }}
                                 />
                                 <circle cx="12" cy="10" r="2.6" fill="#fff" />
                             </svg>
@@ -1354,7 +1365,7 @@ export default function ComboDetail({
                             </button>
                             <button
                                 onClick={() => setConflict(null)}
-                                className="h-[46px] rounded-control border border-cardBorder px-5 text-[14px] font-semibold text-pine transition hover:bg-[#f1f4ea]"
+                                className="h-[46px] rounded-control border border-cardBorder px-5 text-[14px] font-semibold text-pine transition hover:bg-soft2"
                             >
                                 Giữ giỏ hiện tại
                             </button>

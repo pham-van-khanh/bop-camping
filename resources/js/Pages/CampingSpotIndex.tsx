@@ -58,7 +58,7 @@ export default function CampingSpotIndex({ provinces, locations }: Props) {
                                 <h2 className="text-[20px] font-extrabold tracking-tight text-ink">
                                     {g.province}
                                 </h2>
-                                <span className="rounded-full bg-[#e7eed5] px-2.5 py-1 font-mono text-[11.5px] text-[#3a5a1f]">
+                                <span className="rounded-full bg-[#e7eed5] px-2.5 py-1 font-mono text-[11.5px] text-deep">
                                     {g.spots.length} điểm
                                 </span>
                             </div>

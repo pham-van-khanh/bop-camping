@@ -14,7 +14,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
                 {items.map((c, i) => (
                     <Fragment key={`${c.label}-${i}`}>
                         {i > 0 && (
-                            <li aria-hidden className="text-[#a3ad92]">
+                            <li aria-hidden className="text-muted2">
                                 /
                             </li>
                         )}

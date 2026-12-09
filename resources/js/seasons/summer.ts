@@ -1,0 +1,108 @@
+import type { SeasonTheme } from './types';
+
+/** 🌊 Mùa hè — biển, nắng vàng, tự do. Tươi sáng, năng động, tương phản cao. */
+export const summer: SeasonTheme = {
+    id: 'summer',
+    name: 'Mùa hè',
+    short: 'Hè',
+    en: 'Summer',
+    emoji: '🌊',
+    tagline: 'Biển xanh · nắng vàng',
+    preview:
+        'linear-gradient(170deg,#2fb3e3 0%,#8fdcf2 46%,#1293b8 47%,#34c1d6 70%,#f6e2b5 71%)',
+    months: [5, 6, 7],
+    palette: {
+        grass: '#0A7AA0',
+        grassLight: '#3CC8D8',
+        pine: '#0B3B5C',
+        moss: '#4A6F80',
+        ink: '#0C2231',
+        campfire: '#C9620C',
+        card: '#FFFFFF',
+        cardBorder: '#D5E9EF',
+        soft: '#E4F5F8',
+        soft2: '#F1FAFB',
+        muted: '#7A919B',
+        muted2: '#A1B5BD',
+        deep: '#075E7C',
+        line: '#C2DFE7',
+        line2: '#B3D5DE',
+        body: '#2E4A57',
+        tint: '#CBEFF3',
+        edge: '#BFE3EE',
+    },
+    surfaces: {
+        page: 'linear-gradient(180deg,#8fd8ee 0%,#c4ecf6 16%,#e8f8fa 40%,#fbf7ea 74%,#f7edd5 100%)',
+        pageColor: '#f4f6ee',
+        pageTop: '#8fd8ee',
+        header: 'rgba(240,251,253,.85)',
+        headerMenu: 'rgba(240,251,253,.97)',
+        footer: 'rgba(247,237,213,.75)',
+        stripe: 'linear-gradient(90deg,#0a7aa0,#3cc8d8,#ffd34d,#ff8a5c,#0a7aa0)',
+        ctaBg: 'linear-gradient(120deg,#0B3B5C,#0A7AA0 60%,#22a9c4)',
+        ctaText: '#d3f3f8',
+        cardHoverShadow: '0 22px 40px -20px rgba(10,122,160,.5)',
+        selection: '#ffe8a3',
+        selectionText: '#0c2231',
+    },
+    heading: {
+        weight: 800,
+        tracking: 'normal',
+    },
+    hero: {
+        eyebrow: 'Mùa hè · cắm trại biển',
+        titleLead: 'Nắng, gió, biển xanh,',
+        titleAccent: 'hè này đi đâu cũng được!',
+        subtitle:
+            'Dựng lều sát mép sóng, nướng BBQ lúc hoàng hôn, ngủ dưới trời sao. Đủ đồ cho cả nhóm, thuê theo ngày, trả tiền khi nhận.',
+        ctaPrimary: 'Xem đồ đi biển',
+        ctaHref: '/thiet-bi',
+        tone: 'dark',
+        scrim: 'linear-gradient(90deg,rgba(240,251,253,.82) 0%,rgba(240,251,253,.5) 40%,rgba(240,251,253,0) 66%)',
+        scrimMobile:
+            'linear-gradient(180deg,rgba(240,251,253,.8) 0%,rgba(240,251,253,.55) 55%,rgba(240,251,253,0) 80%)',
+        accentColor: '#E0602A',
+        glass: 'rgba(255,255,255,.66)',
+        glassBorder: 'rgba(10,122,160,.28)',
+    },
+    particles: {
+        kind: 'sparkle',
+        count: 18,
+        colors: ['#ffffff', '#fff3b0', '#c8f4fa'],
+    },
+    picks: {
+        title: 'Cắm trại biển, BBQ và trời sao',
+        intro: 'Ưu tiên lều thoáng chống nắng, bếp nướng cho buổi tối và đèn trại để chơi tới khuya.',
+        items: [
+            {
+                icon: 'tent',
+                label: 'Lều cắm trại',
+                note: 'Thoáng gió, chống nắng',
+                slug: 'leu-cam-trai',
+            },
+            {
+                icon: 'stove',
+                label: 'Bếp nấu ăn',
+                note: 'BBQ bên bờ biển',
+                slug: 'bep-nau-an',
+            },
+            {
+                icon: 'lamp',
+                label: 'Đèn chiếu sáng',
+                note: 'Chơi tới khuya',
+                slug: 'den-chieu-sang',
+            },
+            {
+                icon: 'chair',
+                label: 'Bàn ghế dã ngoại',
+                note: 'Ngồi ngắm hoàng hôn',
+                slug: 'ban-ghe-da-ngoai',
+            },
+        ],
+    },
+    cta: {
+        title: 'Biển đang gọi, xách đồ lên đường!',
+        text: 'Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.',
+        button: 'Chọn đồ đi biển',
+    },
+};

@@ -1,3 +1,4 @@
+import SeasonSwitcher from '@/Components/season/SeasonSwitcher';
 import FeedbackWidget from '@/Components/site/FeedbackWidget';
 import Footer from '@/Components/site/Footer';
 import Header from '@/Components/site/Header';
@@ -7,6 +8,7 @@ import Toast from '@/Components/site/Toast';
 import ZaloFloatButton from '@/Components/site/ZaloFloatButton';
 import { EVENTS, on } from '@/lib/bus';
 import { cartCount, getCart } from '@/lib/cart';
+import { SeasonProvider, useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useState } from 'react';
@@ -45,11 +47,11 @@ export function SeoTitle() {
 
 /**
  * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập
- * + chim, bướm, đom đóm bay khắp trang (SiteCreatures).
+ * + chim, bướm, đom đóm bay khắp trang (SiteCreatures) + nút đổi giao diện theo mùa (SeasonSwitcher).
  * Dùng làm persistent layout của Inertia để giỏ/toast/đăng nhập sống xuyên suốt điều hướng.
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
-    const { auth, impersonating } = usePage<PageProps>().props;
+    const { auth, impersonating, theme } = usePage<PageProps>().props;
     // Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures.
     const pageComponent = usePage().component;
     const [count, setCount] = useState(0);
@@ -65,17 +67,28 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     }, []);
 
     return (
-        <>
+        // SeasonProvider: giao diện theo mùa cho khu khách (chỉ đổi hiển thị, không đụng dữ liệu).
+        <SeasonProvider config={theme}>
             <SeoTitle />
             {impersonating && <ImpersonationBar name={impersonating.name} />}
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
             <Footer />
-            <SiteCreatures butterflies={pageComponent === 'Welcome'} />
+            <DefaultThemeCreatures butterflies={pageComponent === 'Welcome'} />
             <Toast />
             <LoginModal />
             <ZaloFloatButton />
             <FeedbackWidget />
-        </>
+            {theme?.show_floating_switcher && <SeasonSwitcher />}
+        </SeasonProvider>
     );
+}
+
+/**
+ * Chim/bướm/đom đóm chỉ bay ở giao diện "Mặc định". 4 mùa đã có hạt rơi riêng (hoa, lấp
+ * lánh, lá, tuyết) như bản demo — chủ shop chọn tắt chim/bướm ở 4 mùa (08/12/2026).
+ */
+function DefaultThemeCreatures({ butterflies }: { butterflies: boolean }) {
+    const { season } = useSeason();
+    return season ? null : <SiteCreatures butterflies={butterflies} />;
 }

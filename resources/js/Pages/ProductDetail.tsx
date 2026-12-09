@@ -610,7 +610,10 @@ export default function ProductDetail({
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[11px]"
                 style={{
-                    border: i === activeImg ? '2px solid #557A2B' : 'none',
+                    border:
+                        i === activeImg
+                            ? '2px solid rgb(var(--c-grass))'
+                            : 'none',
                 }}
             />
         </button>
@@ -623,7 +626,7 @@ export default function ProductDetail({
                 <div className="mb-2 font-mono text-[12px] font-bold tracking-[0.14em] text-campfire">
                     THÔNG SỐ
                 </div>
-                <dl className="divide-y divide-[#f1f4ea]">
+                <dl className="divide-y divide-soft2">
                     {product.specs!.map((row, i) => (
                         <div
                             key={i}
@@ -707,7 +710,7 @@ export default function ProductDetail({
                                 style={
                                     activeSlide.type === 'grad'
                                         ? { background: activeSlide.bg }
-                                        : { background: '#eef2e3' }
+                                        : { background: 'rgb(var(--c-soft))' }
                                 }
                             >
                                 {activeSlide.type === 'img' && (
@@ -822,7 +825,9 @@ export default function ProductDetail({
                                     background: lowStock
                                         ? '#f7e7da'
                                         : '#dceaf6',
-                                    color: lowStock ? '#C97B36' : '#2a6ea0',
+                                    color: lowStock
+                                        ? 'rgb(var(--c-campfire))'
+                                        : '#2a6ea0',
                                 }}
                             >
                                 {lowStock
@@ -840,10 +845,12 @@ export default function ProductDetail({
                                     >
                                         <path
                                             d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                            fill="#C97B36"
-                                            stroke="#C97B36"
                                             strokeWidth="1.5"
                                             strokeLinejoin="round"
+                                            style={{
+                                                fill: 'rgb(var(--c-campfire))',
+                                                stroke: 'rgb(var(--c-campfire))',
+                                            }}
                                         />
                                         <circle
                                             cx="12"
@@ -861,7 +868,7 @@ export default function ProductDetail({
                         <div className="mb-5 flex flex-wrap gap-2.5">
                             <div
                                 className="min-w-[140px] flex-1 rounded-[13px] px-4 py-3.5"
-                                style={{ background: '#eef2e3' }}
+                                style={{ background: 'rgb(var(--c-soft))' }}
                             >
                                 <div className="mb-1 text-[12px] text-moss">
                                     Giá thuê
@@ -870,7 +877,7 @@ export default function ProductDetail({
                                     <span className="font-mono text-[22px] font-bold text-grass">
                                         {money(product.price_per_day)}
                                     </span>
-                                    <span className="text-[13px] text-[#8a967a]">
+                                    <span className="text-[13px] text-muted">
                                         /ngày
                                     </span>
                                 </div>
@@ -975,10 +982,12 @@ export default function ProductDetail({
                                     >
                                         <path
                                             d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                            fill="#C97B36"
-                                            stroke="#C97B36"
                                             strokeWidth="1.5"
                                             strokeLinejoin="round"
+                                            style={{
+                                                fill: 'rgb(var(--c-campfire))',
+                                                stroke: 'rgb(var(--c-campfire))',
+                                            }}
                                         />
                                         <circle
                                             cx="12"
@@ -1098,7 +1107,7 @@ export default function ProductDetail({
                                                 />
                                             </svg>
                                             <span>
-                                                <span className="block text-[12px] text-[#8a967a]">
+                                                <span className="block text-[12px] text-muted">
                                                     {rentMode === 'session'
                                                         ? 'Ngày thuê (1 buổi)'
                                                         : 'Ngày thuê'}
@@ -1163,7 +1172,7 @@ export default function ProductDetail({
                                                     setCalOpen(false)
                                                 }
                                                 aria-label="Đóng"
-                                                className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#f1f4ea] text-[18px] text-pine transition hover:bg-[#e3e8d6]"
+                                                className="grid h-9 w-9 flex-none place-items-center rounded-full bg-soft2 text-[18px] text-pine transition hover:bg-cardBorder"
                                             >
                                                 ×
                                             </button>
@@ -1225,7 +1234,7 @@ export default function ProductDetail({
                             <div className="mt-4 rounded-[14px] border border-cardBorder bg-white p-4">
                                 <div className="mb-3 flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-[12px] text-[#8a967a]">
+                                        <div className="text-[12px] text-muted">
                                             Khoảng thuê
                                         </div>
                                         <div className="font-mono text-[15px] font-bold text-ink">
@@ -1243,7 +1252,7 @@ export default function ProductDetail({
                                                         Math.max(1, q - 1),
                                                     )
                                                 }
-                                                className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                                className="h-9 w-[34px] bg-soft2 text-[18px] text-grass"
                                             >
                                                 −
                                             </button>
@@ -1256,7 +1265,7 @@ export default function ProductDetail({
                                                         Math.min(qtyCap, q + 1),
                                                     )
                                                 }
-                                                className="h-9 w-[34px] bg-[#f1f4ea] text-[18px] text-grass"
+                                                className="h-9 w-[34px] bg-soft2 text-[18px] text-grass"
                                             >
                                                 +
                                             </button>
@@ -1273,7 +1282,8 @@ export default function ProductDetail({
                                         <div
                                             className="rounded-[10px] px-3 py-2 text-[13px] font-semibold"
                                             style={{
-                                                background: '#f1f4ea',
+                                                background:
+                                                    'rgb(var(--c-soft2))',
                                                 color: '#5a6b47',
                                             }}
                                         >
@@ -1300,8 +1310,9 @@ export default function ProductDetail({
                                                           color: '#8a5a1f',
                                                       }
                                                     : {
-                                                          background: '#dcebc4',
-                                                          color: '#3a5a1f',
+                                                          background:
+                                                              'rgb(var(--c-tint))',
+                                                          color: 'rgb(var(--c-deep))',
                                                       }
                                             }
                                         >
@@ -1314,7 +1325,7 @@ export default function ProductDetail({
                                 {/* Bậc giảm giá thuê dài ngày (bopcamping-e36e) — thuê càng lâu càng rẻ. */}
                                 {durationTiers.length > 0 &&
                                     rentMode !== 'session' && (
-                                        <div className="mt-3 rounded-[10px] border border-[#e3e8d6] bg-[#f7faf0] px-3 py-2">
+                                        <div className="mt-3 rounded-[10px] border border-cardBorder bg-[#f7faf0] px-3 py-2">
                                             <div className="mb-1 text-[12px] font-semibold text-pine">
                                                 🏕️ Thuê dài ngày càng giảm
                                             </div>
@@ -1344,7 +1355,7 @@ export default function ProductDetail({
 
                                 <div className="mt-3.5 flex items-center justify-between gap-3">
                                     <div>
-                                        <div className="text-[12px] text-[#8a967a]">
+                                        <div className="text-[12px] text-muted">
                                             Tạm tính{' '}
                                             {days > 0 ? `(${days} ngày)` : ''}
                                         </div>
@@ -1354,13 +1365,13 @@ export default function ProductDetail({
                                                 {money(subtotal)}
                                             </span>
                                             {effPct > 0 && days > 0 && (
-                                                <span className="rounded-full bg-[#dcebc4] px-2 py-0.5 text-[11px] font-bold text-[#3a5a1f]">
+                                                <span className="rounded-full bg-tint px-2 py-0.5 text-[11px] font-bold text-deep">
                                                     −{effPct}%
                                                 </span>
                                             )}
                                         </div>
                                         {effPct > 0 && days > 0 && (
-                                            <div className="font-mono text-[12px] text-[#8a967a] line-through">
+                                            <div className="font-mono text-[12px] text-muted line-through">
                                                 {money(grossSub)}
                                             </div>
                                         )}
@@ -1389,8 +1400,8 @@ export default function ProductDetail({
                                                 canAdd ||
                                                 !hasRange ||
                                                 rentMode === null
-                                                    ? '#557A2B'
-                                                    : '#c4cfae',
+                                                    ? 'rgb(var(--c-grass))'
+                                                    : 'rgb(var(--c-line2))',
                                         }}
                                     >
                                         {rentMode === null
@@ -1444,7 +1455,7 @@ export default function ProductDetail({
                                                 return (
                                                     <div
                                                         key={a.id}
-                                                        className={`flex flex-wrap items-center gap-2.5 px-3 py-2.5 ${i > 0 ? 'border-t border-[#f1f4ea]' : ''}`}
+                                                        className={`flex flex-wrap items-center gap-2.5 px-3 py-2.5 ${i > 0 ? 'border-t border-soft2' : ''}`}
                                                     >
                                                         <button
                                                             onClick={() =>
@@ -1521,7 +1532,7 @@ export default function ProductDetail({
                                                                     )
                                                                 }
                                                                 disabled={!on}
-                                                                className="h-7 w-[26px] bg-[#f1f4ea] text-[14px] text-grass"
+                                                                className="h-7 w-[26px] bg-soft2 text-[14px] text-grass"
                                                             >
                                                                 −
                                                             </button>
@@ -1539,7 +1550,7 @@ export default function ProductDetail({
                                                                     !on ||
                                                                     q >= cap
                                                                 }
-                                                                className="h-7 w-[26px] bg-[#f1f4ea] text-[14px] text-grass disabled:opacity-50"
+                                                                className="h-7 w-[26px] bg-soft2 text-[14px] text-grass disabled:opacity-50"
                                                             >
                                                                 +
                                                             </button>
@@ -1550,11 +1561,11 @@ export default function ProductDetail({
                                         </div>
 
                                         <div
-                                            className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#eef2e3] px-3 py-3"
+                                            className="flex flex-wrap items-center justify-between gap-2.5 border-t border-soft px-3 py-3"
                                             style={{ background: '#f8faf4' }}
                                         >
                                             <div>
-                                                <div className="text-[11.5px] text-[#8a967a]">
+                                                <div className="text-[11.5px] text-muted">
                                                     Phần thêm{' '}
                                                     {days > 0
                                                         ? `(${days} ngày)`
@@ -1566,7 +1577,7 @@ export default function ProductDetail({
                                                     ) : (
                                                         <>
                                                             {money(accPerDay)}
-                                                            <span className="font-sans text-[11px] font-normal text-[#8a967a]">
+                                                            <span className="font-sans text-[11px] font-normal text-muted">
                                                                 /ngày
                                                             </span>
                                                         </>
@@ -1594,8 +1605,8 @@ export default function ProductDetail({
                                                         end &&
                                                         selectedAccessories.length >
                                                             0
-                                                            ? '#557A2B'
-                                                            : '#c4cfae',
+                                                            ? 'rgb(var(--c-grass))'
+                                                            : 'rgb(var(--c-line2))',
                                                 }}
                                             >
                                                 {start && end
@@ -1759,10 +1770,12 @@ export default function ProductDetail({
                             >
                                 <path
                                     d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                    fill="#C97B36"
-                                    stroke="#C97B36"
                                     strokeWidth="1.5"
                                     strokeLinejoin="round"
+                                    style={{
+                                        fill: 'rgb(var(--c-campfire))',
+                                        stroke: 'rgb(var(--c-campfire))',
+                                    }}
                                 />
                                 <circle cx="12" cy="10" r="2.6" fill="#fff" />
                             </svg>
@@ -1816,7 +1829,7 @@ export default function ProductDetail({
                             </button>
                             <button
                                 onClick={() => setConflict(null)}
-                                className="h-[46px] rounded-control border border-cardBorder px-5 text-[14px] font-semibold text-pine transition hover:bg-[#f1f4ea]"
+                                className="h-[46px] rounded-control border border-cardBorder px-5 text-[14px] font-semibold text-pine transition hover:bg-soft2"
                             >
                                 Giữ giỏ hiện tại
                             </button>

@@ -7,7 +7,8 @@ import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 
 /** Nền be/đất cho combo chưa có ảnh — đồng bộ tông Naturehike của thẻ sản phẩm. */
-export const COMBO_GRAD = 'linear-gradient(150deg,#5c4033,#7f7a2b 55%,#557A2B)';
+export const COMBO_GRAD =
+    'linear-gradient(150deg,#5c4033,#7f7a2b 55%,rgb(var(--c-grass)))';
 
 /** Dữ liệu tối thiểu để vẽ thẻ combo (trang chủ + /combos dùng chung). */
 export type ComboCardData = {
@@ -129,7 +130,10 @@ export default function ComboCard({
                     {c.suitable_for && (
                         <span
                             className="mt-1.5 self-start rounded-pill px-2.5 py-1 text-[11.5px] font-semibold"
-                            style={{ background: '#e7eed5', color: '#3a5a1f' }}
+                            style={{
+                                background: '#e7eed5',
+                                color: 'rgb(var(--c-deep))',
+                            }}
                         >
                             Hợp cho {c.suitable_for} người
                         </span>
@@ -145,7 +149,7 @@ export default function ComboCard({
                                 </span>
                                 {/* Chỗ ngắt dòng cho "/ngày" — xem chú thích ở ProductCard. */}
                                 <wbr />
-                                <span className="font-sans text-[12px] font-normal text-[#8a967a]">
+                                <span className="font-sans text-[12px] font-normal text-muted">
                                     /ngày
                                 </span>
                             </div>

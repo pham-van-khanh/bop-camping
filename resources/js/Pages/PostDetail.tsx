@@ -108,7 +108,7 @@ export default function PostDetail({
                     <section
                         aria-labelledby="gear-heading"
                         className="rounded-[20px] p-5 sm:p-7"
-                        style={{ background: '#eef2e3' }}
+                        style={{ background: 'rgb(var(--c-soft))' }}
                     >
                         <div className="mb-1 font-mono text-[11.5px] font-bold tracking-[0.14em] text-campfire">
                             KHÔNG CẦN MUA — THUÊ THEO NGÀY
@@ -130,7 +130,7 @@ export default function PostDetail({
                 ) : (
                     <section
                         className="flex flex-col items-center gap-3 rounded-[20px] px-6 py-9 text-center"
-                        style={{ background: '#eef2e3' }}
+                        style={{ background: 'rgb(var(--c-soft))' }}
                     >
                         <h2 className="text-[20px] font-extrabold tracking-tight text-ink">
                             Sẵn sàng cho chuyến đi?

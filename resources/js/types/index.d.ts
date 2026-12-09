@@ -1,3 +1,4 @@
+import type { ThemeConfig } from '@/seasons/types';
 export interface User {
     id: number;
     name: string;
@@ -82,6 +83,8 @@ export type PageProps<
     };
     /** Khác null khi admin đang xem hộ tài khoản khách (bopcamping-bqsv). */
     impersonating?: { name: string | null } | null;
+    /** Giao diện theo mùa (SeasonThemeService) — trang admin: null. */
+    theme?: ThemeConfig | null;
     pending_reviews?: number | null;
     pending_orders?: number | null;
     pending_feedback?: number | null;

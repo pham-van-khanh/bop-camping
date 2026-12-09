@@ -113,8 +113,8 @@ export default function CampingSpotDetail({
                                         style={{
                                             outline:
                                                 i === idx
-                                                    ? '2px solid #557A2B'
-                                                    : '1px solid #E3E8D6',
+                                                    ? '2px solid rgb(var(--c-grass))'
+                                                    : '1px solid rgb(var(--c-card-border))',
                                         }}
                                     >
                                         {m.type === 'video' ? (
@@ -180,7 +180,7 @@ export default function CampingSpotDetail({
                             </Fact>
                         </dl>
                         {spot.description && (
-                            <p className="whitespace-pre-line text-[15.5px] leading-[1.7] text-[#3f4a32]">
+                            <p className="whitespace-pre-line text-[15.5px] leading-[1.7] text-body">
                                 {spot.description}
                             </p>
                         )}

@@ -284,7 +284,7 @@ export default function LoginModal() {
                                     />
                                     <path
                                         d="M12 10l-4 9h8l-4-9Z"
-                                        fill="#557A2B"
+                                        style={{ fill: 'rgb(var(--c-grass))' }}
                                     />
                                 </svg>
                             </span>
@@ -304,8 +304,8 @@ export default function LoginModal() {
                                     <div
                                         className="mb-[14px] flex items-center gap-2 rounded-[11px] px-3.5 py-2.5 text-[13px]"
                                         style={{
-                                            background: '#eef2e3',
-                                            color: '#3a5a1f',
+                                            background: 'rgb(var(--c-soft))',
+                                            color: 'rgb(var(--c-deep))',
                                         }}
                                     >
                                         <span>🎁</span>
@@ -447,8 +447,8 @@ export default function LoginModal() {
                                     style={{
                                         background:
                                             formValid && !processing
-                                                ? '#557A2B'
-                                                : '#c4cfae',
+                                                ? 'rgb(var(--c-grass))'
+                                                : 'rgb(var(--c-line2))',
                                     }}
                                 >
                                     {processing ? 'Đang xử lý…' : 'Tiếp tục'}
@@ -498,8 +498,8 @@ export default function LoginModal() {
                                     style={{
                                         background:
                                             codeValid && !processing
-                                                ? '#557A2B'
-                                                : '#c4cfae',
+                                                ? 'rgb(var(--c-grass))'
+                                                : 'rgb(var(--c-line2))',
                                     }}
                                 >
                                     {processing ? 'Đang xác thực…' : 'Xác nhận'}

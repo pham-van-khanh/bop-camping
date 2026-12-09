@@ -1,0 +1,108 @@
+import type { SeasonTheme } from './types';
+
+/** 🌸 Mùa xuân — đồng cỏ, hoa dại, nắng dịu. Nhẹ, thoáng, nhiều khoảng trắng. */
+export const spring: SeasonTheme = {
+    id: 'spring',
+    name: 'Mùa xuân',
+    short: 'Xuân',
+    en: 'Spring',
+    emoji: '🌸',
+    tagline: 'Đồng cỏ · hoa dại',
+    preview:
+        'linear-gradient(170deg,#bfe6f7 0%,#e6f6ef 52%,#a7d590 53%,#6db257 100%)',
+    months: [2, 3, 4],
+    palette: {
+        grass: '#3E7F3A',
+        grassLight: '#8CC56B',
+        pine: '#24452B',
+        moss: '#5B7560',
+        ink: '#1C2B1F',
+        campfire: '#C2507A',
+        card: '#FFFEFA',
+        cardBorder: '#E3EDDA',
+        soft: '#EDF6E6',
+        soft2: '#F4F9EF',
+        muted: '#83937E',
+        muted2: '#A6B5A0',
+        deep: '#2E6A31',
+        line: '#CFE1C5',
+        line2: '#C0D6B4',
+        body: '#3B4D3E',
+        tint: '#DCEFCF',
+        edge: '#D6EACB',
+    },
+    surfaces: {
+        page: 'linear-gradient(180deg,#e4f5ea 0%,#eff8ec 22%,#f8f9f1 52%,#fdf4f3 82%,#fcefef 100%)',
+        pageColor: '#f6f8f0',
+        pageTop: '#e4f5ea',
+        header: 'rgba(250,253,246,.85)',
+        headerMenu: 'rgba(250,253,246,.97)',
+        footer: 'rgba(233,245,228,.7)',
+        stripe: 'linear-gradient(90deg,#8cc56b,#f3a9c0,#fde29a,#8cc56b)',
+        ctaBg: 'linear-gradient(120deg,#24452B,#2E6A31 55%,#3E7F3A)',
+        ctaText: '#d9efcf',
+        cardHoverShadow: '0 22px 40px -22px rgba(62,127,58,.45)',
+        selection: '#f8d3df',
+        selectionText: '#4a1d2c',
+    },
+    heading: {
+        weight: 800,
+        tracking: 'normal',
+    },
+    hero: {
+        eyebrow: 'Mùa xuân · cắm trại đồng cỏ',
+        titleLead: 'Thiên nhiên thức giấc,',
+        titleAccent: 'mình đi trại thôi.',
+        subtitle:
+            'Gió mát, cỏ non, hoa dại nở khắp đồi. Thuê trọn bộ lều, thảm, ghế dã ngoại cho một ngày thư thả, tụi mình giao tận nơi, trả tiền khi nhận.',
+        ctaPrimary: 'Xem đồ picnic mùa xuân',
+        ctaHref: '/thiet-bi',
+        tone: 'dark',
+        scrim: 'linear-gradient(90deg,rgba(250,253,246,.86) 0%,rgba(250,253,246,.62) 38%,rgba(250,253,246,0) 66%)',
+        scrimMobile:
+            'linear-gradient(180deg,rgba(250,253,246,.8) 0%,rgba(250,253,246,.55) 55%,rgba(250,253,246,0) 80%)',
+        accentColor: '#C2507A',
+        glass: 'rgba(255,255,255,.62)',
+        glassBorder: 'rgba(62,127,58,.28)',
+    },
+    particles: {
+        kind: 'petal',
+        count: 22,
+        colors: ['#f7c6d4', '#f3a9c0', '#ffffff', '#fde2ea'],
+    },
+    picks: {
+        title: 'Picnic nhẹ nhàng giữa đồng cỏ',
+        intro: 'Thời tiết dễ chịu nhất năm: chỉ cần lều thoáng, bàn ghế gấp gọn và một bếp nhỏ pha trà.',
+        items: [
+            {
+                icon: 'tent',
+                label: 'Lều cắm trại',
+                note: 'Lều thoáng 2–4 người',
+                slug: 'leu-cam-trai',
+            },
+            {
+                icon: 'chair',
+                label: 'Bàn ghế dã ngoại',
+                note: 'Gấp gọn, mang đi picnic',
+                slug: 'ban-ghe-da-ngoai',
+            },
+            {
+                icon: 'stove',
+                label: 'Bếp nấu ăn',
+                note: 'Pha trà, nấu mì sáng',
+                slug: 'bep-nau-an',
+            },
+            {
+                icon: 'pack',
+                label: 'Balo & túi',
+                note: 'Đi nhẹ, đủ đồ',
+                slug: 'ba-lo-tui',
+            },
+        ],
+    },
+    cta: {
+        title: 'Xuân này, đi trại cuối tuần nhé?',
+        text: 'Chọn đồ hôm nay, nhận đồ cuối tuần. Giao nhận nội thành miễn phí cho đơn từ 300.000đ.',
+        button: 'Bắt đầu chọn đồ',
+    },
+};

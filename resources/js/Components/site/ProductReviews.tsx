@@ -58,7 +58,7 @@ function Stars({
                             fontSize: size,
                             lineHeight: 1,
                             cursor: onPick ? 'pointer' : 'default',
-                            color: on ? '#C97B36' : '#d8dcc8',
+                            color: on ? 'rgb(var(--c-campfire))' : '#d8dcc8',
                         }}
                     >
                         {STAR}
@@ -96,7 +96,7 @@ export default function ProductReviews({
             {/* ===== Carousel hiển thị ===== */}
             <div
                 className="rounded-card bg-card p-5"
-                style={{ border: '1px solid #E3E8D6' }}
+                style={{ border: '1px solid rgb(var(--c-card-border))' }}
                 onMouseEnter={() => setPaused(true)}
                 onMouseLeave={() => setPaused(false)}
             >
@@ -123,7 +123,7 @@ export default function ProductReviews({
                 ) : (
                     <>
                         <div className="relative">
-                            <span className="absolute -top-2 left-0 font-mono text-[44px] leading-none text-[#eef2e3]">
+                            <span className="absolute -top-2 left-0 font-mono text-[44px] leading-none text-soft">
                                 “
                             </span>
                             <div className="pl-2 pt-5">
@@ -150,7 +150,10 @@ export default function ProductReviews({
                                     <div className="flex items-center gap-2.5">
                                         <span
                                             className="grid h-10 w-10 place-items-center rounded-full font-bold text-white"
-                                            style={{ background: '#C97B36' }}
+                                            style={{
+                                                background:
+                                                    'rgb(var(--c-campfire))',
+                                            }}
                                         >
                                             {initial(cur.reviewer_name)}
                                         </span>
@@ -186,8 +189,8 @@ export default function ProductReviews({
                                                 width: i === idx ? 20 : 8,
                                                 background:
                                                     i === idx
-                                                        ? '#557A2B'
-                                                        : '#cdd6b6',
+                                                        ? 'rgb(var(--c-grass))'
+                                                        : 'rgb(var(--c-line))',
                                             }}
                                         />
                                     ))}
@@ -299,7 +302,10 @@ function ReviewForm({
         return (
             <div
                 className="rounded-card p-5"
-                style={{ background: '#dcebc4', color: '#3a5a1f' }}
+                style={{
+                    background: 'rgb(var(--c-tint))',
+                    color: 'rgb(var(--c-deep))',
+                }}
             >
                 <div className="text-[15px] font-bold">Cảm ơn bạn! 🎉</div>
                 <p className="mt-1 text-[13.5px]">
@@ -318,7 +324,7 @@ function ReviewForm({
     return (
         <div
             className="rounded-card bg-card p-5"
-            style={{ border: '1px solid #E3E8D6' }}
+            style={{ border: '1px solid rgb(var(--c-card-border))' }}
         >
             <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-[16px] font-bold text-ink">
@@ -434,8 +440,8 @@ function ReviewForm({
                                 !processing &&
                                 data.rating &&
                                 (isLoggedIn || data.reviewer_name.trim())
-                                    ? '#557A2B'
-                                    : '#c4cfae',
+                                    ? 'rgb(var(--c-grass))'
+                                    : 'rgb(var(--c-line2))',
                         }}
                     >
                         {processing ? 'Đang gửi…' : 'Gửi đánh giá'}
@@ -485,7 +491,8 @@ function ReviewModalView({
                 <div
                     className="relative h-[120px]"
                     style={{
-                        background: 'linear-gradient(120deg,#2C3D22,#557A2B)',
+                        background:
+                            'linear-gradient(120deg,rgb(var(--c-pine)),rgb(var(--c-grass)))',
                     }}
                 >
                     <div className="absolute inset-0 grid place-items-center font-mono text-[13px] tracking-[0.1em] text-white/80">
@@ -503,7 +510,7 @@ function ReviewModalView({
                     <div className="flex items-center gap-2.5">
                         <span
                             className="grid h-12 w-12 place-items-center rounded-full text-[18px] font-bold text-white"
-                            style={{ background: '#C97B36' }}
+                            style={{ background: 'rgb(var(--c-campfire))' }}
                         >
                             {initial(review.reviewer_name)}
                         </span>

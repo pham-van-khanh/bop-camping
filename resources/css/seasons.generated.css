@@ -1,0 +1,142 @@
+/* FILE SINH TỰ ĐỘNG từ resources/js/seasons/*.ts — KHÔNG sửa tay.
+ * Sửa màu ở file mùa rồi chạy: npm run seasons:css */
+
+html[data-season="spring"] {
+    --c-grass:62 127 58;
+    --c-grass-light:140 197 107;
+    --c-pine:36 69 43;
+    --c-moss:91 117 96;
+    --c-ink:28 43 31;
+    --c-campfire:194 80 122;
+    --c-card:255 254 250;
+    --c-card-border:227 237 218;
+    --c-soft:237 246 230;
+    --c-soft2:244 249 239;
+    --c-muted:131 147 126;
+    --c-muted2:166 181 160;
+    --c-deep:46 106 49;
+    --c-line:207 225 197;
+    --c-line2:192 214 180;
+    --c-body:59 77 62;
+    --c-tint:220 239 207;
+    --c-edge:214 234 203;
+    --page-bg:linear-gradient(180deg,#e4f5ea 0%,#eff8ec 22%,#f8f9f1 52%,#fdf4f3 82%,#fcefef 100%);
+    --page-color:#f6f8f0;
+    --page-top:#e4f5ea;
+    --header-bg:rgba(250,253,246,.85);
+    --header-menu-bg:rgba(250,253,246,.97);
+    --footer-bg:rgba(233,245,228,.7);
+    --season-stripe:linear-gradient(90deg,#8cc56b,#f3a9c0,#fde29a,#8cc56b);
+    --cta-bg:linear-gradient(120deg,#24452B,#2E6A31 55%,#3E7F3A);
+    --cta-text:#d9efcf;
+    --shadow-card-hover:0 22px 40px -22px rgba(62,127,58,.45);
+    --selection-bg:#f8d3df;
+    --selection-text:#4a1d2c;
+    --display-weight:800;
+    --display-tracking:normal;
+}
+
+html[data-season="summer"] {
+    --c-grass:10 122 160;
+    --c-grass-light:60 200 216;
+    --c-pine:11 59 92;
+    --c-moss:74 111 128;
+    --c-ink:12 34 49;
+    --c-campfire:201 98 12;
+    --c-card:255 255 255;
+    --c-card-border:213 233 239;
+    --c-soft:228 245 248;
+    --c-soft2:241 250 251;
+    --c-muted:122 145 155;
+    --c-muted2:161 181 189;
+    --c-deep:7 94 124;
+    --c-line:194 223 231;
+    --c-line2:179 213 222;
+    --c-body:46 74 87;
+    --c-tint:203 239 243;
+    --c-edge:191 227 238;
+    --page-bg:linear-gradient(180deg,#8fd8ee 0%,#c4ecf6 16%,#e8f8fa 40%,#fbf7ea 74%,#f7edd5 100%);
+    --page-color:#f4f6ee;
+    --page-top:#8fd8ee;
+    --header-bg:rgba(240,251,253,.85);
+    --header-menu-bg:rgba(240,251,253,.97);
+    --footer-bg:rgba(247,237,213,.75);
+    --season-stripe:linear-gradient(90deg,#0a7aa0,#3cc8d8,#ffd34d,#ff8a5c,#0a7aa0);
+    --cta-bg:linear-gradient(120deg,#0B3B5C,#0A7AA0 60%,#22a9c4);
+    --cta-text:#d3f3f8;
+    --shadow-card-hover:0 22px 40px -20px rgba(10,122,160,.5);
+    --selection-bg:#ffe8a3;
+    --selection-text:#0c2231;
+    --display-weight:800;
+    --display-tracking:normal;
+}
+
+html[data-season="autumn"] {
+    --c-grass:168 74 23;
+    --c-grass-light:229 154 75;
+    --c-pine:58 40 23;
+    --c-moss:110 99 71;
+    --c-ink:42 29 16;
+    --c-campfire:94 122 46;
+    --c-card:255 250 242;
+    --c-card-border:234 219 196;
+    --c-soft:245 234 217;
+    --c-soft2:250 243 231;
+    --c-muted:148 126 100;
+    --c-muted2:182 161 134;
+    --c-deep:122 58 20;
+    --c-line:223 203 173;
+    --c-line2:212 189 153;
+    --c-body:74 58 40;
+    --c-tint:243 220 188;
+    --c-edge:228 205 170;
+    --page-bg:linear-gradient(180deg,#f4d2a6 0%,#f6e2c6 20%,#f7eedf 52%,#f1e7d5 100%);
+    --page-color:#f4ead9;
+    --page-top:#f4d2a6;
+    --header-bg:rgba(251,243,230,.85);
+    --header-menu-bg:rgba(251,243,230,.97);
+    --footer-bg:rgba(236,220,193,.7);
+    --season-stripe:linear-gradient(90deg,#7a3a14,#c4651f,#e3a13a,#5e7a2e,#7a3a14);
+    --cta-bg:linear-gradient(120deg,#3A2817,#6b3a19 55%,#A84A17);
+    --cta-text:#f5dcbc;
+    --shadow-card-hover:0 22px 40px -20px rgba(122,58,20,.5);
+    --selection-bg:#f3d39a;
+    --selection-text:#2a1d10;
+    --display-weight:800;
+    --display-tracking:normal;
+}
+
+html[data-season="winter"] {
+    --c-grass:154 58 37;
+    --c-grass-light:242 166 90;
+    --c-pine:43 29 23;
+    --c-moss:122 102 86;
+    --c-ink:36 24 18;
+    --c-campfire:194 98 27;
+    --c-card:255 251 245;
+    --c-card-border:233 220 203;
+    --c-soft:244 234 223;
+    --c-soft2:249 243 235;
+    --c-muted:148 127 110;
+    --c-muted2:181 164 148;
+    --c-deep:126 47 30;
+    --c-line:220 201 180;
+    --c-line2:207 186 162;
+    --c-body:74 57 45;
+    --c-tint:242 221 201;
+    --c-edge:226 208 188;
+    --page-bg:linear-gradient(180deg,#e7dbcf 0%,#f1e8de 22%,#f8f2ea 55%,#f2e6d8 100%);
+    --page-color:#f5ede3;
+    --page-top:#e7dbcf;
+    --header-bg:rgba(252,246,238,.86);
+    --header-menu-bg:rgba(252,246,238,.97);
+    --footer-bg:rgba(43,29,23,.06);
+    --season-stripe:linear-gradient(90deg,#7e2f1e,#c2621b,#f2a65a,#ffd58a,#c2621b,#7e2f1e);
+    --cta-bg:radial-gradient(120% 140% at 85% 0%,#7e2f1e 0%,#4a2a1e 45%,#2B1D17 100%);
+    --cta-text:#f2dcc6;
+    --shadow-card-hover:0 0 0 1px rgba(242,166,90,.35),0 24px 46px -18px rgba(194,98,27,.55);
+    --selection-bg:#f6d2a8;
+    --selection-text:#241812;
+    --display-weight:800;
+    --display-tracking:normal;
+}
