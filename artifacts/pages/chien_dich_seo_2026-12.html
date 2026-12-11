@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiến dịch SEO đợt 3 — BỐP CAMPING</title>
+<meta name="claude:search" content="Kế hoạch chiến dịch SEO cho một shop cho thuê đồ cắm trại: từ khoá nào lên trang 1 được, trang đích cho từng từ khoá, bốn luồng việc và lịch 12 tuần. Có bản đồ đường mòn xếp từ khoá từ dễ tới khó, bảng lỗ hổng đo trên website, KPI và câu hỏi cho chủ shop. Giống một bản kế hoạch marketing kiêm lộ trình SEO địa phương.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: kế hoạch làm việc cho chủ shop — kết luận trước, thẳng thắn về từ khoá khó.
+   IDEA: tấm bản đồ đường mòn của dân phượt — từ khoá là các trạm, càng xa càng dốc.
+   PICTURE: đường mòn SVG từ trạm Vinh (dễ) tới đỉnh "camping" (không khả thi), có mốc thời gian.
+   COLOUR/TYPE: be cát + xanh rêu đậm + cam đất làm điểm nhấn; Be Vietnam Pro.
+   LAYOUT: một cột đọc 1040px, hàng mục lục cuộn ngang, bảng xếp chồng trên điện thoại. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ede1,#17150f);--paper:light-dark(#fbf8f1,#201d15);--sunk:light-dark(#e9e1d0,#2a261c);
+--line:light-dark(#d8ccb4,#3a3427);--ink:light-dark(#22261a,#ece6d6);--muted:light-dark(#62604f,#b2ab97);
+--moss:light-dark(#3d5a2a,#9cc27a);--clay:light-dark(#b4561f,#ee9a5c);--clay-bg:light-dark(#f6e2d2,#3a2516);
+--ok:light-dark(#3d6f27,#9cd27a);--ok-bg:light-dark(#e1ecd3,#22301a);--mid:light-dark(#8a6a12,#e7c25c);--mid-bg:light-dark(#f3e8c6,#352c12);
+--no:light-dark(#9a2f24,#f08b7e);--no-bg:light-dark(#f4dcd6,#3a1d19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h1,h2,h3{margin:0;line-height:1.12;text-wrap:balance;color:var(--moss)}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:14px}
+h3{font-size:18px;font-weight:700;margin:18px 0 8px;color:var(--ink)}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--moss)}
+.lede{font-size:17px;color:var(--muted);max-width:64ch;margin-top:14px}
+.hero{background:var(--paper);border-bottom:1px solid var(--line)}
+.fig{position:relative;min-height:360px;margin-top:22px;background:var(--bg);border-radius:14px;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+nav.toc{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.scroll{overflow-x:auto;display:flex;gap:8px;scrollbar-width:none}.scroll a{flex:none}
+nav.toc a{text-decoration:none;font-size:14px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 13px;min-height:36px;display:inline-flex;align-items:center}
+nav.toc a:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+html{scroll-padding-top:72px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:22px}
+.v{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.v b{display:block;font-size:15px;margin-bottom:4px}
+.v span{font-size:14.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--sunk);font-size:13.5px;font-weight:700;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+code{font-size:.88em;background:var(--sunk);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.t-ok{background:var(--ok-bg);color:var(--ok)}.t-mid{background:var(--mid-bg);color:var(--mid)}.t-no{background:var(--no-bg);color:var(--no)}.t-new{background:var(--clay-bg);color:var(--clay)}
+.note{background:var(--clay-bg);border-left:4px solid var(--clay);padding:12px 16px;border-radius:8px;margin:14px 0;max-width:none}
+.streams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.s{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.s h3{margin-top:0;color:var(--moss)}
+.s .who{font-size:13.5px;color:var(--clay);font-weight:700;margin-bottom:8px}
+.s ol,.s ul{margin:0;padding-left:20px}.s li{margin-bottom:7px;font-size:15px}
+.qs{counter-reset:q;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.qs li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px 16px 13px 52px;position:relative}
+.qs li::before{counter-increment:q;content:counter(q);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--moss);color:var(--paper);font-weight:800;font-size:14px;display:grid;place-items:center}
+footer{color:var(--muted);font-size:14px}
+.nowrap{white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <h1>Đánh Vinh trước, rồi Hà Nội. Mỗi từ khoá một trang đích riêng.</h1>
+  <p class="lede">Chiến dịch SEO đợt 3 của BỐP CAMPING (12/2026). Nền kỹ thuật đã tốt sau hai đợt trước. Website vẫn chưa lên trang 1 vì <b>chưa có trang nào nhắm thẳng "thuê lều cắm trại"</b>, trang chủ không chứa từ khoá chính, và shop chưa có Google Business Profile.</p>
+  <div class="fig" id="trail" role="img" aria-label="Đường mòn từ khoá: Vinh và Nghệ An dễ nhất trong 1 đến 3 tháng, Hà Nội trung bình 3 đến 6 tháng, thuê lều cắm trại không kèm địa danh trung bình, camping đứng một mình không khả thi."><svg id="tsvg"></svg></div>
+  <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Lên trang 1 được nhanh</span><span><i class="dot" style="background:var(--mid)"></i>Được, cần 3–6 tháng</span><span><i class="dot" style="background:var(--no)"></i>Không thực tế cho trang cho thuê</span></div>
+  <div class="verdict">
+    <div class="v"><b>Google tự lọc theo vị trí</b><span>Người ở Hà Nội gõ "thuê lều cắm trại" sẽ thấy shop Hà Nội. Thắng bản có địa danh là thắng luôn với chính khách của shop.</span></div>
+    <div class="v"><b>"camping" đứng một mình: không đặt KPI</b><span>Kết quả cho từ này là Wikipedia, Decathlon và danh sách địa điểm, không phải shop. Chỉ kéo khách bằng bài Cẩm nang.</span></div>
+    <div class="v"><b>Đòn bẩy lớn nhất nằm ngoài code</b><span>Google Business Profile ở Vinh, cộng đánh giá Google thật từ khách.</span></div>
+  </div>
+</div></header>
+
+<nav class="toc" aria-label="Mục lục"><div class="scroll">
+  <a href="#gaps">Lỗ hổng đo được</a><a href="#map">Từ khoá → trang</a><a href="#streams">4 luồng việc</a><a href="#weeks">Lịch 12 tuần</a><a href="#kpi">KPI</a><a href="#agents">Agent</a><a href="#ask">Cần anh/chị trả lời</a>
+</div></nav>
+
+<main>
+<section class="band" id="gaps"><div class="wrap">
+  <h2>Website đã chuẩn kỹ thuật nhưng chưa nhắm đúng từ khoá</h2>
+  <p>Đo trên production ngày 11/12/2026, bằng curl và Chrome DevTools trên cả 57 URL trong sitemap. SSR đã render đủ nội dung và Lighthouse SEO đạt 100. Những gì còn thiếu:</p>
+  <table class="stack"><thead><tr><th>#</th><th>Lỗ hổng</th><th>Bằng chứng</th></tr></thead><tbody id="gapRows"></tbody></table>
+  <p class="note">⚠️ Phần đối thủ là <b>ước lượng</b>: công cụ không đọc được trực tiếp Google Việt Nam. Đối thủ đáng chú ý là <b>Lều Phọt</b> (có cả Hà Nội và Vinh), ChillCamp, Hà Nội Camp, TigoCamp. Ở Vinh gần như không có website cho thuê riêng, trang 1 toàn bài "Top địa chỉ" và Facebook. Cần anh/chị tự search trên điện thoại ở Vinh và Hà Nội để đối chiếu.</p>
+</div></section>
+
+<section class="band" id="map" style="background:var(--paper)"><div class="wrap">
+  <h2>Mỗi từ khoá chính có đúng một trang đích</h2>
+  <p>Hai trang của mình cùng nhắm một từ khoá sẽ tự giành chỗ của nhau. Bảng dưới chốt mỗi từ khoá về một trang.</p>
+  <table class="stack"><thead><tr><th>Từ khoá</th><th>Trang đích</th><th>Khả năng</th><th>Việc</th></tr></thead><tbody id="mapRows"></tbody></table>
+</div></section>
+
+<section class="band" id="streams"><div class="wrap">
+  <h2>Bốn luồng việc chạy song song</h2>
+  <div class="streams">
+    <div class="s"><h3>A — Code on-page</h3><div class="who">Claude làm · 1–2 tuần · mỗi việc một nhánh, có test</div><ol id="streamA"></ol></div>
+    <div class="s"><h3>B — Google Business Profile &amp; đánh giá</h3><div class="who">Chủ shop làm · đòn bẩy lớn nhất cho tìm kiếm địa phương</div><ol>
+      <li>Tạo và xác minh GBP cho <b>cơ sở Vinh</b> (cả Hà Nội nếu có địa chỉ nhận đồ thật). Phần website trỏ về trang khu vực, không trỏ trang chủ.</li>
+      <li>Tên, địa chỉ, SĐT (NAP) giống hệt nhau trên web, GBP, Facebook, Zalo.</li>
+      <li>Đăng 20+ ảnh thật, mỗi tuần 1 bài GBP.</li>
+      <li>Sau mỗi đơn, gửi link xin đánh giá Google (gắn thêm nút vào luồng review-invite sẵn có). Mục tiêu 30 đánh giá trong 3 tháng. Không đổi quà lấy 5 sao.</li></ol></div>
+    <div class="s"><h3>C — Nội dung</h3><div class="who">Claude soạn nháp · chủ shop duyệt và thêm ảnh thật</div><ul>
+      <li>Bài dài cho <code>/thue-leu-cam-trai</code>: chọn lều 2/4/6 người, lều tự bung hay lều dựng, giao nhận, cọc, FAQ.</li>
+      <li>Duyệt và đăng <b>7 bài nháp</b> còn lại (đã nạp 20 bài, mới đăng 13).</li>
+      <li>4 điểm cắm trại <b>Nghệ An</b>: Cửa Lò, Bãi Lữ, đảo Lan Châu, Khe Kèm…</li>
+      <li>Mỗi tuần 2 bài Cẩm nang, mỗi bài link về một trang bán: bảng giá thuê lều 2026, thuê lều đi biển Cửa Lò, cọc thuê đồ bao nhiêu, cắm trại Tết 2027…</li></ul></div>
+    <div class="s"><h3>D — Uy tín ngoài site</h3><div class="who">Chủ shop gửi · Claude soạn thư</div><ul>
+      <li>Xin được đưa vào các bài "Top địa chỉ thuê lều Vinh / Nghệ An" đang ở trang 1: toplist.vn, mytour, tripi, checkinnghean…</li>
+      <li>Hợp tác với khu cắm trại, homestay, CLB phượt: link qua lại và mã giảm giá riêng.</li>
+      <li>Facebook page, Zalo OA, danh bạ địa phương có link website.</li>
+      <li>🚫 Không mua backlink, không lập trang vệ tinh. Bị Google phạt là mất hết.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="weeks" style="background:var(--paper)"><div class="wrap">
+  <h2>Lịch 12 tuần</h2>
+  <div class="scroll" style="display:block"><table><thead><tr><th class="nowrap">Tuần</th><th>Code (A)</th><th>GBP &amp; đánh giá (B)</th><th>Nội dung (C)</th><th>Ngoài site (D)</th></tr></thead><tbody id="weekRows"></tbody></table></div>
+</div></section>
+
+<section class="band" id="kpi"><div class="wrap">
+  <h2>Đo bằng Search Console, mỗi tuần một lần</h2>
+  <p>Vị trí lấy từ Google Search Console (Hiệu suất → lọc theo truy vấn). Đơn từ Google đo bằng nguồn <code>google / organic</code>, admin đã có cột nguồn đơn. Thay đổi SEO cần 4–12 tuần mới thấy trên Google, không có cách hợp lệ nào lên trang 1 trong vài ngày.</p>
+  <table class="stack"><thead><tr><th>Mốc</th><th>Mục tiêu</th></tr></thead><tbody id="kpiRows"></tbody></table>
+</div></section>
+
+<section class="band" id="agents" style="background:var(--paper)"><div class="wrap">
+  <h2>Agent nào làm việc gì</h2>
+  <table class="stack"><thead><tr><th>Việc</th><th>Agent / skill</th></tr></thead><tbody id="agentRows"></tbody></table>
+  <p style="margin-top:14px">Toàn bộ việc đã có trong Beads: epic <code>bopcamping-kffr</code>, từ <code>.1</code> đến <code>.10</code>. Mỗi việc làm trên một nhánh feature riêng. <b>Chỉ deploy lên staging hay production khi anh/chị bảo.</b></p>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap">
+  <h2>Cần anh/chị trả lời trước khi bắt đầu</h2>
+  <ol class="qs">
+    <li>Shop <b>đã có Google Business Profile</b> chưa, ở Vinh và Hà Nội? Cả hai nơi có <b>địa chỉ thật</b> cho khách đến nhận đồ không?</li>
+    <li>Ai đang giữ quyền <b>Google Search Console</b> của bopcamping.com? Cần quyền này để đo vị trí và kiểm tra index.</li>
+    <li>Đồng ý đổi <b>h1 trang chủ</b> sang câu có từ khoá không? Câu "Mang cả khu trại đi bất cứ đâu" vẫn giữ, chuyển xuống làm phụ đề.</li>
+    <li>Có <b>ảnh thật các điểm cắm trại ở Nghệ An</b> không, để làm trang điểm cắm trại?</li>
+  </ol>
+  <footer style="margin-top:28px">Bản gốc: <code>artifacts/plan_seo_campaign_2026-12.md</code>, nhánh <code>feature/seo-campaign-2026-12</code>. Đo ngày 11/12/2026.</footer>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const gaps=[
+['G1','Không có trang đích cho "thuê lều cắm trại"','Chỉ có `/thiet-bi?cat=leu-cam-trai`: 149 chữ, không có đoạn giới thiệu, không h2, không FAQ, 2 sản phẩm, trang chủ không link tới'],
+['G2','Trang chủ không chứa từ khoá chính','Title ghi "thuê thiết bị", h1 là "Mang cả khu trại đi bất cứ đâu.", cụm "thuê lều" xuất hiện 0 lần'],
+['G3','Cụm "thuê đồ camping" không có ở đâu cả','0 lần trên mọi trang đã đo'],
+['G4','Vinh bị chìm','Trang `/thue-do-cam-trai/nghe-an` không có chữ "Vinh" trong title/h1, không có điểm cắm trại Nghệ An nào; `/thue-do-cam-trai/vinh` trả 404'],
+['G5','`/thue-do-cam-trai` trả 404','Đúng URL chứa từ khoá chính mà đang bỏ trống'],
+['G6','Trang danh mục và combo quá ít chữ','Chỉ 127–214 chữ; trang 2 của danh mục canonical về `/thiet-bi`; `?cat=den` thiếu trong sitemap'],
+['G7','Cẩm nang chưa đẩy khách sang trang bán','Trang chủ và trang khu vực không link bài nào; chưa có bài nào nhắm "thuê lều"'],
+['G8','Schema chưa gắn Google Business Profile','LocalBusiness thiếu `sameAs` và `geo`; `priceRange` gõ cứng'],
+['G9','Trang sản phẩm chậm trên mobile','LCP 5,6 s: ảnh 1500px tải thẳng từ S3, thừa khoảng 546 kB (trang chủ 1,8 s, ổn)'],
+['G10','Chưa chắc Google đã index tên thương hiệu','Tìm "bốp camping" bằng công cụ khác không ra website, cần kiểm lại trong Search Console']];
+document.getElementById('gapRows').innerHTML=gaps.map(r=>`<tr><td class="nowrap"><b>${r[0]}</b></td><td>${code(r[1])}</td><td>${code(r[2])}</td></tr>`).join('');
+const T={ok:['t-ok','Nhanh'],mid:['t-mid','3–6 tháng'],no:['t-no','Không KPI']};
+const map=[
+['thuê đồ cắm trại Vinh, Nghệ An, Cửa Lò','`/thue-do-cam-trai/nghe-an` (+ `/vinh` 301)','ok','Sửa: thêm Vinh vào title/h1, mục thuê lều, FAQ'],
+['thuê đồ cắm trại Hà Nội','`/thue-do-cam-trai/ha-noi`','mid','Có sẵn, thêm phần lều và FAQ'],
+['thuê lều cắm trại, thuê lều camping, cho thuê lều','`/thue-leu-cam-trai`','mid','Trang mới, `?cat=` chuyển 301 sang'],
+['thuê đồ cắm trại, thuê đồ camping','`/` trang chủ','mid','Sửa title, h1 và đoạn mở đầu'],
+['thuê đồ cắm trại (hub mọi khu vực)','`/thue-do-cam-trai`','mid','Trang mới (hiện đang 404)'],
+['bảng giá thuê đồ cắm trại 2026','`/bang-gia-thue-do-cam-trai`','ok','Trang mới, giá lấy từ DB'],
+['thuê bếp nướng, bàn ghế, tăng bạt, nệm hơi','`/thue-<danh-muc>`','ok','Chuyển từ `?cat=` sang URL sạch'],
+['combo cắm trại, combo 4 người','`/combos`','ok','Thêm nội dung cho trang'],
+['camping, cắm trại, địa điểm cắm trại','`/cam-nang/*`, `/diem-cam-trai/*`','no','Viết bài, link về trang bán']];
+document.getElementById('mapRows').innerHTML=map.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${code(r[1])}</td><td><span class="tag ${T[r[2]][0]}">${T[r[2]][1]}</span></td><td>${code(r[3])}</td></tr>`).join('');
+const A=[
+['A3','Trang chủ: title và h1 có "thuê đồ cắm trại" và "lều", thêm khối link danh mục và Cẩm nang. Làm cho cả giao diện mặc định lẫn giao diện theo mùa.'],
+['A4','Trang khu vực: thêm "Vinh", `/vinh` chuyển 301, thêm mục thuê lều và FAQ khu vực.'],
+['A1','Danh mục có URL sạch `/thue-leu-cam-trai`…: nội dung dài và FAQ nhập từ admin, `?cat=` chuyển 301, sửa link trong bài Cẩm nang.'],
+['A2','Hub `/thue-do-cam-trai`.'],['A5','Trang bảng giá, giá lấy từ DB.'],
+['A6','Thêm ô nhập link GBP và toạ độ cho mỗi cơ sở để điền `sameAs`/`geo` trong schema.'],
+['A7','Tăng tốc trang sản phẩm: ảnh vừa khổ, cache dài cho ảnh và asset.']];
+document.getElementById('streamA').innerHTML=A.map(r=>`<li><b>${r[0]}</b> ${code(r[1])}</li>`).join('');
+const W=[
+['1','A3 trang chủ, A4 trang khu vực → staging','Tạo/xác minh GBP Vinh','Nội dung trang thuê lều','Kiểm Search Console, gửi sitemap'],
+['2','A1 danh mục URL sạch → staging','Ảnh GBP, đồng bộ NAP','Đăng 7 bài nháp','Liên hệ 3 trang toplist ở Vinh'],
+['3','A2 hub, A5 bảng giá','Bật link xin đánh giá Google','2 điểm cắm trại Nghệ An','Hợp tác 2 khu cắm trại'],
+['4','A6 schema GBP, A7 tốc độ','Mỗi tuần 1 bài GBP','2 bài Cẩm nang','—'],
+['5–8','Chỉnh theo số liệu Search Console','≥ 15 đánh giá','2 bài/tuần','Theo dõi phản hồi'],
+['9–12','Cân nhắc làm trang riêng "thuê lều Hà Nội/Vinh"','≥ 30 đánh giá','2 bài/tuần','—'],
+['12','Audit lại toàn bộ + báo cáo vị trí từ khoá','','','']];
+document.getElementById('weekRows').innerHTML=W.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<td class="nowrap"><b>${esc(c)}</b></td>`).join('')}</tr>`).join('');
+const K=[['30 ngày','Mọi trang mới đã được index; tìm "bốp camping" ra website ở vị trí 1; GBP Vinh đã xác minh'],
+['60 ngày','Top 10 cho "thuê đồ cắm trại Vinh" và "thuê lều Vinh"; xuất hiện trong ô bản đồ (Local Pack) ở Vinh'],
+['90 ngày','Top 3 cụm Vinh/Nghệ An; top 10 "thuê lều cắm trại Hà Nội" và "thuê đồ cắm trại Hà Nội"; click từ Google gấp đôi tháng 11'],
+['6 tháng','Trang 1 cho "thuê lều cắm trại" và "thuê đồ cắm trại" khi người tìm ở Hà Nội hoặc Vinh'],
+['—','"camping"/"cắm trại" đứng một mình: không đặt mục tiêu']];
+document.getElementById('kpiRows').innerHTML=K.map(r=>`<tr><td class="nowrap"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('');
+const G=[['Code A1–A7, chạy song song, mỗi việc một nhánh','worker-builder qua /swarm-execute, theo skill seo của dự án'],
+['Review trước khi gộp','worker-reviewer / /swarm-review: schema khớp nội dung trang, 301 đúng, có test'],
+['Nội dung trang đích và Cẩm nang','content-production rồi content-humanizer (để giọng văn tự nhiên)'],
+['Schema','schema-markup'],['Thư xin vào trang toplist, thư hợp tác','cold-email (chủ shop gửi)'],
+['Đo lại ở mốc 30 và 90 ngày','seo-audit và agent đo production như đợt này']];
+document.getElementById('agentRows').innerHTML=G.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+
+const box=document.getElementById('trail'),svg=document.getElementById('tsvg');
+const stops=[
+{t:'thuê đồ cắm trại Vinh',s:'1–3 tháng',c:'--ok',x:.08,y:.78},
+{t:'thuê lều Vinh · Cửa Lò',s:'1–3 tháng',c:'--ok',x:.27,y:.66},
+{t:'thuê đồ cắm trại Hà Nội',s:'3–6 tháng',c:'--mid',x:.46,y:.52},
+{t:'thuê lều cắm trại',s:'3–6 tháng',c:'--mid',x:.64,y:.40},
+{t:'thuê đồ camping',s:'3–6 tháng',c:'--mid',x:.79,y:.30},
+{t:'"camping" đứng một mình',s:'không đặt KPI',c:'--no',x:.93,y:.12}];
+const draw=()=>{
+  const W=box.clientWidth,H=box.clientHeight,narrow=W<560,v=n=>`var(${n})`;
+  const pts=stops.map(p=>[p.x*W,p.y*H]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=` C${a+(c-a)*.5},${b+18} ${a+(c-a)*.5},${e-18} ${c},${e}`}
+  const ridge=`M0,${H} L0,${H*.55} L${W*.18},${H*.42} L${W*.34},${H*.5} L${W*.55},${H*.3} L${W*.7},${H*.36} L${W*.86},${H*.12} L${W*.93},${H*.04} L${W},${H*.18} L${W},${H} Z`;
+  let s=`<path d="${ridge}" style="fill:${v('--sunk')}"/><path d="M0,${H} L0,${H*.82} L${W*.3},${H*.72} L${W*.6},${H*.78} L${W},${H*.66} L${W},${H} Z" style="fill:${v('--line')}" opacity=".55"/>`;
+  s+=`<path d="${d}" style="fill:none;stroke:${v('--clay')}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+  stops.forEach((p,i)=>{const[x,y]=pts[i],col=v(p.c),last=i===stops.length-1;
+    s+=`<circle cx="${x}" cy="${y}" r="${narrow?8:11}" style="fill:${col};stroke:${v('--paper')}" stroke-width="3"/>`;
+    const tx=last?x-16:x+12,anc=last?'end':'start',ty=last?y-24:y+32;
+    if(!narrow||i%2===0||i===stops.length-1){
+      s+=`<text x="${tx}" y="${ty}" text-anchor="${anc}" font-size="${narrow?12:14}" font-weight="700" style="fill:${v('--ink')}">${esc(p.t)}</text>`;
+      s+=`<text x="${tx}" y="${ty+17}" text-anchor="${anc}" font-size="12.5" style="fill:${col}" font-weight="700">${esc(p.s)}</text>`}});
+  s+=`<text x="14" y="24" font-size="13" style="fill:${v('--muted')}">Dễ → khó · bắt đầu từ Vinh</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe(box);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
