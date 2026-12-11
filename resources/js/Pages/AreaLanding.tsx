@@ -1,9 +1,12 @@
 import Breadcrumbs from '@/Components/site/Breadcrumbs';
 import ComboCard, { type ComboCardData } from '@/Components/site/ComboCard';
+import ItemFaq, { type ItemFaqRow } from '@/Components/site/ItemFaq';
+import PostCard from '@/Components/site/PostCard';
 import ProductCard from '@/Components/site/ProductCard';
 import SpotCard, { type SpotCardData } from '@/Components/site/SpotCard';
 import SiteLayout from '@/Layouts/SiteLayout';
 import type { PageProps } from '@/types';
+import type { PostCardData } from '@/types/post';
 import type { ProductResource } from '@/types/product';
 import { Link, usePage } from '@inertiajs/react';
 import { ReactNode } from 'react';
@@ -14,6 +17,8 @@ type LocationInfo = {
     area: string | null;
     address: string | null;
     map_url: string | null;
+    /** Địa danh dùng cho h1/tiêu đề, vd "Vinh, Nghệ An" (trống thì = name). */
+    place: string;
 };
 
 interface Props {
@@ -23,6 +28,10 @@ interface Props {
     categories: { name: string; slug: string; count: number }[];
     products: ProductResource[];
     combos: ComboCardData[];
+    tents: ProductResource[];
+    tent_category: { name: string; url: string } | null;
+    faqs: ItemFaqRow[];
+    posts: PostCardData[];
     spots: SpotCardData[];
     delivery_methods: { value: string; label: string; hint: string }[];
     other_locations: { name: string; slug: string }[];
@@ -34,8 +43,8 @@ const hourLabel = (h?: number) =>
 /**
  * Trang khu vực /thue-do-cam-trai/{slug} (bopcamping-y05c) — bắt truy vấn "thuê đồ cắm
  * trại <thành phố>". Mọi nội dung lấy từ dữ liệu thật của cơ sở: hàng có sẵn ở kho, combo
- * gán cho kho, điểm cắm trại gần, cách giao nhận. Không có FAQ vì chưa có FAQ riêng theo
- * khu vực — không bịa.
+ * gán cho kho, điểm cắm trại gần, cách giao nhận. Mục nào không có dữ liệu thì ẩn: lều, điểm
+ * cắm trại, FAQ (admin nhập riêng từng khu vực, cùng mảng sinh FAQPage), bài Cẩm nang.
  */
 export default function AreaLanding({
     location,
@@ -44,6 +53,10 @@ export default function AreaLanding({
     categories,
     products,
     combos,
+    tents,
+    tent_category,
+    faqs,
+    posts,
     spots,
     delivery_methods,
     other_locations,
@@ -62,7 +75,7 @@ export default function AreaLanding({
                 <Breadcrumbs
                     items={[
                         { label: 'Trang chủ', href: '/' },
-                        { label: `Thuê đồ cắm trại tại ${location.name}` },
+                        { label: `Thuê đồ cắm trại tại ${location.place}` },
                     ]}
                 />
 
@@ -77,7 +90,7 @@ export default function AreaLanding({
                             className="mb-3 font-extrabold tracking-tight text-ink"
                             style={{ fontSize: 'clamp(26px,3.6vw,40px)' }}
                         >
-                            Thuê đồ cắm trại tại {location.name}
+                            Thuê đồ cắm trại tại {location.place}
                         </h1>
                         <p className="max-w-[720px] whitespace-pre-line text-[16px] leading-[1.7] text-body">
                             {intro}
@@ -173,6 +186,32 @@ export default function AreaLanding({
                                         {c.count}
                                     </span>
                                 </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {tents.length > 0 && (
+                    <section className="mt-9">
+                        <SectionHead
+                            title={`Thuê lều tại ${location.place}`}
+                            sub="Lều cắm trại cho thuê theo ngày, sẵn kho. Chọn ngày ở trang sản phẩm để xem còn lều trong khoảng bạn đi."
+                            href={tent_category?.url ?? listHref}
+                            linkLabel={
+                                tent_category
+                                    ? `Xem tất cả ${tent_category.name.toLowerCase()}`
+                                    : 'Xem tất cả'
+                            }
+                        />
+                        <div
+                            className="grid gap-[18px]"
+                            style={{
+                                gridTemplateColumns:
+                                    'repeat(auto-fill, minmax(min(100%, 240px), 1fr))',
+                            }}
+                        >
+                            {tents.map((p, i) => (
+                                <ProductCard key={p.id} p={p} index={i} />
                             ))}
                         </div>
                     </section>
@@ -283,6 +322,34 @@ export default function AreaLanding({
                         >
                             {spots.map((s) => (
                                 <SpotCard key={s.id} s={s} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <ItemFaq faqs={faqs} className="mt-10" />
+
+                {posts.length > 0 && (
+                    <section className="mt-10">
+                        <SectionHead
+                            title={`Cẩm nang cắm trại ${location.place}`}
+                            sub="Kinh nghiệm, checklist và gợi ý địa điểm từ đội BỐP CAMPING."
+                            href="/cam-nang"
+                            linkLabel="Tất cả bài viết"
+                        />
+                        <div
+                            className="grid gap-[18px]"
+                            style={{
+                                gridTemplateColumns:
+                                    'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+                            }}
+                        >
+                            {posts.map((post) => (
+                                <PostCard
+                                    key={post.id}
+                                    post={post}
+                                    headingLevel="h3"
+                                />
                             ))}
                         </div>
                     </section>

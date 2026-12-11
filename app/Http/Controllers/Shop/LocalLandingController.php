@@ -8,13 +8,17 @@ use App\Models\CampingSpotMedia;
 use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Order;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\ServiceLocation;
 use App\Models\SiteSetting;
 use App\Services\CatalogCardPresenter;
 use App\Services\MediaVariantService;
+use App\Services\PostCardPresenter;
 use App\Services\SeoService;
+use App\Support\CatalogUrl;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -41,13 +45,22 @@ class LocalLandingController extends Controller
     public function __construct(
         private SeoService $seo,
         private CatalogCardPresenter $cards,
+        private PostCardPresenter $postCards,
     ) {}
 
     /** GET /thue-do-cam-trai/{slug} — trang khu vực của một cơ sở. */
-    public function area(string $slug): Response
+    public function area(string $slug): Response|RedirectResponse
     {
         // Chỉ cơ sở ĐANG MỞ: cơ sở "sắp mở" chưa có hàng, trang của nó chỉ là thin content.
-        $location = ServiceLocation::open()->where('slug', $slug)->firstOrFail();
+        $location = ServiceLocation::open()->where('slug', $slug)->first()
+            ?? $this->locationByAlias($slug);
+        abort_if($location === null, 404);
+
+        // Slug phụ ("vinh" của "Vinh, Nghệ An") -> 301 về URL chính, để một địa điểm chỉ có
+        // MỘT trang được index. Route chỉ nhận GET/HEAD nên không có redirect nào nuốt POST.
+        if ($location->slug !== $slug) {
+            return redirect()->route('area.show', $location->slug, 301);
+        }
 
         $productQuery = Product::active()->servedAt($location->id);
         $productCount = (clone $productQuery)->count();
@@ -68,6 +81,8 @@ class LocalLandingController extends Controller
             ->get();
         $this->cards->warmCombos($comboModels);
 
+        $tents = $this->tentsAt($location);
+
         $spots = $location->campingSpots()->ordered()->with('media')->get();
         $this->warmSpotCovers($spots);
 
@@ -76,18 +91,25 @@ class LocalLandingController extends Controller
             ? $location->intro
             : $this->autoIntro($location, $productCount, $categories, $spots);
 
-        $title = 'Thuê đồ cắm trại tại '.$location->name.' theo ngày';
+        $place = $location->seoPlace();
+        $title = $this->areaTitle($place);
         $url = url('/thue-do-cam-trai/'.$location->slug);
+        $faqs = $location->faqs ?? [];
+        $posts = $this->postsFor($location);
         $hotline = $this->hotline();
 
         $jsonld = [$this->seo->breadcrumb([
             ['Trang chủ', url('/')],
-            ['Thuê đồ cắm trại tại '.$location->name, $url],
+            ['Thuê đồ cắm trại tại '.$place, $url],
         ])];
         // LocalBusiness của RIÊNG cơ sở này — cùng hàm với khối site-wide nên không lệch.
         // Chưa có hotline thì bỏ, đúng như khối site-wide (không đủ dữ liệu tối thiểu).
         if ($hotline) {
             $jsonld[] = $this->seo->localBusinessFor($location, $hotline, $this->setting()->working_hours);
+        }
+        // FAQPage sinh từ CÙNG mảng `faq` truyền xuống bên dưới; không có câu nào thì null.
+        if ($faqPage = $this->seo->faqPage($faqs)) {
+            $jsonld[] = $faqPage;
         }
 
         return Inertia::render('AreaLanding', [
@@ -104,6 +126,7 @@ class LocalLandingController extends Controller
                 'area' => $location->area,
                 'address' => $location->address,
                 'map_url' => $location->map_url,
+                'place' => $place,
             ],
             'intro' => $intro,
             'product_count' => $productCount,
@@ -114,7 +137,11 @@ class LocalLandingController extends Controller
             ])->values(),
             'products' => $productModels->map(fn (Product $p) => $this->cards->product($p))->values(),
             'combos' => $comboModels->map(fn (Combo $c) => $this->cards->combo($c))->values(),
+            'tents' => $tents['products']->map(fn (Product $p) => $this->cards->product($p))->values(),
+            'tent_category' => $tents['category'],
             'spots' => $spots->map(fn (CampingSpot $s) => $this->spotCard($s))->values(),
+            'faqs' => $faqs,
+            'posts' => $posts->map(fn (Post $p) => $this->postCards->card($p))->values(),
             'delivery_methods' => Order::deliveryMethodOptions(),
             'other_locations' => ServiceLocation::open()->ordered()
                 ->whereKeyNot($location->id)
@@ -244,6 +271,82 @@ class LocalLandingController extends Controller
     }
 
     /* ------------------------------------------------------------------ */
+
+    /** Title: "Thuê đồ cắm trại tại Vinh, Nghệ An theo ngày | BRAND", gọn lại nếu quá 60 ký tự. */
+    private function areaTitle(string $place): string
+    {
+        $full = $this->seo->withBrand('Thuê đồ cắm trại tại '.$place.' theo ngày');
+
+        return mb_strlen($full) <= 60 ? $full : $this->seo->withBrand('Thuê đồ cắm trại tại '.$place);
+    }
+
+    /** Cơ sở đang mở có slug phụ trùng $slug (xem ServiceLocation::aliasSlug). */
+    private function locationByAlias(string $slug): ?ServiceLocation
+    {
+        return ServiceLocation::open()->ordered()->get()
+            ->first(fn (ServiceLocation $l) => $l->aliasSlug() === $slug);
+    }
+
+    /**
+     * Lều (danh mục leu-cam-trai hoặc slug bắt đầu bằng "leu-") đang cho thuê ở cơ sở. Danh
+     * mục trả về là danh mục lều nhiều món nhất ở đây, làm đích của link "xem tất cả lều".
+     *
+     * @return array{products: Collection<int, Product>, category: array{name: string, url: string}|null}
+     */
+    private function tentsAt(ServiceLocation $location): array
+    {
+        $tentCategories = Category::where(fn (Builder $q) => $q->where('slug', 'leu-cam-trai')->orWhere('slug', 'like', 'leu-%'))
+            ->get(['id', 'name', 'slug']);
+        if ($tentCategories->isEmpty()) {
+            return ['products' => collect(), 'category' => null];
+        }
+
+        $query = Product::active()->servedAt($location->id)->whereIn('category_id', $tentCategories->pluck('id'));
+        $products = (clone $query)->with('category', 'images', 'serviceLocations')->orderBy('name')->limit(4)->get();
+        if ($products->isEmpty()) {
+            return ['products' => $products, 'category' => null];
+        }
+        $this->cards->warmProducts($products);
+
+        $topId = (clone $query)->selectRaw('category_id, COUNT(*) as n')->groupBy('category_id')
+            ->orderByDesc('n')->orderBy('category_id')->value('category_id');
+        $top = $tentCategories->firstWhere('id', $topId) ?? $tentCategories->first();
+
+        return [
+            'products' => $products,
+            'category' => ['name' => $top->name, 'url' => CatalogUrl::category($top->slug, $location->slug)],
+        ];
+    }
+
+    /**
+     * Tối đa 3 bài Cẩm nang ĐÃ ĐĂNG nhắc tới nơi này (tiêu đề/nội dung chứa tên địa danh hoặc
+     * link tới trang khu vực), mới nhất trước; chưa đủ 3 thì bù bằng bài mới nhất còn lại.
+     *
+     * @return Collection<int, Post>
+     */
+    private function postsFor(ServiceLocation $location): Collection
+    {
+        $needles = array_merge($location->seoPlaceParts(), [$location->name, '/thue-do-cam-trai/'.$location->slug]);
+        $needles = collect($needles)->map(fn (string $n) => trim($n))->filter()->unique()->values();
+
+        $matched = Post::published()
+            ->where(function (Builder $q) use ($needles) {
+                foreach ($needles as $n) {
+                    $like = '%'.addcslashes($n, '%_\\').'%';
+                    $q->orWhere('title', 'like', $like)->orWhere('content', 'like', $like);
+                }
+            })
+            ->latestPublished()->limit(3)->get();
+
+        if ($matched->count() < 3) {
+            $fill = Post::published()->whereNotIn('id', $matched->pluck('id'))
+                ->latestPublished()->limit(3 - $matched->count())->get();
+            $matched = $matched->concat($fill);
+        }
+        MediaVariantService::warm($matched->pluck('cover_path'));
+
+        return $matched->values();
+    }
 
     /**
      * Danh mục có hàng ở cơ sở, nhiều món nhất trước — dùng cho intro, description và chip

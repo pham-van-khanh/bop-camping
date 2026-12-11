@@ -7,6 +7,7 @@ use App\Models\Combo;
 use App\Models\Post;
 use App\Models\Product;
 use App\Services\MediaVariantService;
+use App\Services\PostCardPresenter;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class PostController extends Controller
      */
     public const FALLBACK_IMAGE = '/images/cam-nang/cover-default.jpg';
 
-    public function __construct(private SeoService $seo) {}
+    public function __construct(private SeoService $seo, private PostCardPresenter $cards) {}
 
     public function index(Request $request): Response
     {
@@ -40,7 +41,7 @@ class PostController extends Controller
         abort_if($paginator->currentPage() > 1 && $paginator->isEmpty(), 404);
 
         MediaVariantService::warm($paginator->getCollection()->pluck('cover_path'));
-        $paginator->through(fn (Post $p) => $this->card($p));
+        $paginator->through(fn (Post $p) => $this->cards->card($p));
 
         $page = $paginator->currentPage();
         $url = url('/cam-nang').($page > 1 ? '?page='.$page : '');
@@ -85,13 +86,13 @@ class PostController extends Controller
 
         return Inertia::render('PostDetail', [
             'post' => [
-                ...$this->card($post, $cover),
+                ...$this->cards->card($post, $cover),
                 'content' => $post->content,
                 'updated_at' => $post->updated_at?->toIso8601String(),
             ],
             'products' => $this->productCards($products),
             'combos' => $this->comboCards($combos),
-            'related' => $related->map(fn (Post $p) => $this->card($p))->values(),
+            'related' => $related->map(fn (Post $p) => $this->cards->card($p))->values(),
             'seo' => $this->seo->page(
                 $post->seo_title ?: $post->title,
                 $description,
@@ -115,28 +116,6 @@ class PostController extends Controller
                 ],
             ),
         ]);
-    }
-
-    /**
-     * Dữ liệu thẻ bài (danh sách + bài liên quan). Ảnh qua MediaVariantService (srcset).
-     *
-     * @param  array{url: string, srcset: string|null, width: int|null}|null  $cover
-     */
-    private function card(Post $p, ?array $cover = null): array
-    {
-        $cover ??= $p->cover_path ? MediaVariantService::payload($p->cover_path) : null;
-
-        return [
-            'id' => $p->id,
-            'title' => $p->title,
-            'slug' => $p->slug,
-            'excerpt' => $p->excerpt ?: $this->seo->plainText($p->content, 160),
-            'cover' => $cover ? ['url' => $cover['url'], 'srcset' => $cover['srcset']] : null,
-            'published_at' => $p->published_at?->toIso8601String(),
-            'published_label' => $p->published_at?->format('d/m/Y'),
-            'reading_minutes' => $p->readingMinutes(),
-            'author' => $p->author_name ?: SeoService::BRAND,
-        ];
     }
 
     /** @param Collection<int, Product> $products */

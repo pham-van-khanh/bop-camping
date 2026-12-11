@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class ServiceLocation extends Model
 {
@@ -17,7 +18,9 @@ class ServiceLocation extends Model
      */
     use HasAutoSlug;
 
-    protected $fillable = ['name', 'slug', 'area', 'address', 'map_url', 'intro', 'status', 'sort_order'];
+    protected $fillable = ['name', 'slug', 'area', 'address', 'map_url', 'intro', 'seo_place', 'faqs', 'status', 'sort_order'];
+
+    protected $casts = ['faqs' => 'array'];
 
     /** Điểm cắm trại gần vị trí phục vụ này. */
     public function campingSpots(): HasMany
@@ -41,5 +44,33 @@ class ServiceLocation extends Model
     public function scopeOpen(Builder $query): Builder
     {
         return $query->where('status', 'open');
+    }
+
+    /** Địa danh dùng cho title/h1/mục lều ("Vinh, Nghệ An"); chưa nhập thì dùng tên. */
+    public function seoPlace(): string
+    {
+        return filled($this->seo_place) ? trim($this->seo_place) : $this->name;
+    }
+
+    /**
+     * Các mảnh của địa danh ("Vinh", "Nghệ An") — dùng tìm bài Cẩm nang nhắc tới nơi này
+     * và dựng slug phụ.
+     *
+     * @return list<string>
+     */
+    public function seoPlaceParts(): array
+    {
+        return collect(explode(',', $this->seoPlace()))
+            ->map(fn (string $p) => trim($p))->filter()->unique()->values()->all();
+    }
+
+    /**
+     * Slug phụ suy từ mảnh ĐẦU của địa danh ("Vinh, Nghệ An" -> "vinh"): truy vấn "thuê đồ
+     * cắm trại Vinh" có thể trỏ /thue-do-cam-trai/vinh dù slug thật là nghe-an. Trùng slug
+     * thật thì không cần (route đã khớp trước).
+     */
+    public function aliasSlug(): string
+    {
+        return Str::slug($this->seoPlaceParts()[0] ?? $this->name);
     }
 }
