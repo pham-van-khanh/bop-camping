@@ -263,6 +263,11 @@ class ComboController extends Controller
      * không rõ chứa gì. ItemList nêu tên + link + giá từng combo, giúp Google hiểu cấu
      * trúc và có cửa hiện dạng danh sách trên SERP.
      *
+     * Dạng "trang tóm tắt" của Google: mỗi ListItem CHỈ có `url` trỏ trang chi tiết, KHÔNG
+     * lồng Product (bopcamping-kffr.12). Bản cũ lồng Product chỉ có tên + giá → Search
+     * Console coi là 9 sản phẩm bán hàng thiếu ảnh, báo lỗi nghiêm trọng cho từng combo.
+     * Product đầy đủ (ảnh, mô tả, availability) nằm ở /combos/{slug} — xem comboJsonLd().
+     *
      * Khai theo ĐÚNG thứ tự đang render (đã sắp: combo đặt được lên trước) — khách thấy
      * thứ tự nào thì markup nói thứ tự đó.
      *
@@ -271,24 +276,20 @@ class ComboController extends Controller
      */
     private function comboListJsonLd($combos): array
     {
+        $urls = $combos->values()
+            ->filter(fn (array $c) => ! empty($c['slug']))
+            ->map(fn (array $c) => url('/combos/'.$c['slug']))
+            ->values();
+
         return [
             '@context' => 'https://schema.org',
             '@type' => 'ItemList',
             'name' => 'Combo thuê đồ cắm trại',
-            'numberOfItems' => $combos->count(),
-            'itemListElement' => $combos->values()->map(fn (array $c, int $i) => [
+            'numberOfItems' => $urls->count(),
+            'itemListElement' => $urls->map(fn (string $url, int $i) => [
                 '@type' => 'ListItem',
                 'position' => $i + 1,
-                'item' => array_filter([
-                    '@type' => 'Product',
-                    'name' => $c['name'] ?? null,
-                    'url' => ! empty($c['slug']) ? url('/combos/'.$c['slug']) : null,
-                    'offers' => ! empty($c['combo_price']) ? [
-                        '@type' => 'Offer',
-                        'price' => (int) $c['combo_price'],
-                        'priceCurrency' => 'VND',
-                    ] : null,
-                ], fn ($v) => $v !== null),
+                'url' => $url,
             ])->all(),
         ];
     }

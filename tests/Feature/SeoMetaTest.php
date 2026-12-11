@@ -180,7 +180,7 @@ class SeoMetaTest extends TestCase
         ]);
         $combo->items()->create(['product_id' => $product->id, 'quantity' => 1]);
 
-        // Trang danh sách: ItemList nêu tên + giá combo.
+        // Trang danh sách: có ItemList (chỉ link — xem test ngay dưới), tên combo hiện trên trang.
         $list = $this->get('/combos');
         $list->assertSee('"ItemList"', false);
         $list->assertSee('Combo Rich SEO', false);
@@ -195,6 +195,48 @@ class SeoMetaTest extends TestCase
         $detail->assertSee('PeopleAudience', false);
         // Combo chưa có đánh giá riêng nào — đừng bịa điểm (xem ReviewRichResultTest).
         $detail->assertDontSee('aggregateRating', false);
+    }
+
+    /**
+     * /combos là trang TÓM TẮT: ItemList chỉ nêu link từng combo, KHÔNG lồng Product
+     * (bopcamping-kffr.12).
+     *
+     * Đã mắc thật (Search Console 11/12/2026, "Trang thông tin của người bán"): ItemList
+     * lồng Product chỉ có tên + giá → Google coi là 9 sản phẩm bán hàng, báo lỗi nghiêm
+     * trọng "Trường image bị thiếu" cho cả 9 combo. Dữ liệu Product đầy đủ (ảnh, mô tả,
+     * availability) đã nằm ở trang chi tiết /combos/{slug} — đúng nơi Google muốn.
+     *
+     * @test
+     */
+    public function combo_listing_itemlist_links_detail_pages_without_nested_products(): void
+    {
+        $a = Combo::create(['name' => 'Combo A Tóm tắt', 'slug' => 'combo-a-tom-tat', 'combo_price' => 200000, 'deposit' => 1, 'is_active' => true]);
+        $b = Combo::create(['name' => 'Combo B Tóm tắt', 'slug' => 'combo-b-tom-tat', 'combo_price' => 300000, 'deposit' => 1, 'is_active' => true]);
+        // Combo rỗng không hiện trên /combos — phải có món thì danh sách mới có gì để kiểm.
+        $cat = Category::create(['name' => 'Lều', 'slug' => 'leu-tom-tat']);
+        $p = Product::create(['category_id' => $cat->id, 'name' => 'Lều tóm tắt', 'slug' => 'leu-tom-tat', 'price_per_day' => 100000, 'quantity' => 5, 'status' => 'active']);
+        $a->items()->create(['product_id' => $p->id, 'quantity' => 1]);
+        $b->items()->create(['product_id' => $p->id, 'quantity' => 1]);
+
+        preg_match_all('#application/ld\+json"[^>]*>(.*?)</script>#s', $this->get('/combos')->getContent(), $m);
+        $list = null;
+        foreach ($m[1] as $block) {
+            $data = json_decode($block, true);
+            foreach (array_is_list($data) ? $data : [$data] as $node) {
+                if (($node['@type'] ?? null) === 'ItemList') {
+                    $list = $node;
+                }
+            }
+        }
+
+        $this->assertNotNull($list, 'Trang /combos phải có ItemList');
+        $this->assertStringNotContainsString('"Product"', json_encode($list), 'ItemList trang tóm tắt không được lồng Product');
+        $urls = array_column($list['itemListElement'], 'url');
+        $this->assertContains(url('/combos/'.$a->slug), $urls);
+        $this->assertContains(url('/combos/'.$b->slug), $urls);
+        foreach ($list['itemListElement'] as $i => $el) {
+            $this->assertSame(['@type' => 'ListItem', 'position' => $i + 1, 'url' => $el['url']], $el);
+        }
     }
 
     /**
