@@ -1,4 +1,5 @@
 <title>Sổ deploy BopCamping</title>
+<meta name="claude:search" content="Sổ ghi các lần deploy của website cho thuê đồ cắm trại: hai bảng Production và Staging, mỗi dòng là một chức năng với mô tả ngắn, nhánh git, ngày deploy và commit dùng để revert. Mới nhất ở trên cùng. Giống một nhật ký phát hành hay changelog có hướng dẫn gỡ từng đợt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -107,6 +108,20 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td class="feature">SEO: sửa lỗi dữ liệu sản phẩm trang /combos</td>
+            <td class="desc">Search Console báo 9 lỗi nghiêm trọng “Trường image bị thiếu” ở mục <b>Trang thông tin của người bán</b> trên <code>/combos</code>: danh sách khai mỗi combo là một sản phẩm thiếu ảnh. Giờ danh sách chỉ nêu <b>link</b> tới từng combo; dữ liệu sản phẩm đầy đủ (ảnh, mô tả, còn hàng) vẫn ở trang chi tiết combo. Không có migration. Sau deploy: Search Console → mục lỗi đó → <b>Xác thực bản sửa lỗi</b>. Revert: <code>git revert -m 1 c4d8daa</code>.</td>
+            <td class="branch"><code>feature/seo-combos-itemlist</code></td>
+            <td class="date">11/12/2026</td>
+            <td class="sha"><code>c4d8daa</code></td>
+          </tr>
+          <tr>
+            <td class="feature">SEO đợt 3: trang chủ có từ khoá + trang khu vực Vinh</td>
+            <td class="desc"><b>Trang chủ:</b> tiêu đề “Thuê đồ cắm trại, thuê lều camping theo ngày | BỐP CAMPING”, h1 “Cho thuê đồ cắm trại, lều camping theo ngày” (câu “Mang cả khu trại…” giữ nguyên, thành phụ đề), khối link “Thuê {danh mục}” và 3 bài Cẩm nang mới. <b>Trang khu vực:</b> ô admin <b>“Địa danh trên Google”</b> (điền <code>Vinh, Nghệ An</code> cho cơ sở Nghệ An → tiêu đề có “Vinh” và <code>/thue-do-cam-trai/vinh</code> tự chuyển 301), mục “Thuê lều tại …”, <b>FAQ riêng</b> từng khu vực, bài Cẩm nang liên quan. Có <b>1 migration</b> (cột <code>seo_place</code>, <code>faqs</code> ở <code>service_locations</code>) — revert code không gỡ cột; muốn gỡ thì <code>php artisan migrate:rollback --step=1</code> trước. Revert: <code>git revert -m 1 76941cb</code> (revert <code>c4d8daa</code> trước nếu gỡ cả hai).</td>
+            <td class="branch"><code>feature/seo-area-vinh</code><br><small>(đã gộp <code>feature/seo-homepage-keywords</code>)</small></td>
+            <td class="date">11/12/2026</td>
+            <td class="sha"><code>76941cb</code></td>
+          </tr>
           <tr>
             <td class="feature">Giao diện theo mùa + admin “Thiết kế”</td>
             <td class="desc">5 giao diện: <b>Mặc định</b> (như cũ, slideshow ảnh) + <b>Xuân / Hè / Thu / Đông</b> (màu, font tiêu đề, banner là cảnh vẽ động, khối “Gợi ý mùa này”). Cấu hình ở admin <b>Thiết kế</b> (<code>/admin/thiet-ke</code>): bật/tắt từng giao diện, tự động theo tháng hoặc cố định, cho khách tự đổi, font mỗi mùa, hiệu ứng. Mặc định để <b>tự động theo tháng</b> → tháng 12 khách thấy <b>mùa Đông</b>; muốn giữ giao diện cũ thì vào Thiết kế chọn “Cố định: Mặc định”. Có <b>1 migration</b> (cột <code>theme</code> ở <code>site_settings</code>) — revert code không gỡ cột; muốn gỡ thì <code>php artisan migrate:rollback --step=1</code> trước. Revert: <code>git revert -m 1 bf7d6c6</code>.</td>
