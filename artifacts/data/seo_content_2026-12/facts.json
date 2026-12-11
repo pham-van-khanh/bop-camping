@@ -1,0 +1,715 @@
+{
+ "fetched_at": "2026-12-11",
+ "site": {
+  "hotline_primary": "0373655008",
+  "hotline_secondary": "0976544370",
+  "working_hours": "8:00 - 21:00 hàng ngày",
+  "pickup_hour": 8,
+  "return_hour": 21,
+  "addresses": [
+   {
+    "name": "Nghệ An",
+    "slug": "nghe-an",
+    "area": "TP Vinh, Cửa Lò, Nghi Lộc"
+   },
+   {
+    "name": "Hà Nội",
+    "slug": "ha-noi",
+    "area": "Nội Thành"
+   }
+  ]
+ },
+ "pricing_extras": {
+  "durationTiers_from_props": [
+   {
+    "minDays": 7,
+    "percent": 15
+   },
+   {
+    "minDays": 5,
+    "percent": 12
+   },
+   {
+    "minDays": 3,
+    "percent": 8
+   },
+   {
+    "minDays": 2,
+    "percent": 5
+   }
+  ],
+  "emailBonus_first_order": {
+   "enabled": true,
+   "type": "percent",
+   "value": 5
+  },
+  "note": "durationTiers = giảm theo số ngày thuê (2 ngày 5%, 3 ngày 8%, 5 ngày 12%, 7 ngày 15%) — lấy từ props Inertia, cần chủ shop xác nhận cách hiển thị"
+ },
+ "products": [
+  {
+   "name": "Bàn gấp gọn Naturehike - Màu Kaki",
+   "slug": "ban-gap-gon-naturehike-mau-kaki",
+   "url": "/thiet-bi/ban-gap-gon-naturehike-mau-kaki",
+   "category": "Bàn cuộn",
+   "category_slug": "ban-cuon",
+   "price_per_day": 80000,
+   "deposit": 400000,
+   "quantity_total": 4,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Kích thước khi mở ra": "117×60×44cm",
+    "Kích thước khi gấp lại": "72.5×19.5×16cm",
+    "Chất liệu": "Hợp kim nhôm",
+    "Trọng lượng": "Khoảng 4.8kg",
+    "Tải trọng": "Khoảng 30kg",
+    "Màu sắc": "Kaki"
+   },
+   "source": "https://bopcamping.com/thiet-bi/ban-gap-gon-naturehike-mau-kaki"
+  },
+  {
+   "name": "Bạt Lót Lều -  Naturehike",
+   "slug": "bat-lot-leu-naturehike",
+   "url": "/thiet-bi/bat-lot-leu-naturehike",
+   "category": "Thảm trải sàn lều",
+   "category_slug": "tham-trai-san-leu",
+   "price_per_day": 50000,
+   "deposit": 100000,
+   "quantity_total": 2,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Kích thước": "260 x 230cm",
+    "Sức chứa": "4 - 6 người",
+    "Trọng lượng": "0.84kg",
+    "Chất liệu": "vải 300D polyester Oxford"
+   },
+   "source": "https://bopcamping.com/thiet-bi/bat-lot-leu-naturehike"
+  },
+  {
+   "name": "Bếp nướng BBQ cắm trại ngoài trời",
+   "slug": "bep-nuong-bbq-cam-trai-ngoai-troi",
+   "url": "/thiet-bi/bep-nuong-bbq-cam-trai-ngoai-troi",
+   "category": "Bếp & Nấu ăn",
+   "category_slug": "bep-nau-an",
+   "price_per_day": 90000,
+   "deposit": 600000,
+   "quantity_total": 4,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Kích thước mở ra": "80x48x84cm",
+    "Kích thước thu gọn": "65x34x9cm",
+    "Chất liệu": "Tấm cán nguội, thép không gỉ, tráng men",
+    "Trọng lượng": "Khoảng 6,7kg",
+    "Phụ kiện đi kèm": "Được kèm túi đựng và kẹp gắp thịt",
+    "Tính năng": "Có 3 mức điều chỉnh độ cao, đóng mở nhanh chóng, dễ dàng vệ sinh, nhỏ gọn"
+   },
+   "source": "https://bopcamping.com/thiet-bi/bep-nuong-bbq-cam-trai-ngoai-troi"
+  },
+  {
+   "name": "Đệm hơi bơm hơi Horizon™",
+   "slug": "dem-hoi-bom-hoi-horizon",
+   "url": "/thiet-bi/dem-hoi-bom-hoi-horizon",
+   "category": "Nệm bơm hơi",
+   "category_slug": "nem-bom-hoi",
+   "price_per_day": 60000,
+   "deposit": 250000,
+   "quantity_total": 2,
+   "locations": [
+    "Hà Nội"
+   ],
+   "specs": {
+    "Phân loại": "25cm",
+    "Khi mở rộng": "200 × 100 × 25cm",
+    "Khi đóng gói": "30 × 15 × 42cm",
+    "Trọng lượng": "Khoảng 4.2kg"
+   },
+   "source": "https://bopcamping.com/thiet-bi/dem-hoi-bom-hoi-horizon"
+  },
+  {
+   "name": "Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+   "slug": "ghe-cam-trai-dem-lung-cao-seastar-mau-den",
+   "url": "/thiet-bi/ghe-cam-trai-dem-lung-cao-seastar-mau-den",
+   "category": "Ghế gấp di động",
+   "category_slug": "ghe-gap-di-dong",
+   "price_per_day": 75000,
+   "deposit": 100000,
+   "quantity_total": 10,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Chất liệu": "Vải Oxford polyester 600D, cotton, sắt",
+    "Tải trọng tối đa": "110kg",
+    "Tốc độ điều chỉnh": "2 mức",
+    "Trọng lượng": "3kg",
+    "Kích thước mở": "147x78,5x82cm",
+    "Phân loại màu": "Màu đen"
+   },
+   "source": "https://bopcamping.com/thiet-bi/ghe-cam-trai-dem-lung-cao-seastar-mau-den"
+  },
+  {
+   "name": "Ghế gấp gọn Naturehike Nightfall T05",
+   "slug": "ghe-gap-gon-naturehike-nightfall-t05",
+   "url": "/thiet-bi/ghe-gap-gon-naturehike-nightfall-t05",
+   "category": "Ghế gấp di động",
+   "category_slug": "ghe-gap-di-dong",
+   "price_per_day": 80000,
+   "deposit": 150000,
+   "quantity_total": 4,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Kích thước": "147× 78.5× 82cm",
+    "Kích thước khi gấp gọn": "17× 17× 90cm",
+    "Trọng lượng": "Khoảng 3.9kg",
+    "Chất liệu": "Vải Oxford, thép carbon",
+    "Khả năng chịu tải": "Khoảng 90kg"
+   },
+   "source": "https://bopcamping.com/thiet-bi/ghe-gap-gon-naturehike-nightfall-t05"
+  },
+  {
+   "name": "Lều cabin tự động Village™ 13 cho 6 - 8 người",
+   "slug": "leu-cabin-tu-dong-village-13-cho-6-8-nguoi",
+   "url": "/thiet-bi/leu-cabin-tu-dong-village-13-cho-6-8-nguoi",
+   "category": "Lều cắm trại",
+   "category_slug": "leu-cam-trai",
+   "price_per_day": 498000,
+   "deposit": 2000000,
+   "quantity_total": 1,
+   "locations": [
+    "Hà Nội"
+   ],
+   "specs": {
+    "Sức chứa": "6 người",
+    "Lều ngoài": "Vải Oxford polyester 150D phủ lớp titan đen",
+    "Cọc lều": "Cọc sắt nguyên khối",
+    "Kích thước": "395×270×183cm",
+    "Kích thước khi gấp gọn": "110×25×30cm",
+    "Trọng lượng": "Khoảng 22kg (bao gồm tất cả phụ kiện)",
+    "Cấu trúc lều": "Rèm cửa hai lớp",
+    "Cấu trúc không gian lều": "Hai phòng ngủ và một phòng khách"
+   },
+   "source": "https://bopcamping.com/thiet-bi/leu-cabin-tu-dong-village-13-cho-6-8-nguoi"
+  },
+  {
+   "name": "Lều cắm trại Village™ 6.0 - 4 người",
+   "slug": "leu-cam-trai-village-60-4-nguoi",
+   "url": "/thiet-bi/leu-cam-trai-village-60-4-nguoi",
+   "category": "Lều cắm trại",
+   "category_slug": "leu-cam-trai",
+   "price_per_day": 338000,
+   "deposit": 1200000,
+   "quantity_total": 5,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Chất liệu vải": "Vải Titanium Black Glue 150D",
+    "Khung": "Khung sắt nguyên khối dày dặn, mở nhanh",
+    "Kích thước": "260×230×190cm",
+    "Kích thước khi gấp gọn": "98×25cm",
+    "Trọng lượng": "Khoảng 13.6kg (bao gồm phụ kiện)",
+    "Lưu ý": "Bao gồm mái che mở rộng tích hợp."
+   },
+   "source": "https://bopcamping.com/thiet-bi/leu-cam-trai-village-60-4-nguoi"
+  },
+  {
+   "name": "Tăng bạt Dã ngoại Naturehike",
+   "slug": "tang-bat-da-ngoai-naturehike",
+   "url": "/thiet-bi/tang-bat-da-ngoai-naturehike",
+   "category": "Tăng bạt",
+   "category_slug": "tang-bat",
+   "price_per_day": 115000,
+   "deposit": 400000,
+   "quantity_total": 1,
+   "locations": [
+    "Nghệ An"
+   ],
+   "specs": {
+    "Sức chứa": "4- 5 người",
+    "Kích thước": "65 x 20 x 20 cm",
+    "Trọng lượng": "6.0 kg",
+    "Chất liệu": "150D Oxford"
+   },
+   "source": "https://bopcamping.com/thiet-bi/tang-bat-da-ngoai-naturehike"
+  },
+  {
+   "name": "Tăng Bạt Lớn - Cloud Skies Tarp 960",
+   "slug": "tang-bat-lon-cloud-skies-tarp-960",
+   "url": "/thiet-bi/tang-bat-lon-cloud-skies-tarp-960",
+   "category": "Tăng bạt",
+   "category_slug": "tang-bat",
+   "price_per_day": 245000,
+   "deposit": 600000,
+   "quantity_total": 2,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Sức chứa": "10 - 15 Người",
+    "Chất liệu bạt": "Vải Oxford 150D / Polyester chống thấm, phủ tráng bạc chống UV",
+    "Cọc bạt & Ghim": "Cọc hợp kim thép nguyên khối chịu lực cao",
+    "Kích thước sử dụng": "960 x 550 x 260cm",
+    "Kích thước gấp gọn": "70 x 22 x22 cm",
+    "Trọng lượng": "Khoảng 7,5 kg (bao gồm toàn bộ phụ kiện và túi đựng)",
+    "Phụ kiện đi kèm": "Bộ cọc dựng, cọc ghim đất, dây gió gia cố, túi đựng bảo quản"
+   },
+   "source": "https://bopcamping.com/thiet-bi/tang-bat-lon-cloud-skies-tarp-960"
+  },
+  {
+   "name": "Thảm Dã Ngoại - Happy Ultrasonic Picnic Mat",
+   "slug": "tham-da-ngoai-happy-ultrasonic-picnic-mat",
+   "url": "/thiet-bi/tham-da-ngoai-happy-ultrasonic-picnic-mat",
+   "category": "Thảm trải sàn lều",
+   "category_slug": "tham-trai-san-leu",
+   "price_per_day": 50000,
+   "deposit": 200000,
+   "quantity_total": 3,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "specs": {
+    "Sức chứa": "12 người",
+    "Kích thước": "200 x 285 cm",
+    "Chất liệu hoàn thiện": "Vải da đào, Bông tổng hợp, Vải Oxford",
+    "Bản màu": "Nature Dream với màu nâu chủ đạo"
+   },
+   "source": "https://bopcamping.com/thiet-bi/tham-da-ngoai-happy-ultrasonic-picnic-mat"
+  }
+ ],
+ "categories": [
+  {
+   "name": "Bàn cuộn",
+   "slug": "ban-cuon",
+   "active_products": 1,
+   "price_min": 80000,
+   "price_max": 80000,
+   "current_intro": "Bàn cuộn trứng hợp kim nhôm Naturehike Noke, bàn gấp ngoài trời di động, bàn ghế dã ngoại cắm trại trọn bộ"
+  },
+  {
+   "name": "Bếp & Nấu ăn",
+   "slug": "bep-nau-an",
+   "active_products": 1,
+   "price_min": 90000,
+   "price_max": 90000,
+   "current_intro": "Giá nướng Nuoke Moyan, Bếp nướng BBQ cắm trại ngoài trời, Bếp di động có thể gập lại tại nhà, Lò nướng BBQ xiên than"
+  },
+  {
+   "name": "Đèn",
+   "slug": "den",
+   "active_products": 0,
+   "price_min": null,
+   "price_max": null,
+   "current_intro": null
+  },
+  {
+   "name": "Ghế gấp di động",
+   "slug": "ghe-gap-di-dong",
+   "active_products": 2,
+   "price_min": 75000,
+   "price_max": 80000,
+   "current_intro": "Ghế gấp di động Naturehike, Ghế mặt trăng, Ghế ngủ trưa, Ghế bãi biển, Ghế câu cá"
+  },
+  {
+   "name": "Lều cắm trại",
+   "slug": "leu-cam-trai",
+   "active_products": 2,
+   "price_min": 338000,
+   "price_max": 498000,
+   "current_intro": "Lều 2-8 người, chống nước, siêu nhẹ"
+  },
+  {
+   "name": "Nệm bơm hơi",
+   "slug": "nem-bom-hoi",
+   "active_products": 1,
+   "price_min": 60000,
+   "price_max": 60000,
+   "current_intro": "Nệm bơm hơi Naturehike sử dụng trên sàn, cắm trại ngoài trời hoàn toàn tự động để sử dụng tại nhà, nệm hơi đôi dành cho người lớn dày"
+  },
+  {
+   "name": "Tăng bạt",
+   "slug": "tang-bat",
+   "active_products": 2,
+   "price_min": 115000,
+   "price_max": 245000,
+   "current_intro": "naturehike Noke Yunxiao series titanium black vinyl tarp lều thiết bị cắm trại ngoài trời chống gió, che nắng và chống nắng"
+  },
+  {
+   "name": "Thảm trải sàn lều",
+   "slug": "tham-trai-san-leu",
+   "active_products": 2,
+   "price_min": 50000,
+   "price_max": 50000,
+   "current_intro": "Thảm trải sàn lều, thảm mặt đất đặc biệt, thảm chống ẩm"
+  }
+ ],
+ "combos": [
+  {
+   "name": "BBQ Party",
+   "slug": "bbq-party",
+   "url": "/combos/bbq-party",
+   "price_per_day": 390000,
+   "deposit": 1000000,
+   "suitable_for": 4,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "items": [
+    "4x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki",
+    "1x Bếp nướng BBQ cắm trại ngoài trời"
+   ]
+  },
+  {
+   "name": "Camping Couples",
+   "slug": "camping-couples",
+   "url": "/combos/camping-couples",
+   "price_per_day": 510000,
+   "deposit": 1500000,
+   "suitable_for": 4,
+   "locations": [
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Lều cắm trại Village™ 6.0 - 4 người",
+    "2x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki",
+    "1x Thảm Dã Ngoại - Happy Ultrasonic Picnic Mat"
+   ]
+  },
+  {
+   "name": "Camping Family",
+   "slug": "camping-family",
+   "url": "/combos/camping-family",
+   "price_per_day": 640000,
+   "deposit": 2000000,
+   "suitable_for": 4,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Lều cắm trại Village™ 6.0 - 4 người",
+    "4x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki",
+    "1x Bếp nướng BBQ cắm trại ngoài trời"
+   ]
+  },
+  {
+   "name": "Camping Family 2",
+   "slug": "camping-family-2",
+   "url": "/combos/camping-family-2",
+   "price_per_day": 775000,
+   "deposit": 2500000,
+   "suitable_for": 8,
+   "locations": [
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Lều cabin tự động Village™ 13 cho 6 - 8 người",
+    "4x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki",
+    "1x Bếp nướng BBQ cắm trại ngoài trời",
+    "1x Thảm Dã Ngoại - Happy Ultrasonic Picnic Mat"
+   ]
+  },
+  {
+   "name": "Camping Standard",
+   "slug": "camping-standard",
+   "url": "/combos/camping-standard",
+   "price_per_day": 614000,
+   "deposit": 2000000,
+   "suitable_for": 6,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Lều cắm trại Village™ 6.0 - 4 người",
+    "4x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki",
+    "1x Bạt Lót Lều -  Naturehike"
+   ]
+  },
+  {
+   "name": "Chill Couples",
+   "slug": "chill-couples",
+   "url": "/combos/chill-couples",
+   "price_per_day": 336000,
+   "deposit": 1500000,
+   "suitable_for": 4,
+   "locations": [
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Tăng bạt Dã ngoại Naturehike",
+    "2x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bạt Lót Lều -  Naturehike",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki"
+   ]
+  },
+  {
+   "name": "Picnic Family 1",
+   "slug": "picnic-family-1",
+   "url": "/combos/picnic-family-1",
+   "price_per_day": 614000,
+   "deposit": 1500000,
+   "suitable_for": 6,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Lều cắm trại Village™ 6.0 - 4 người",
+    "1x Thảm Dã Ngoại - Happy Ultrasonic Picnic Mat",
+    "4x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki"
+   ]
+  },
+  {
+   "name": "Picnic Family 2",
+   "slug": "picnic-family-2",
+   "url": "/combos/picnic-family-2",
+   "price_per_day": 680000,
+   "deposit": 1500000,
+   "suitable_for": 8,
+   "locations": [
+    "Hà Nội"
+   ],
+   "items": [
+    "1x Tăng Bạt Lớn - Cloud Skies Tarp 960",
+    "6x Ghế cắm trại đệm lưng cao SeaStar™ - Màu đen",
+    "1x Thảm Dã Ngoại - Happy Ultrasonic Picnic Mat",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki"
+   ]
+  },
+  {
+   "name": "Relax",
+   "slug": "relax",
+   "url": "/combos/relax",
+   "price_per_day": 190000,
+   "deposit": 700000,
+   "suitable_for": 2,
+   "locations": [
+    "Nghệ An",
+    "Hà Nội"
+   ],
+   "items": [
+    "2x Ghế gấp gọn Naturehike Nightfall T05",
+    "1x Bàn gấp gọn Naturehike - Màu Kaki"
+   ]
+  }
+ ],
+ "areas": {
+  "ha-noi": {
+   "location": {
+    "name": "Hà Nội",
+    "slug": "ha-noi",
+    "area": "Nội Thành",
+    "address": "tòa nhà Homeland - Phường Bồ Đề",
+    "map_url": "https://maps.app.goo.gl/mJiCs9gEJjuELgGA6"
+   },
+   "intro_current": "BỐP CAMPING có kho đồ cắm trại tại Hà Nội (Nội Thành) với 10 món đang cho thuê — ghế gấp di động, lều cắm trại, thảm trải sàn lều, bàn cuộn. Thuê theo ngày, đặt online rồi tụi mình gọi xác nhận; cọc và tiền thuê trả khi nhận đồ (COD). Gần Hà Nội có 3 điểm cắm trại tụi mình đã giới thiệu: Công viên Yên Sở, Bãi đá sông Hồng (Nhật Tân), Đồi chè Long Cốc.",
+   "product_count": 10,
+   "categories": [
+    {
+     "name": "Ghế gấp di động",
+     "slug": "ghe-gap-di-dong",
+     "count": 2
+    },
+    {
+     "name": "Lều cắm trại",
+     "slug": "leu-cam-trai",
+     "count": 2
+    },
+    {
+     "name": "Thảm trải sàn lều",
+     "slug": "tham-trai-san-leu",
+     "count": 2
+    },
+    {
+     "name": "Bàn cuộn",
+     "slug": "ban-cuon",
+     "count": 1
+    },
+    {
+     "name": "Bếp & Nấu ăn",
+     "slug": "bep-nau-an",
+     "count": 1
+    },
+    {
+     "name": "Nệm bơm hơi",
+     "slug": "nem-bom-hoi",
+     "count": 1
+    },
+    {
+     "name": "Tăng bạt",
+     "slug": "tang-bat",
+     "count": 1
+    }
+   ],
+   "spots": [
+    "Công viên Yên Sở (Hà Nội)",
+    "Bãi đá sông Hồng (Nhật Tân) (Hà Nội)",
+    "Đồi chè Long Cốc (Phú Thọ)"
+   ],
+   "delivery_methods": [
+    {
+     "value": "self_pickup",
+     "label": "Tự đến xem đồ",
+     "hint": "Bạn tới kho xem và kiểm đồ tại chỗ. Không mất phí."
+    },
+    {
+     "value": "ship",
+     "label": "Nhận tại địa điểm",
+     "hint": "Bốp giao tới nơi bạn hẹn. Phí giao tụi mình báo khi gọi xác nhận đơn."
+    }
+   ],
+   "source": "https://bopcamping.com/thue-do-cam-trai/ha-noi"
+  },
+  "nghe-an": {
+   "location": {
+    "name": "Nghệ An",
+    "slug": "nghe-an",
+    "area": "TP Vinh, Cửa Lò, Nghi Lộc",
+    "address": "Đường 72M, Khối Phong Vinh, Phường Vinh Lộc",
+    "map_url": "https://maps.app.goo.gl/GJTy2VquKC8895oA7"
+   },
+   "intro_current": "BỐP CAMPING có kho đồ cắm trại tại Nghệ An (TP Vinh, Cửa Lò, Nghi Lộc) với 9 món đang cho thuê — ghế gấp di động, thảm trải sàn lều, tăng bạt, bàn cuộn. Thuê theo ngày, đặt online rồi tụi mình gọi xác nhận; cọc và tiền thuê trả khi nhận đồ (COD).",
+   "product_count": 9,
+   "categories": [
+    {
+     "name": "Ghế gấp di động",
+     "slug": "ghe-gap-di-dong",
+     "count": 2
+    },
+    {
+     "name": "Thảm trải sàn lều",
+     "slug": "tham-trai-san-leu",
+     "count": 2
+    },
+    {
+     "name": "Tăng bạt",
+     "slug": "tang-bat",
+     "count": 2
+    },
+    {
+     "name": "Bàn cuộn",
+     "slug": "ban-cuon",
+     "count": 1
+    },
+    {
+     "name": "Bếp & Nấu ăn",
+     "slug": "bep-nau-an",
+     "count": 1
+    },
+    {
+     "name": "Lều cắm trại",
+     "slug": "leu-cam-trai",
+     "count": 1
+    }
+   ],
+   "spots": [],
+   "delivery_methods": [
+    {
+     "value": "self_pickup",
+     "label": "Tự đến xem đồ",
+     "hint": "Bạn tới kho xem và kiểm đồ tại chỗ. Không mất phí."
+    },
+    {
+     "value": "ship",
+     "label": "Nhận tại địa điểm",
+     "hint": "Bốp giao tới nơi bạn hẹn. Phí giao tụi mình báo khi gọi xác nhận đơn."
+    }
+   ],
+   "source": "https://bopcamping.com/thue-do-cam-trai/nghe-an"
+  }
+ },
+ "camping_spots_site": [
+  "Công viên Yên Sở (Hà Nội)",
+  "Bãi đá sông Hồng (Nhật Tân) (Hà Nội)",
+  "Đồi chè Long Cốc (Phú Thọ)",
+  "Thung Trâu (Hòa Bình)"
+ ],
+ "nghe_an_guide_spots": {
+  "source": "https://bopcamping.com/cam-nang/diem-cam-trai-gan-vinh-nghe-an",
+  "spots": [
+   "Núi Lam Thành (Hưng Nguyên)",
+   "Đập Ba Khe (Nam Đàn)",
+   "Khu sinh thái Eo Gió (Nam Đàn)",
+   "Biển Cửa Lò và Cửa Hội",
+   "Đồi sim Bãi Lữ (Nghi Lộc)",
+   "Đảo chè Thanh Chương",
+   "Khu sinh thái Hòn Mát (Nghĩa Đàn)"
+  ],
+  "notes": [
+   "Nội quy bãi biển Cửa Lò cấm trải bạt/chiếu ăn uống; chưa thấy khu bãi tắm công cộng cho dựng lều qua đêm",
+   "Khu giao nhận Nghệ An: Vinh, Cửa Lò, Nghi Lộc; đi Nam Đàn, Hưng Nguyên, Thanh Chương... thì ghé kho lấy hoặc gọi hỏi",
+   "Bài ghi kho Nghệ An có đệm hơi, nhưng dữ liệu sản phẩm: đệm Horizon chỉ ở kho Hà Nội"
+  ]
+ },
+ "policies": [
+  {
+   "topic": "Thanh toán & cọc",
+   "source": "https://bopcamping.com/chinh-sach-thanh-toan",
+   "summary": "COD: trả tiền thuê + cọc cho nhân viên giao nhận khi nhận đồ. Cọc theo giá trị thiết bị, hiển thị khi đặt. Hoàn cọc đầy đủ khi trả đúng hẹn, tình trạng như lúc nhận. Hư hỏng/thiếu/trả trễ: trao đổi và trừ vào cọc. Chi tiết ghi trong đơn + email/tin nhắn xác nhận."
+  },
+  {
+   "topic": "Giao nhận",
+   "source": "https://bopcamping.com/chinh-sach-giao-nhan",
+   "summary": "Giao tận nơi hoặc hẹn điểm lấy. Phục vụ Vinh và lân cận; xa hơn liên hệ báo phí. Giờ giao/nhận hẹn theo ngày bắt đầu/kết thúc thuê. Phí giao (nếu có) theo khoảng cách, báo trước khi xác nhận đơn. Kiểm tra số lượng, tình trạng cùng nhân viên khi nhận."
+  },
+  {
+   "topic": "Hình thức nhận (trang khu vực)",
+   "source": "https://bopcamping.com/thue-do-cam-trai/ha-noi",
+   "summary": "Tự đến kho xem đồ: không mất phí. Nhận tại địa điểm: Bốp giao tới nơi hẹn, phí giao báo khi gọi xác nhận đơn."
+  },
+  {
+   "topic": "Hủy/đổi/trả",
+   "source": "https://bopcamping.com/chinh-sach-doi-tra",
+   "summary": "Hủy miễn phí trước ngày bắt đầu thuê; đơn đã chuẩn bị/đang giao có thể tính một phần chi phí phát sinh. Đổi ngày/đổi thiết bị tùy tồn kho. Trả đúng hẹn, đúng tình trạng để hoàn cọc đủ; trả trễ có thể tính thêm ngày; hư/thiếu trừ cọc theo thỏa thuận. Thiết bị lỗi không do người thuê: báo ngay để đổi/xử lý."
+  },
+  {
+   "topic": "Điều khoản",
+   "source": "https://bopcamping.com/dieu-khoan-su-dung",
+   "summary": "Thuê theo ngày; giá/tồn kho có thể thay đổi. Dùng đúng mục đích, hoàn trả đúng hẹn; bồi thường theo thỏa thuận nếu hư hỏng/mất do lỗi người thuê; cung cấp thông tin đặt cọc và giấy tờ (nếu được yêu cầu) khi nhận đồ."
+  },
+  {
+   "topic": "Vệ sinh",
+   "source": "https://bopcamping.com/gioi-thieu",
+   "summary": "Sau mỗi lượt thuê shop vệ sinh, phơi khô, kiểm tra từng món; lều đủ cọc đủ dây. Khách: trước khi trả giũ sạch cát lá, lau khô; lều/bạt ướt vì mưa thì báo khi trả; đổ than, lau sơ vỉ; xả hơi đệm; đếm cọc ghim, dây gió (nguồn /cam-nang/thue-do-cam-trai-lan-dau). Không thấy quy định phí vệ sinh."
+  },
+  {
+   "topic": "FAQ trang chủ",
+   "source": "https://bopcamping.com/",
+   "summary": "Gọi xác nhận trong 15–30 phút; giao tận nơi nội thành Vinh và Hà Nội; 'Miễn phí giao nội thành cho đơn từ 300.000đ' (mâu thuẫn với trang khu vực: phí giao báo khi gọi xác nhận). Giá tính theo số ngày giữa ngày nhận và ngày trả. Đặt không cần tài khoản, chỉ SĐT + tên; thêm email được ưu đãi đơn đầu."
+  },
+  {
+   "topic": "Quy trình thuê",
+   "source": "https://bopcamping.com/cam-nang/thue-do-cam-trai-lan-dau",
+   "summary": "5 bước: chọn ngày → chọn đồ/combo → gửi yêu cầu (shop gọi xác nhận đơn, phí giao, giờ hẹn) → nhận đồ + thanh toán COD, kiểm đồ → dùng & trả, nhận lại cọc. Không cần chuyển khoản cọc trước."
+  }
+ ],
+ "data_inconsistencies": [
+  "Đệm Horizon: specs ghi 200×100×25cm, FAQ sản phẩm ghi 200×150cm",
+  "Bài cẩm nang Nghệ An nói kho Nghệ An có đệm hơi; dữ liệu sản phẩm: chỉ Hà Nội",
+  "FAQ trang chủ: miễn phí giao nội thành đơn từ 300.000đ; trang khu vực/chính sách: phí báo khi xác nhận",
+  "Chính sách giao nhận + giới thiệu chỉ nhắc Vinh, chưa nhắc Hà Nội",
+  "quantity là tổng toàn shop, không tách theo kho"
+ ]
+}

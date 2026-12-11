@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt nội dung SEO — BỐP CAMPING</title>
+<meta name="claude:search" content="Bản bông nội dung SEO để duyệt trước khi đưa lên website cho thuê đồ cắm trại: trang thuê lều, giới thiệu danh mục, giới thiệu khu vực kèm FAQ, và bài Cẩm nang mới. Mỗi mục có bản xem trước như kết quả Google, số ký tự, phần cần xác nhận, và nút Duyệt, Cần sửa, Bỏ kèm ghi chú được lưu lại. Giống một bảng duyệt bài biên tập.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* VOICE: bàn biên tập — chủ shop đọc bản bông, gạch duyệt từng mục, không cần biết code.
+   IDEA: tờ bản bông (galley proof) có ô ký duyệt ở lề.
+   PICTURE: chính các thẻ bài viết, mỗi thẻ mở đầu bằng bản xem trước kết quả Google.
+   COLOUR/TYPE: be giấy + xanh rêu + cam đất; Be Vietnam Pro cho giao diện, Lora cho phần chữ bài.
+   LAYOUT: thanh tiến độ dính trên cùng, một cột đọc 860px, nút duyệt cuối mỗi thẻ. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1ebdf,#16140f);--paper:light-dark(#fffdf8,#1f1c15);--sunk:light-dark(#e8e0cf,#2a261d);
+--line:light-dark(#d9cdb5,#3b3528);--ink:light-dark(#23261b,#ebe5d5);--muted:light-dark(#65624f,#afa892);
+--moss:light-dark(#3d5a2a,#9cc27a);--clay:light-dark(#b0521c,#ee9a5c);--clay-bg:light-dark(#f7e3d3,#3a2516);
+--ok:light-dark(#2f6b20,#9cd27a);--ok-bg:light-dark(#e0edd2,#20301a);--fix:light-dark(#8a6408,#e7c25c);--fix-bg:light-dark(#f5e9c4,#352c12);
+--no:light-dark(#9a2f24,#f08b7e);--no-bg:light-dark(#f5ddd7,#3a1d19);--g-title:light-dark(#1a0dab,#8ab4f8);--g-url:light-dark(#0d652d,#7dc591)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:36px 0 18px}
+h1{margin:0;font-size:clamp(28px,4.4vw,42px);line-height:1.1;font-weight:800;color:var(--moss);text-wrap:balance}
+.lede{color:var(--muted);margin:12px 0 0;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.prog{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}
+.meter{flex:1 1 200px;height:10px;border-radius:99px;background:var(--sunk);display:flex;overflow:hidden}
+.meter i{display:block;height:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.chips button{flex:none;font:600 13.5px "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:7px 12px;min-height:36px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--moss);color:var(--paper);border-color:var(--moss)}
+.save{font-size:13px;color:var(--muted)}
+.save.bad{color:var(--no);font-weight:700}
+.grp{font-size:13px;font-weight:700;color:var(--clay);margin:30px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.card.st-ok{border-color:var(--ok)}.card.st-sua{border-color:var(--fix)}.card.st-bo{opacity:.62}
+.ch{padding:16px 18px 6px}
+.ch h2{margin:0;font-size:20px;line-height:1.25;color:var(--ink)}
+.tgt{font-size:13.5px;color:var(--muted);margin-top:4px}
+.serp{margin:12px 18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.serp .u{font-size:13px;color:var(--g-url);overflow-wrap:anywhere}
+.serp .t{font-size:18px;color:var(--g-title);line-height:1.3}
+.serp .d{font-size:14px;color:var(--muted)}
+.cnt{font-size:12.5px;margin-top:6px;color:var(--muted)}.cnt b.over{color:var(--no)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:12px 18px;font-weight:700;color:var(--moss);min-height:44px;display:flex;align-items:center}
+summary:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+.body{padding:0 18px 14px;font:17px/1.7 Lora,Georgia,serif;max-width:70ch}
+.body h2{font:700 21px/1.3 "Be Vietnam Pro",sans-serif;margin:22px 0 8px;color:var(--moss)}
+.body h3{font:700 17px/1.3 "Be Vietnam Pro",sans-serif;margin:18px 0 6px}
+.body a{color:var(--clay)}
+.body table{border-collapse:collapse;font:14px/1.45 "Be Vietnam Pro",sans-serif;width:100%;display:block;overflow-x:auto}
+.body th,.body td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+.body td:not(:first-child){white-space:nowrap}
+.faq{padding:0 18px 14px}.faq dt{font-weight:700;margin-top:10px}.faq dd{margin:2px 0 0;color:var(--muted)}
+.ver{margin:0 18px 14px;background:var(--clay-bg);border-left:4px solid var(--clay);border-radius:8px;padding:10px 14px;font-size:14.5px}
+.ver b{display:block;margin-bottom:4px}.ver ul{margin:0;padding-left:18px}
+.meta{padding:0 18px 12px;font-size:13.5px;color:var(--muted)}
+.dec{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line);background:var(--sunk)}
+.dec button{font:700 15px "Be Vietnam Pro",sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.dec button[data-s=ok][aria-pressed=true]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.dec button[data-s=sua][aria-pressed=true]{background:var(--fix-bg);border-color:var(--fix);color:var(--fix)}
+.dec button[data-s=bo][aria-pressed=true]{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.dec textarea{flex:1 1 100%;font:16px/1.5 "Be Vietnam Pro",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:64px;resize:vertical}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:13.5px;padding:24px 0 60px}
+@media (prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+</style>
+</head>
+<body>
+<div class="wrap"><header>
+  <h1>Duyệt nội dung SEO trước khi lên website</h1>
+  <p class="lede">Mỗi thẻ là một đoạn chữ sẽ đưa lên BỐP CAMPING. Đọc xong anh/chị bấm <b>Duyệt</b>, <b>Cần sửa</b> (ghi rõ sửa gì) hoặc <b>Bỏ</b>. Lựa chọn được lưu lại ngay. Chỉ những mục <b>Duyệt</b> mới được thêm vào site. Ô màu cam là thông tin anh/chị cần xác nhận vì Claude không tự kiểm chứng được.</p>
+</header></div>
+<div class="bar"><div class="wrap">
+  <div class="prog"><b id="pc">0/0 đã xem</b><div class="meter" aria-hidden="true"><i id="m-ok" style="background:var(--ok)"></i><i id="m-sua" style="background:var(--fix)"></i><i id="m-bo" style="background:var(--no)"></i></div><span class="save" id="sv">Đang kết nối…</span></div>
+  <div class="chips" id="fs" role="group" aria-label="Lọc"></div>
+</div></div>
+<main class="wrap" id="list"></main>
+<div class="wrap"><footer>Nội dung soạn ngày 11/12/2026 từ dữ liệu thật trên bopcamping.com (giá, sản phẩm, chính sách). Thuộc chiến dịch SEO đợt 3, epic <code>bopcamping-kffr</code>.</footer></div>
+<script>
+{
+const ITEMS=/*__DATA__*/[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OK_TAGS=new Set(['H2','H3','P','UL','OL','LI','STRONG','EM','B','I','A','TABLE','THEAD','TBODY','TR','TH','TD','BR']);
+const clean=html=>{const d=new DOMParser().parseFromString('<div>'+(html||'')+'</div>','text/html');const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===1){if(!OK_TAGS.has(c.tagName)){c.replaceWith(...c.childNodes);continue}for(const a of [...c.attributes]){const keep=c.tagName==='A'&&a.name==='href'&&/^(\/|https:\/\/)/.test(a.value);if(!keep)c.removeAttribute(a.name)}if(c.tagName==='A'){c.target='_blank';c.rel='noopener'}walk(c)}else if(c.nodeType!==3)c.remove()}};walk(d.body.firstChild);return d.body.firstChild.innerHTML};
+const words=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').trim().split(/\s+/).filter(Boolean).length;
+const LBL={ok:'Duyệt',sua:'Cần sửa',bo:'Bỏ'};
+const state={};let filter='all';
+const groups=[...new Set(ITEMS.map(i=>i.group))];
+const fs=document.getElementById('fs');
+const F=[['all','Tất cả'],['new','Chưa xem'],['ok','Đã duyệt'],['sua','Cần sửa'],['bo','Bỏ'],...groups.map(g=>['g:'+g,g])];
+fs.innerHTML=F.map(([k,l])=>`<button data-f="${esc(k)}" aria-pressed="${k==='all'}">${esc(l)}</button>`).join('');
+fs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const x of fs.children)x.setAttribute('aria-pressed',x===b);applyFilter()});
+
+const serp=it=>{const t=it.seo_title||'';const d=it.meta_description||it.seo_description||'';if(!t&&!d)return'';
+  const url='bopcamping.com'+(it.slug?' › cam-nang › '+it.slug:(it.id==='leu-landing'?' › thue-leu-cam-trai':''));
+  const tl=[...t].length,dl=[...d].length;
+  return `<div class="serp" aria-label="Xem trước trên Google"><div class="u">${esc(url)}</div><div class="t">${esc(t||it.title)}</div><div class="d">${esc(d)}</div>
+  <div class="cnt">Tiêu đề <b class="${tl>60?'over':''}">${tl}/60</b> ký tự · Mô tả <b class="${dl<120||dl>160?'over':''}">${dl}</b> (nên 120–160)</div></div>`};
+const card=it=>{const body=it.body_html?clean(it.body_html):'';const faqs=it.faqs||[];const ver=it.verify||[];
+  const extra=[];if(it.seo_place)extra.push('Địa danh trên Google: <b>'+esc(it.seo_place)+'</b>');if(it.target_keyword)extra.push('Từ khoá chính: <b>'+esc(it.target_keyword)+'</b>');
+  if(it.excerpt)extra.push('Tóm tắt: '+esc(it.excerpt));if(it.cover_image_suggestion)extra.push('Ảnh bìa nên chụp: '+esc(it.cover_image_suggestion));
+  if((it.related_product_slugs||[]).length)extra.push('Gắn sản phẩm: '+it.related_product_slugs.map(esc).join(', '));if((it.related_combo_slugs||[]).length)extra.push('Gắn combo: '+it.related_combo_slugs.map(esc).join(', '));
+  const plain=!body&&(it.text||it.description||it.intro);
+  return `<article class="card" id="c-${esc(it.id)}" data-id="${esc(it.id)}" data-g="${esc(it.group)}">
+  <div class="ch"><h2>${esc(it.title||it.id)}</h2><div class="tgt">Đưa vào: ${esc(it.target||'')}</div></div>
+  ${serp(it)}
+  ${extra.length?`<div class="meta">${extra.join('<br>')}</div>`:''}
+  ${plain?`<div class="body"><p>${esc(plain)}</p><div class="cnt">${[...plain].length} ký tự</div></div>`:''}
+  ${body?`<details ${ITEMS.indexOf(it)<1?'open':''}><summary>Đọc nội dung · khoảng ${words(body)} chữ</summary><div class="body">${body}</div></details>`:''}
+  ${faqs.length?`<details><summary>Câu hỏi thường gặp · ${faqs.length} câu</summary><dl class="faq">${faqs.map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl></details>`:''}
+  ${ver.length?`<div class="ver"><b>Cần anh/chị xác nhận</b><ul>${ver.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></div>`:''}
+  <div class="dec">${['ok','sua','bo'].map(s=>`<button type="button" data-s="${s}" aria-pressed="false">${LBL[s]}</button>`).join('')}
+  <textarea id="note-${esc(it.id)}" name="note-${esc(it.id)}" aria-label="Ghi chú cho ${esc(it.title||it.id)}" placeholder="Ghi chú: sửa câu nào, đổi giá, thêm ý…"></textarea></div></article>`};
+
+const list=document.getElementById('list');
+list.innerHTML=groups.map(g=>`<div class="grp" data-gh="${esc(g)}">${esc(g)}</div>`+ITEMS.filter(i=>i.group===g).map(card).join('')).join('')+'<p class="empty" id="none" hidden>Không có mục nào trong bộ lọc này.</p>';
+
+const paint=id=>{const el=document.getElementById('c-'+id);if(!el)return;const s=state[id]||{};el.className='card'+(s.status?' st-'+s.status:'');
+  for(const b of el.querySelectorAll('.dec button'))b.setAttribute('aria-pressed',b.dataset.s===s.status);
+  const ta=el.querySelector('textarea');if(document.activeElement!==ta&&ta.value!==(s.note||''))ta.value=s.note||''};
+const applyFilter=()=>{let shown=0;for(const el of list.querySelectorAll('.card')){const s=(state[el.dataset.id]||{}).status;
+  const v=filter==='all'||(filter==='new'&&!s)||filter===s||filter==='g:'+el.dataset.g;el.hidden=!v;if(v)shown++}
+  for(const h of list.querySelectorAll('[data-gh]'))h.hidden=![...list.querySelectorAll(`.card[data-g="${CSS.escape(h.dataset.gh)}"]`)].some(c=>!c.hidden);
+  document.getElementById('none').hidden=shown>0};
+const tally=()=>{const n=ITEMS.length,c={ok:0,sua:0,bo:0};for(const i of ITEMS){const s=(state[i.id]||{}).status;if(s)c[s]++}
+  const seen=c.ok+c.sua+c.bo;document.getElementById('pc').textContent=`${seen}/${n} đã xem · ${c.ok} duyệt · ${c.sua} cần sửa · ${c.bo} bỏ`;
+  for(const k in c)document.getElementById('m-'+k).style.width=(n?c[k]/n*100:0)+'%'};
+const sv=document.getElementById('sv');const say=(t,bad)=>{sv.textContent=t;sv.classList.toggle('bad',!!bad)};
+
+let db=null;const chain={},timers={};
+const save=id=>{const s=state[id];if(!db){say('Chưa lưu được — mở trang trên claude.ai khi đã đăng nhập',true);return}
+  say('Đang lưu…');chain[id]=(chain[id]||Promise.resolve()).then(()=>db.doc('reviews/'+id).set({status:s.status||null,note:s.note||'',at:new Date().toISOString()}))
+  .then(()=>say('Đã lưu'),()=>say('Lưu thất bại — thử lại',true))};
+list.addEventListener('click',e=>{const b=e.target.closest('.dec button');if(!b)return;const id=b.closest('.card').dataset.id;
+  const s=state[id]=Object.assign({},state[id]);s.status=s.status===b.dataset.s?null:b.dataset.s;paint(id);tally();applyFilter();save(id)});
+list.addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')return;const id=e.target.closest('.card').dataset.id;
+  state[id]=Object.assign({},state[id],{note:e.target.value});clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),900)});
+tally();applyFilter();
+
+const giveUp=setTimeout(()=>{if(!db)say('Không kết nối được kho lưu — lựa chọn sẽ không được lưu',true)},10000);
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
+  if(!db){clearTimeout(giveUp);say('Chế độ xem — lựa chọn không được lưu',true);return}
+  db.collection('reviews').onSnapshot(snap=>{clearTimeout(giveUp);for(const d of snap.docs){const v=d.data();if(timers[d.id]&&document.activeElement?.closest?.('.card')?.dataset.id===d.id)continue;
+    state[d.id]={status:v.status||null,note:v.note||''};paint(d.id)}tally();applyFilter();say('Đã đồng bộ')},()=>{clearTimeout(giveUp);say('Không đọc được lựa chọn đã lưu',true)})})();
+}
+</script>
+</body>
+</html>
