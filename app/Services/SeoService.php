@@ -103,7 +103,11 @@ class SeoService
         $tail = 'Giao tận nơi, cọc linh hoạt, trả tiền khi nhận (COD).';
 
         foreach ([3, 2, 1] as $limit) {
-            $text = "{$head}: {$this->categoryPhrase($limit)}. {$tail}";
+            // categoryPhrase() tự thêm "..." khi cắt bớt danh mục — khi đó không nối thêm
+            // dấu chấm, kẻo ra "...." trên SERP (bopcamping-kffr.13).
+            $phrase = $this->categoryPhrase($limit);
+            $sep = str_ends_with($phrase, '...') ? ' ' : '. ';
+            $text = "{$head}: {$phrase}{$sep}{$tail}";
             if (mb_strlen($text) <= 160) {
                 return $text;
             }

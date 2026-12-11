@@ -75,6 +75,27 @@ class SeoHomeKeywordsTest extends TestCase
         $this->assertStringEndsWith('(COD).', $d);
     }
 
+    /**
+     * Danh mục bị cắt bớt thì cụm danh mục kết thúc bằng "..." — không được nối thêm dấu
+     * chấm thành "...." (bopcamping-kffr.13). Đã lên production 11/12/2026:
+     * "…lều cắm trại, tăng bạt.... Giao tận nơi…" — hiện thẳng trên kết quả Google.
+     *
+     * @test
+     */
+    public function home_description_never_has_four_dots_when_categories_are_truncated(): void
+    {
+        $this->location('Vinh', 'vinh', 'Nghệ An');
+        foreach (['Lều', 'Ghế', 'Bàn', 'Bếp', 'Tăng'] as $name) {
+            Category::create(['name' => $name, 'slug' => str($name)->slug()]);
+        }
+
+        $d = app(SeoService::class)->homeDescription();
+
+        $this->assertStringContainsString('...', $d, 'Có 5 danh mục, chỉ nêu 3 → phải có dấu "..."');
+        $this->assertStringNotContainsString('....', $d, $d);
+        $this->assertStringEndsWith('(COD).', $d);
+    }
+
     /** @test */
     public function category_links_only_for_categories_with_active_products(): void
     {
