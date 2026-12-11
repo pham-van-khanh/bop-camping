@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Combo;
 use App\Models\Post;
 use App\Models\Product;
+use App\Services\CatalogCardPresenter;
 use App\Services\MediaVariantService;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,7 +31,7 @@ class PostController extends Controller
      */
     public const FALLBACK_IMAGE = '/images/cam-nang/cover-default.jpg';
 
-    public function __construct(private SeoService $seo) {}
+    public function __construct(private SeoService $seo, private CatalogCardPresenter $cards) {}
 
     public function index(Request $request): Response
     {
@@ -117,26 +118,10 @@ class PostController extends Controller
         ]);
     }
 
-    /**
-     * Dữ liệu thẻ bài (danh sách + bài liên quan). Ảnh qua MediaVariantService (srcset).
-     *
-     * @param  array{url: string, srcset: string|null, width: int|null}|null  $cover
-     */
+    /** @param  array{url: string, srcset: string|null, width: int|null}|null  $cover */
     private function card(Post $p, ?array $cover = null): array
     {
-        $cover ??= $p->cover_path ? MediaVariantService::payload($p->cover_path) : null;
-
-        return [
-            'id' => $p->id,
-            'title' => $p->title,
-            'slug' => $p->slug,
-            'excerpt' => $p->excerpt ?: $this->seo->plainText($p->content, 160),
-            'cover' => $cover ? ['url' => $cover['url'], 'srcset' => $cover['srcset']] : null,
-            'published_at' => $p->published_at?->toIso8601String(),
-            'published_label' => $p->published_at?->format('d/m/Y'),
-            'reading_minutes' => $p->readingMinutes(),
-            'author' => $p->author_name ?: SeoService::BRAND,
-        ];
+        return $this->cards->post($p, $cover);
     }
 
     /** @param Collection<int, Product> $products */

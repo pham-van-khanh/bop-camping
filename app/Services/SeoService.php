@@ -77,6 +77,42 @@ class SeoService
     }
 
     /**
+     * Cụm địa điểm phục vụ cho meta/intro: "Vinh và Hà Nội". Lấy từ TÊN các cơ sở đang mở
+     * (admin quản lý) nên mở/đóng cơ sở thì tự đổi — không gõ tay (bài học bopcamping-gyg8).
+     * Không nối `area`: đó là chữ tự do (có khi là "Nội thành", có khi là quận) chứ không
+     * phải địa danh chuẩn.
+     */
+    public function servedAreasPhrase(): string
+    {
+        $names = ServiceLocation::open()->ordered()->pluck('name')->filter()->values();
+
+        return $names->count() > 1
+            ? $names->slice(0, -1)->implode(', ').' và '.$names->last()
+            : (string) $names->first();
+    }
+
+    /**
+     * Description trang chủ (120–160 ký tự): từ khoá "thuê lều / đồ cắm trại" + nơi phục vụ +
+     * giao tận nơi/COD. Danh mục lấy từ DB (shop không cho thuê túi ngủ — không gõ tay tên món).
+     * Quá 160 thì bớt danh mục trước, giữ phần đuôi COD vì đó mới là thứ đáng đọc.
+     */
+    public function homeDescription(): string
+    {
+        $where = $this->servedAreasPhrase();
+        $head = 'Thuê lều, thuê đồ cắm trại theo ngày'.($where !== '' ? " tại {$where}" : '');
+        $tail = 'Giao tận nơi, cọc linh hoạt, trả tiền khi nhận (COD).';
+
+        foreach ([3, 2, 1] as $limit) {
+            $text = "{$head}: {$this->categoryPhrase($limit)}. {$tail}";
+            if (mb_strlen($text) <= 160) {
+                return $text;
+            }
+        }
+
+        return "{$head}. {$tail}";
+    }
+
+    /**
      * Liệt kê danh mục đang có để nhét vào description (bopcamping-gyg8).
      *
      * Trước đây description gõ tay "lều, bếp, túi ngủ, đèn trại..." — thêm/đổi tên

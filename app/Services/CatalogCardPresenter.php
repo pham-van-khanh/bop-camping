@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Combo;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\ServiceLocation;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +20,30 @@ use Illuminate\Support\Facades\Storage;
  */
 class CatalogCardPresenter
 {
+    public function __construct(private SeoService $seo) {}
+
+    /**
+     * Dữ liệu thẻ bài Cẩm nang (PostCard) — dùng cho /cam-nang, bài liên quan và trang chủ.
+     *
+     * @param  array{url: string, srcset: string|null, width: int|null}|null  $cover
+     */
+    public function post(Post $p, ?array $cover = null): array
+    {
+        $cover ??= $p->cover_path ? MediaVariantService::payload($p->cover_path) : null;
+
+        return [
+            'id' => $p->id,
+            'title' => $p->title,
+            'slug' => $p->slug,
+            'excerpt' => $p->excerpt ?: $this->seo->plainText($p->content, 160),
+            'cover' => $cover ? ['url' => $cover['url'], 'srcset' => $cover['srcset']] : null,
+            'published_at' => $p->published_at?->toIso8601String(),
+            'published_label' => $p->published_at?->format('d/m/Y'),
+            'reading_minutes' => $p->readingMinutes(),
+            'author' => $p->author_name ?: SeoService::BRAND,
+        ];
+    }
+
     /** Số vị trí đang mở (memoize) — biết sản phẩm có phục vụ "toàn hệ thống" không. */
     private ?int $openLocationCount = null;
 
