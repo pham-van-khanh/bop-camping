@@ -7,6 +7,10 @@ import CampingGuideModal, {
 import ComboCard, { type ComboCardData } from '@/Components/site/ComboCard';
 import DefaultHero from '@/Components/site/DefaultHero';
 import FaqSection, { type FaqItem } from '@/Components/site/FaqSection';
+import HomeCategoryLinks, {
+    type RentalCategoryLink,
+} from '@/Components/site/HomeCategoryLinks';
+import HomeGuides from '@/Components/site/HomeGuides';
 import HomeServingPanel, {
     type ServiceLocation,
     type SuggestedSpot,
@@ -21,6 +25,7 @@ import SiteLayout from '@/Layouts/SiteLayout';
 import { KEEP_COPY } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
+import type { PostCardData } from '@/types/post';
 import type { ProductResource } from '@/types/product';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -67,6 +72,9 @@ interface Props {
     featured: ProductResource[];
     featured_combos: ComboCardData[];
     faqs: FaqItem[];
+    rental_categories: RentalCategoryLink[];
+    latest_posts: PostCardData[];
+    served_areas: string;
     system_reviews: SystemReview[];
     review_stat: { avg: number; count: number };
     service_locations: ServiceLocation[];
@@ -82,6 +90,9 @@ export default function Home({
     featured,
     featured_combos,
     faqs,
+    rental_categories,
+    latest_posts,
+    served_areas,
     system_reviews,
     review_stat,
     service_locations,
@@ -144,6 +155,12 @@ export default function Home({
             {/* 4 mùa: nền mùa trải từ ngay dưới banner (nối đường cong đáy banner, bản demo
                 .below). Mặc định: trong suốt — nền trời/cỏ cố định như production. */}
             <div style={theme ? { background: 'var(--page-bg)' } : undefined}>
+                {/* Link tới từng danh mục còn hàng + câu giới thiệu từ khoá (bopcamping-kffr.1) */}
+                <HomeCategoryLinks
+                    categories={rental_categories}
+                    servedAreas={served_areas}
+                />
+
                 {/* Một bộ đồ, đi khắp địa hình (cảnh 3D đổi biôm) */}
                 <section
                     className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-2.5 pt-12"
@@ -391,6 +408,9 @@ export default function Home({
                         ))}
                     </div>
                 </section>
+
+                {/* Cẩm nang: 3 bài mới nhất */}
+                <HomeGuides posts={latest_posts} />
 
                 {/* Câu hỏi thường gặp (admin quản lý) — ẩn khi chưa có FAQ nào */}
                 <FaqSection faqs={faqs} />

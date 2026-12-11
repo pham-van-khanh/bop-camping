@@ -1,6 +1,7 @@
 import SeasonArt from '@/Components/season/SeasonArt';
 import SeasonParticles from '@/Components/season/SeasonParticles';
 import ThemeStrip from '@/Components/season/ThemeStrip';
+import { HOME_H1 } from '@/lib/homeSeo';
 import { KEEP_COPY } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import { Link } from '@inertiajs/react';
@@ -135,6 +136,14 @@ export default function SeasonalHero({
                     </div>
 
                     <h1
+                        className="mb-2.5 text-[14px] font-bold tracking-[0.02em] sm:text-[16px]"
+                        style={{ color: ink, textShadow: shadow }}
+                    >
+                        {HOME_H1}
+                    </h1>
+
+                    {/* Khẩu hiệu theo mùa — giữ nguyên kiểu chữ cũ nhưng không còn là heading. */}
+                    <p
                         className="mb-4 [text-wrap:balance]"
                         style={{
                             fontFamily: 'var(--font-display)',
@@ -159,7 +168,7 @@ export default function SeasonalHero({
                         >
                             {copy.accent}
                         </span>
-                    </h1>
+                    </p>
 
                     <p
                         className="mb-[26px] max-w-[52ch]"
