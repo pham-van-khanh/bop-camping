@@ -78,12 +78,12 @@ class SitemapController extends Controller
         // Danh mục RỖNG bị loại: trang chỉ hiện "không tìm thấy sản phẩm nào" là thin
         // content, mời Google vào đọc chỉ tổ hạ chất lượng chung của site. Danh mục có
         // hàng trở lại thì tự vào lại sau tối đa 1 giờ (hết cache).
-        foreach (Category::orderBy('name')->get(['slug']) as $c) {
+        foreach (Category::orderBy('name')->get(['id', 'slug']) as $c) {
             if (! isset($catMax[$c->slug])) {
                 continue;
             }
             $urls[] = [
-                'loc' => url('/thiet-bi').'?cat='.$c->slug,
+                'loc' => $c->publicUrl(),
                 'lastmod' => $this->atom($catMax[$c->slug]),
                 'changefreq' => 'weekly',
                 'priority' => '0.7',

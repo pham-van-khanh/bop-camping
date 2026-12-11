@@ -9,11 +9,13 @@ use App\Models\CampingSpot;
 use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Faq;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\ServiceLocation;
 use App\Services\AvailabilityService;
 use App\Services\CatalogCardPresenter;
+use App\Services\MediaVariantService;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +29,11 @@ class ProductController extends Controller
 {
     use ParsesRentalRange;
 
-    private const BRAND_TITLE = 'BỐP CAMPING — Cho thuê thiết bị cắm trại theo ngày';
+    /**
+     * Title trang chủ: từ khoá ở đầu, brand đúng một lần (SeoService::withBrand nối đuôi),
+     * ≤ 60 ký tự — khoá bằng test SeoHomeKeywordsTest.
+     */
+    private const HOME_TITLE = 'Thuê đồ cắm trại, thuê lều camping theo ngày';
 
     public function __construct(
         private AvailabilityService $availability,
@@ -105,17 +111,25 @@ class ProductController extends Controller
         // query riêng cho schema là mở đường cho markup lệch nội dung (bopcamping-s5ct).
         $faqs = Faq::active()->ordered()->get(['id', 'question', 'answer']);
 
+        $latestPosts = Post::published()->latestPublished()->limit(3)->get();
+        MediaVariantService::warm($latestPosts->pluck('cover_path'));
+
         return Inertia::render('Welcome', [
             'seo' => $this->seo->page(
-                self::BRAND_TITLE,
-                // Danh mục lấy từ DB thay vì gõ tay; bỏ đoạn địa điểm vì cơ sở là dữ
-                // liệu admin quản lý, hardcode là sai ngay khi mở cơ sở mới (bopcamping-gyg8).
-                'Cho thuê '.$this->seo->categoryPhrase().' theo ngày. Cọc linh hoạt, trả tiền khi nhận (COD).',
+                self::HOME_TITLE,
+                // Danh mục + cơ sở lấy từ DB thay vì gõ tay (bopcamping-gyg8, bopcamping-kffr.1).
+                $this->seo->homeDescription(),
                 jsonld: $this->seo->faqPage($faqs),
             ),
             'featured' => $featured,
             'featured_combos' => $featuredCombos,
             'faqs' => $faqs,
+            // Link danh mục (chỉ danh mục còn hàng) + 3 bài Cẩm nang mới nhất — để trang chủ
+            // dẫn Google/khách tới trang danh mục và bài viết (bopcamping-kffr.1).
+            'rental_categories' => Category::withActiveProducts()->orderBy('name')->get(['id', 'name', 'slug'])
+                ->map(fn (Category $c) => ['name' => $c->name, 'url' => $c->publicUrl()])->values(),
+            'served_areas' => $this->seo->servedAreasPhrase(),
+            'latest_posts' => $latestPosts->map(fn (Post $p) => $this->cards->post($p))->values(),
             // Banner quản lý ở admin: hero (slideshow) + promo (dải khuyến mãi)
             'hero_banners' => Banner::active()->placement('hero')->ordered()->get()->map(fn (Banner $b) => [
                 'src' => $b->imageUrl(),
@@ -217,7 +231,7 @@ class ProductController extends Controller
             ARRAY_FILTER_USE_BOTH
         ));
 
-        return $meaningful === ['cat'] ? $base.'?cat='.$activeCategory->slug : $base;
+        return $meaningful === ['cat'] ? $activeCategory->publicUrl() : $base;
     }
 
     /** GET /thiet-bi — danh sách sản phẩm, hỗ trợ filter ?cat=, ?q=, ?sort= */
@@ -294,7 +308,7 @@ class ProductController extends Controller
         $activeCategory = $cat ? $categoryModels->firstWhere('slug', $cat) : null;
         $crumbs = [['Trang chủ', url('/')], ['Thuê đồ', url('/thiet-bi')]];
         if ($activeCategory) {
-            $crumbs[] = [$activeCategory->name, url('/thiet-bi').'?cat='.$activeCategory->slug];
+            $crumbs[] = [$activeCategory->name, $activeCategory->publicUrl()];
         }
         $categoryIntro = $activeCategory ? $this->categoryIntro($activeCategory) : null;
         $seoProp = $this->seo->page(

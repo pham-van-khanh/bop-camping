@@ -14,9 +14,7 @@ use App\Models\ServiceLocation;
 use App\Models\SiteSetting;
 use App\Services\CatalogCardPresenter;
 use App\Services\MediaVariantService;
-use App\Services\PostCardPresenter;
 use App\Services\SeoService;
-use App\Support\CatalogUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
@@ -45,7 +43,6 @@ class LocalLandingController extends Controller
     public function __construct(
         private SeoService $seo,
         private CatalogCardPresenter $cards,
-        private PostCardPresenter $postCards,
     ) {}
 
     /** GET /thue-do-cam-trai/{slug} — trang khu vực của một cơ sở. */
@@ -141,7 +138,7 @@ class LocalLandingController extends Controller
             'tent_category' => $tents['category'],
             'spots' => $spots->map(fn (CampingSpot $s) => $this->spotCard($s))->values(),
             'faqs' => $faqs,
-            'posts' => $posts->map(fn (Post $p) => $this->postCards->card($p))->values(),
+            'posts' => $posts->map(fn (Post $p) => $this->cards->post($p))->values(),
             'delivery_methods' => Order::deliveryMethodOptions(),
             'other_locations' => ServiceLocation::open()->ordered()
                 ->whereKeyNot($location->id)
@@ -314,7 +311,7 @@ class LocalLandingController extends Controller
 
         return [
             'products' => $products,
-            'category' => ['name' => $top->name, 'url' => CatalogUrl::category($top->slug, $location->slug)],
+            'category' => ['name' => $top->name, 'url' => $top->publicUrl($location->slug)],
         ];
     }
 

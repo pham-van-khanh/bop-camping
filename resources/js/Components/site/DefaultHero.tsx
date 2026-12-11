@@ -1,5 +1,6 @@
 import ThemeStrip from '@/Components/season/ThemeStrip';
 import HeroSlideshow from '@/Components/site/HeroSlideshow';
+import { HOME_H1 } from '@/lib/homeSeo';
 import { useSeason } from '@/seasons/SeasonProvider';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -66,6 +67,13 @@ export default function DefaultHero({
                     </span>
                 </div>
                 <h1
+                    className="mb-3 text-[14px] font-bold tracking-[0.02em] text-[#eaf3d6] sm:text-[16px]"
+                    style={{ textShadow: '0 2px 16px rgba(0,0,0,.45)' }}
+                >
+                    {HOME_H1}
+                </h1>
+                {/* Khẩu hiệu — trông y như h1 cũ nhưng không phải heading (h1 đã dành cho từ khoá). */}
+                <p
                     className="mb-5 font-extrabold text-white"
                     style={{
                         fontSize: 'clamp(38px,6vw,68px)',
@@ -79,7 +87,7 @@ export default function DefaultHero({
                     <span style={{ color: '#bfe06a' }}>
                         {config.banner_accent_text}
                     </span>
-                </h1>
+                </p>
                 <p
                     className="mb-[30px] max-w-[520px] text-white/90"
                     style={{

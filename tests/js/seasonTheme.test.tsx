@@ -1,6 +1,7 @@
 import SeasonalHero from '@/Components/season/SeasonalHero';
 import SeasonSwitcher from '@/Components/season/SeasonSwitcher';
 import DefaultHero from '@/Components/site/DefaultHero';
+import { HOME_H1 } from '@/lib/homeSeo';
 import {
     buildSeasonCss,
     hexToTriplet,
@@ -299,8 +300,11 @@ describe('đổi giao diện (5 lựa chọn)', () => {
             </SeasonProvider>,
         );
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-            SEASONS.spring.hero.titleAccent,
+            HOME_H1,
         );
+        expect(
+            screen.getByText(SEASONS.spring.hero.titleAccent).closest('p'),
+        ).toBeInTheDocument();
         expect(screen.getAllByRole('radio')).toHaveLength(3);
 
         fireEvent.click(screen.getByRole('radio', { name: 'Mùa hè' }));
@@ -338,8 +342,12 @@ describe('banner theo cài đặt admin "Thiết kế"', () => {
                 <SeasonalHero onPickDates={() => undefined} />
             </SeasonProvider>,
         );
-        const h1 = screen.getByRole('heading', { level: 1 });
-        expect(h1).toHaveTextContent(`${KEEP_COPY.titleLead}lên núi thôi.`);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            HOME_H1,
+        );
+        expect(
+            screen.getByText('lên núi thôi.').closest('p'),
+        ).toHaveTextContent(`${KEEP_COPY.titleLead}lên núi thôi.`);
         expect(screen.getByText(KEEP_COPY.chip)).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: `${KEEP_COPY.ctaPrimary} →` }),
@@ -353,6 +361,11 @@ describe('banner theo cài đặt admin "Thiết kế"', () => {
             </SeasonProvider>,
         );
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            HOME_H1,
+        );
+        expect(
+            screen.getByText(SEASONS.winter.hero.titleAccent).closest('p'),
+        ).toHaveTextContent(
             SEASONS.winter.hero.titleLead + SEASONS.winter.hero.titleAccent,
         );
         expect(screen.getByText(SEASONS.winter.hero.eyebrow)).toBeVisible();
@@ -416,6 +429,9 @@ describe('banner theo cài đặt admin "Thiết kế"', () => {
             </SeasonProvider>,
         );
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+            HOME_H1,
+        );
+        expect(screen.getByText('đi muôn nơi.').closest('p')).toHaveTextContent(
             'Mang cả khu trạiđi muôn nơi.',
         );
         const strip = screen.getByRole('radiogroup', {

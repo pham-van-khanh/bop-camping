@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Combo;
 use App\Models\Post;
 use App\Models\Product;
+use App\Services\CatalogCardPresenter;
 use App\Services\MediaVariantService;
-use App\Services\PostCardPresenter;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -31,7 +31,7 @@ class PostController extends Controller
      */
     public const FALLBACK_IMAGE = '/images/cam-nang/cover-default.jpg';
 
-    public function __construct(private SeoService $seo, private PostCardPresenter $cards) {}
+    public function __construct(private SeoService $seo, private CatalogCardPresenter $cards) {}
 
     public function index(Request $request): Response
     {
@@ -41,7 +41,7 @@ class PostController extends Controller
         abort_if($paginator->currentPage() > 1 && $paginator->isEmpty(), 404);
 
         MediaVariantService::warm($paginator->getCollection()->pluck('cover_path'));
-        $paginator->through(fn (Post $p) => $this->cards->card($p));
+        $paginator->through(fn (Post $p) => $this->card($p));
 
         $page = $paginator->currentPage();
         $url = url('/cam-nang').($page > 1 ? '?page='.$page : '');
@@ -86,13 +86,13 @@ class PostController extends Controller
 
         return Inertia::render('PostDetail', [
             'post' => [
-                ...$this->cards->card($post, $cover),
+                ...$this->card($post, $cover),
                 'content' => $post->content,
                 'updated_at' => $post->updated_at?->toIso8601String(),
             ],
             'products' => $this->productCards($products),
             'combos' => $this->comboCards($combos),
-            'related' => $related->map(fn (Post $p) => $this->cards->card($p))->values(),
+            'related' => $related->map(fn (Post $p) => $this->card($p))->values(),
             'seo' => $this->seo->page(
                 $post->seo_title ?: $post->title,
                 $description,
@@ -116,6 +116,12 @@ class PostController extends Controller
                 ],
             ),
         ]);
+    }
+
+    /** @param  array{url: string, srcset: string|null, width: int|null}|null  $cover */
+    private function card(Post $p, ?array $cover = null): array
+    {
+        return $this->cards->post($p, $cover);
     }
 
     /** @param Collection<int, Product> $products */
