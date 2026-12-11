@@ -125,7 +125,7 @@ class AreaLandingSeoTest extends TestCase
         $this->get('/thue-do-cam-trai/nghe-an')->assertInertia(fn ($p) => $p
             ->has('tents', 1)
             ->where('tents.0.name', 'Lều 4 người')
-            ->where('tent_category.url', '/thiet-bi?cat=leu-cam-trai&vi-tri=nghe-an'));
+            ->where('tent_category.url', url('/thiet-bi?cat=leu-cam-trai&vi-tri=nghe-an')));
     }
 
     /** @test */
