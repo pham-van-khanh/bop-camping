@@ -109,6 +109,20 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Banner xin đồng ý cookie</td>
+            <td class="desc">Google Analytics, GTM, Meta Pixel, TikTok Pixel <b>chỉ tải sau khi khách bấm “Đồng ý”</b>; hai nút ngang nhau, từ chối vẫn thuê bình thường, nhớ lựa chọn 12 tháng. Đổi ý ở <b>“Cài đặt cookie”</b> cuối trang. Sau ngày này số khách trên Google Analytics sẽ <b>giảm</b> vì chỉ đếm người đồng ý (trang admin Truy cập vẫn đếm đủ). Có <b>1 migration</b> sửa câu chữ mục 5 Chính sách bảo mật — revert code không đổi lại câu chữ; muốn đổi lại thì <code>php artisan migrate:rollback --step=1</code> <b>trước khi</b> revert. Revert: <code>git revert -m 1 9521c16</code>.</td>
+            <td class="branch"><code>feature/cookie-consent-banner</code></td>
+            <td class="date">24/12/2026</td>
+            <td class="sha"><code>9521c16</code></td>
+          </tr>
+          <tr>
+            <td class="feature">Trang chủ mới “Outdoor Premium” theo 4 mùa</td>
+            <td class="desc">Trang chủ thiết kế lại theo bộ mockup Bop-Seasons, áp dụng khi đang bật <b>Xuân / Hè / Thu / Đông</b>: ảnh đầu trang theo mùa (có bản riêng cho điện thoại), hiệu ứng nhẹ tắt được, thanh đặt thuê nổi, header mới. Chọn <b>“Mặc định”</b> ở admin <b>Thiết kế</b> thì khách thấy lại trang chủ cũ ngay, không cần revert. Không có migration, không đổi nghiệp vụ đặt thuê. Tài liệu: <code>docs/home-v2/README.md</code>. Revert: <code>git revert -m 1 0b673d1</code> (gỡ riêng được, hoặc revert <code>9521c16</code> trước nếu gỡ cả hai).</td>
+            <td class="branch"><code>feature/home-v2-outdoor-premium</code></td>
+            <td class="date">24/12/2026</td>
+            <td class="sha"><code>0b673d1</code></td>
+          </tr>
+          <tr>
             <td class="feature">SEO: sửa lỗi dữ liệu sản phẩm trang /combos</td>
             <td class="desc">Search Console báo 9 lỗi nghiêm trọng “Trường image bị thiếu” ở mục <b>Trang thông tin của người bán</b> trên <code>/combos</code>: danh sách khai mỗi combo là một sản phẩm thiếu ảnh. Giờ danh sách chỉ nêu <b>link</b> tới từng combo; dữ liệu sản phẩm đầy đủ (ảnh, mô tả, còn hàng) vẫn ở trang chi tiết combo. Không có migration. Sau deploy: Search Console → mục lỗi đó → <b>Xác thực bản sửa lỗi</b>. Revert: <code>git revert -m 1 c4d8daa</code>.</td>
             <td class="branch"><code>feature/seo-combos-itemlist</code></td>
@@ -432,7 +446,7 @@
   </section>
 
   <footer>
-    <span>Cập nhật lần cuối: 09/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
+    <span>Cập nhật lần cuối: 24/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
     <span>Tra lại nếu nghi sổ lạc hậu: <code>git branch -r --merged origin/develop --no-merged origin/feat/scaffold-laravel</code></span>
   </footer>
 
