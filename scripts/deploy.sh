@@ -241,6 +241,33 @@ cd "$NEW_RELEASE"
 success "Database migrations completed."
 
 #######################################
+# Seed Cam nang drafts (PostSeeder)
+#######################################
+# PostSeeder is production-safe by design: it only CREATES posts whose slug does
+# not exist yet, always as DRAFTS (never visible to customers or the sitemap),
+# and never touches a post the shop owner already has. So new articles added to
+# database/seeders/data/cam_nang_posts.json show up in the admin as drafts right
+# after a deploy, without anyone having to SSH in.
+#
+# Caveat: a draft the owner DELETES in the admin comes back on the next deploy,
+# because its slug no longer exists. To drop an article for good, remove it from
+# the JSON file.
+#
+# Non-fatal: content drafts must never block a release.
+
+if [[ "${SEED_POSTS:-false}" == "true" ]]; then
+    log "Seeding Cam nang drafts..."
+
+    if "$PHP_BIN" artisan db:seed --class=PostSeeder --force; then
+        success "Cam nang drafts seeded."
+    else
+        warning "PostSeeder failed — continuing. Run it by hand: php artisan db:seed --class=PostSeeder --force"
+    fi
+else
+    log "Cam nang seeding disabled (SEED_POSTS != true), skipping."
+fi
+
+#######################################
 # Switch Current Release
 #######################################
 
@@ -414,6 +441,33 @@ if [[ "${QUEUE_RESTART:-false}" == "true" ]]; then
     success "Queue restart signal sent."
 else
     log "Queue restart disabled (QUEUE_RESTART != true), skipping."
+fi
+
+#######################################
+# Restart Inertia SSR (bopcamping-zvrx)
+#######################################
+# The SSR process (`artisan inertia:start-ssr`, kept alive by supervisor from
+# $APP_DIR/current) still holds the OLD release's bundle in memory. Asking it
+# to shut down makes supervisor respawn it from the new `current`. Done only
+# after the health check passed, so a rolled-back deploy leaves SSR untouched.
+#
+# Non-fatal: if SSR is not set up yet (no supervisor program) there is simply
+# nothing listening — pages fall back to client-side rendering on their own.
+# Staging shares this host, so each environment MUST have its own
+# INERTIA_SSR_URL in .env; otherwise this would stop the other one's process.
+
+if [[ "${SSR_RESTART:-false}" == "true" ]]; then
+    log "Restarting Inertia SSR server..."
+
+    cd "$APP_DIR/current"
+
+    if "$PHP_BIN" artisan inertia:stop-ssr; then
+        success "SSR stop signal sent (supervisor respawns it on the new release)."
+    else
+        warning "No SSR server answered — skipping (pages render client-side)."
+    fi
+else
+    log "SSR restart disabled (SSR_RESTART != true), skipping."
 fi
 
 #######################################

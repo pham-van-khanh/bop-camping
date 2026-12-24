@@ -5,6 +5,9 @@ import { useState, type CSSProperties } from 'react';
 
 const DOWS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
+/** Nền các ngày nằm trong khoảng; trang chủ 4 mùa đổi theo bảng màu outdoor.css. */
+const RANGE_BG = 'var(--range-bg, #dbe6c4)';
+
 function weeksOf(year: number, month: number) {
     const lead = (new Date(year, month, 1).getDay() + 6) % 7; // bắt đầu từ Thứ 2
     const days = new Date(year, month + 1, 0).getDate();
@@ -52,6 +55,11 @@ type Props = {
      * hiện làm khách tưởng có ngày hết hàng. Mặc định true để 5 chỗ đang dùng không đổi.
      */
     showUnavailableLegend?: boolean;
+    /**
+     * 'single' = thuê theo buổi (bopcamping-ir2y): bấm MỘT ngày là xong, ngày trả = ngày
+     * nhận → onChange(iso, iso). Mặc định 'range' (ngày nhận → ngày trả) như cũ.
+     */
+    mode?: 'range' | 'single';
 };
 
 export default function DateRangeCalendar({
@@ -61,6 +69,7 @@ export default function DateRangeCalendar({
     onChange,
     size = 'md',
     showUnavailableLegend = true,
+    mode = 'range',
 }: Props) {
     const sz = SIZES[size];
     const now = new Date();
@@ -77,6 +86,7 @@ export default function DateRangeCalendar({
     };
 
     const click = (iso: string) => {
+        if (mode === 'single') return onChange(iso, iso);
         if (!start || (start && end)) onChange(iso, null);
         else if (iso < start) onChange(iso, null);
         else onChange(start, iso);
@@ -94,7 +104,9 @@ export default function DateRangeCalendar({
         <div className="rounded-card border border-cardBorder bg-card p-[18px]">
             <div className="mb-3.5 flex items-center justify-between">
                 <div className={`${sz.title} font-bold text-ink`}>
-                    Chọn ngày nhận và trả
+                    {mode === 'single'
+                        ? 'Chọn ngày thuê'
+                        : 'Chọn ngày nhận và trả'}
                 </div>
                 <div className="flex gap-1.5">
                     <button
@@ -135,7 +147,7 @@ export default function DateRangeCalendar({
                             {DOWS.map((dw) => (
                                 <div
                                     key={dw}
-                                    className={`py-[3px] text-center ${sz.dow} font-semibold text-[#a3ad92]`}
+                                    className={`py-[3px] text-center ${sz.dow} font-semibold text-muted2`}
                                 >
                                     {dw}
                                 </div>
@@ -159,7 +171,7 @@ export default function DateRangeCalendar({
                                         iso < end;
                                     const disabled = past || un;
                                     let style: CSSProperties = {
-                                        color: '#18230F',
+                                        color: 'rgb(var(--c-ink))',
                                     };
                                     if (past) style = { color: '#cfd6c0' };
                                     else if (un)
@@ -169,14 +181,14 @@ export default function DateRangeCalendar({
                                         };
                                     else if (isEdge)
                                         style = {
-                                            background: '#557A2B',
+                                            background: 'rgb(var(--c-grass))',
                                             color: '#fff',
                                             fontWeight: 700,
                                         };
                                     else if (inRange)
                                         style = {
-                                            background: '#dbe6c4',
-                                            color: '#3a5a1f',
+                                            background: RANGE_BG,
+                                            color: 'rgb(var(--c-deep))',
                                         };
                                     return (
                                         <button
@@ -185,7 +197,7 @@ export default function DateRangeCalendar({
                                                 !disabled && click(iso)
                                             }
                                             disabled={disabled}
-                                            className={`${sz.cell} rounded-[7px] transition ${!disabled && !isEdge && !inRange ? 'hover:bg-[#eef2e3]' : ''} ${disabled ? 'cursor-not-allowed' : ''}`}
+                                            className={`${sz.cell} rounded-[7px] transition ${!disabled && !isEdge && !inRange ? 'hover:bg-soft' : ''} ${disabled ? 'cursor-not-allowed' : ''}`}
                                             style={style}
                                         >
                                             {d}
@@ -198,21 +210,23 @@ export default function DateRangeCalendar({
                 ))}
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-[11px] text-[#8a967a]">
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-[11px] text-muted">
                 <span className="inline-flex items-center gap-1.5">
                     <span
                         className="h-[11px] w-[11px] rounded-[4px]"
-                        style={{ background: '#557A2B' }}
+                        style={{ background: 'rgb(var(--c-grass))' }}
                     />
                     Đã chọn
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                    <span
-                        className="h-[11px] w-[11px] rounded-[4px]"
-                        style={{ background: '#dbe6c4' }}
-                    />
-                    Trong khoảng
-                </span>
+                {mode === 'range' && (
+                    <span className="inline-flex items-center gap-1.5">
+                        <span
+                            className="h-[11px] w-[11px] rounded-[4px]"
+                            style={{ background: RANGE_BG }}
+                        />
+                        Trong khoảng
+                    </span>
+                )}
                 {showUnavailableLegend && (
                     <span className="inline-flex items-center gap-1.5">
                         <span

@@ -55,6 +55,15 @@ class SiteSettingController extends Controller
             // Định dạng: SiteSetting::TRACKING_ID_PATTERNS (dùng chung với chốt kiểm lúc in ra blade).
             'meta_pixel_id' => ['nullable', 'string', 'regex:'.SiteSetting::TRACKING_ID_PATTERNS['meta_pixel_id']],
             'tiktok_pixel_id' => ['nullable', 'string', 'regex:'.SiteSetting::TRACKING_ID_PATTERNS['tiktok_pixel_id']],
+            // Bên cho thuê (Bên A) in lên hợp đồng thuê (bopcamping-45ga). 'sometimes' để
+            // form cũ không gửi các khoá này thì giữ nguyên, không xoá trắng.
+            'contract_business_name' => 'sometimes|nullable|string|max:150',
+            'contract_representative' => 'sometimes|nullable|string|max:100',
+            'contract_representative_title' => 'sometimes|nullable|in:Ông,Bà',
+            'contract_business_code' => 'sometimes|nullable|string|max:50',
+            'contract_address' => 'sometimes|nullable|string|max:255',
+            'contract_phone' => 'sometimes|nullable|string|max:20',
+            'contract_email' => 'sometimes|nullable|string|max:150',
         ], [
             'zalo1_url.url' => 'Link Zalo phải là URL hợp lệ.',
             'zalo2_url.url' => 'Link Zalo phải là URL hợp lệ.',

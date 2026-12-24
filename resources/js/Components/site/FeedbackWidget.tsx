@@ -40,7 +40,7 @@ export default function FeedbackWidget() {
                 onClick={() => setOpen(true)}
                 aria-label="Gửi góp ý"
                 title="Gửi góp ý cho BỐP CAMPING"
-                className="fixed bottom-5 right-5 z-[80] flex h-12 items-center gap-2 rounded-pill bg-pine px-4 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-grass"
+                className="fixed bottom-[calc(20px+var(--float-offset,0px))] right-5 z-[80] flex h-12 items-center gap-2 rounded-pill bg-pine px-4 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-grass"
             >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path
@@ -72,7 +72,7 @@ export default function FeedbackWidget() {
                             <div className="py-4 text-center">
                                 <div
                                     className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full"
-                                    style={{ background: '#dcebc4' }}
+                                    style={{ background: 'rgb(var(--c-tint))' }}
                                 >
                                     <svg
                                         width="26"
@@ -82,10 +82,12 @@ export default function FeedbackWidget() {
                                     >
                                         <path
                                             d="m5 12.5 4.5 4.5L19 7.5"
-                                            stroke="#557A2B"
                                             strokeWidth="2.4"
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
+                                            style={{
+                                                stroke: 'rgb(var(--c-grass))',
+                                            }}
                                         />
                                     </svg>
                                 </div>
@@ -118,7 +120,7 @@ export default function FeedbackWidget() {
                                     <button
                                         onClick={close}
                                         aria-label="Đóng"
-                                        className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#f1f4ea] text-[18px] text-pine transition hover:bg-[#e3e8d6]"
+                                        className="grid h-9 w-9 flex-none place-items-center rounded-full bg-soft2 text-[18px] text-pine transition hover:bg-cardBorder"
                                     >
                                         ×
                                     </button>

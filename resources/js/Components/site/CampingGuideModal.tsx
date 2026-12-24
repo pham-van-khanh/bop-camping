@@ -81,7 +81,7 @@ export default function CampingGuideModal({
                         className="relative px-6 py-6 sm:px-9 sm:py-7"
                         style={{
                             background:
-                                'linear-gradient(135deg,#2C3D22,#3f5a2a)',
+                                'linear-gradient(135deg,rgb(var(--c-pine)),#3f5a2a)',
                         }}
                     >
                         <div className="mb-1.5 font-mono text-[12px] tracking-[0.14em] text-[#bfe06a]">
@@ -135,7 +135,7 @@ export default function CampingGuideModal({
                                 <button
                                     onClick={() => setQuery('')}
                                     aria-label="Xoá tìm"
-                                    className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-moss hover:bg-[#eef2e3]"
+                                    className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-moss hover:bg-soft"
                                 >
                                     ×
                                 </button>
@@ -170,7 +170,7 @@ export default function CampingGuideModal({
                                         <h3 className="text-[20px] font-extrabold tracking-tight text-ink">
                                             {g.province}
                                         </h3>
-                                        <span className="rounded-full bg-[#e7eed5] px-2.5 py-1 font-mono text-[11.5px] text-[#3a5a1f]">
+                                        <span className="rounded-full bg-[#e7eed5] px-2.5 py-1 font-mono text-[11.5px] text-deep">
                                             {g.spots.length} điểm
                                         </span>
                                     </div>
@@ -187,7 +187,7 @@ export default function CampingGuideModal({
                                                 onClick={() => setSelected(s)}
                                                 className="group overflow-hidden rounded-[16px] bg-card text-left transition hover:-translate-y-0.5 hover:shadow-lg"
                                                 style={{
-                                                    border: '1px solid #E3E8D6',
+                                                    border: '1px solid rgb(var(--c-card-border))',
                                                 }}
                                             >
                                                 <div
@@ -279,7 +279,7 @@ export default function CampingGuideModal({
                                                             : ''}
                                                     </div>
                                                     {s.description && (
-                                                        <p className="mt-2.5 line-clamp-2 text-[14px] leading-[1.55] text-[#3f4a32]">
+                                                        <p className="mt-2.5 line-clamp-2 text-[14px] leading-[1.55] text-body">
                                                             {s.description}
                                                         </p>
                                                     )}
@@ -287,7 +287,7 @@ export default function CampingGuideModal({
                                                         className="mt-3.5 flex items-center justify-between border-t pt-3"
                                                         style={{
                                                             borderColor:
-                                                                '#eef2e3',
+                                                                'rgb(var(--c-soft))',
                                                         }}
                                                     >
                                                         <span className="font-mono text-[11px] tracking-[0.08em] text-moss">
@@ -315,7 +315,7 @@ export default function CampingGuideModal({
                                 border: '1px solid #d3ddb9',
                             }}
                         >
-                            <p className="text-[14px] text-[#3f4a32]">
+                            <p className="text-[14px] text-body">
                                 Đã chọn được điểm? Thuê đủ đồ và tụi mình giao
                                 tận nơi tại {cities}.
                             </p>
@@ -444,8 +444,8 @@ function SpotDetail({ spot, onBack }: { spot: GuideSpot; onBack: () => void }) {
                                 style={{
                                     outline:
                                         i === idx
-                                            ? '2px solid #557A2B'
-                                            : '1px solid #E3E8D6',
+                                            ? '2px solid rgb(var(--c-grass))'
+                                            : '1px solid rgb(var(--c-card-border))',
                                 }}
                             >
                                 {m.type === 'video' ? (
@@ -510,7 +510,7 @@ function SpotDetail({ spot, onBack }: { spot: GuideSpot; onBack: () => void }) {
                         )}
                     </div>
                     {spot.description && (
-                        <p className="mt-3.5 text-[15px] leading-[1.65] text-[#3f4a32]">
+                        <p className="mt-3.5 text-[15px] leading-[1.65] text-body">
                             {spot.description}
                         </p>
                     )}

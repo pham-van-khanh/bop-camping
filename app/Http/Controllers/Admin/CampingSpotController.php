@@ -54,6 +54,8 @@ class CampingSpotController extends Controller
                     'slug' => $l->slug,
                     'area' => $l->area,
                     'intro' => $l->intro,
+                    'seo_place' => $l->seo_place,
+                    'faqs' => $l->faqs ?? [],
                     // Địa chỉ + link bản đồ hiện cho khách chọn "Tự đến xem đồ" (bopcamping-n0db).
                     'address' => $l->address,
                     'map_url' => $l->map_url,

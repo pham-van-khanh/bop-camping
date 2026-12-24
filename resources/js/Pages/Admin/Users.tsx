@@ -290,7 +290,7 @@ export default function AdminUsers({
                 </div>
             )}
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 {/* Header */}
                 <div className="mb-5">
                     <h1 className="text-[22px] font-extrabold text-pine">
@@ -386,7 +386,7 @@ export default function AdminUsers({
                             </button>
                         </div>
 
-                        <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
+                        <div className="overflow-x-auto rounded-[16px] border border-cardBorder bg-white">
                             {customers.data.length === 0 ? (
                                 <div className="py-16 text-center text-moss">
                                     <div className="mb-2 text-[32px]">🧑‍🤝‍🧑</div>
@@ -397,7 +397,7 @@ export default function AdminUsers({
                                     </div>
                                 </div>
                             ) : (
-                                <table className="w-full text-[13px]">
+                                <table className="w-full min-w-[640px] text-[13px]">
                                     <thead>
                                         <tr
                                             className="border-b border-[#eef2e3]"
@@ -733,8 +733,8 @@ export default function AdminUsers({
                             </button>
                         </div>
 
-                        <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
-                            <table className="w-full text-[13px]">
+                        <div className="overflow-x-auto rounded-[16px] border border-cardBorder bg-white">
+                            <table className="w-full min-w-[640px] text-[13px]">
                                 <thead>
                                     <tr
                                         className="border-b border-[#eef2e3]"
@@ -896,8 +896,8 @@ export default function AdminUsers({
                                 Chưa có tài khoản shipper nào.
                             </div>
                         ) : (
-                            <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
-                                <table className="w-full text-[13px]">
+                            <div className="overflow-x-auto rounded-[16px] border border-cardBorder bg-white">
+                                <table className="w-full min-w-[640px] text-[13px]">
                                     <thead>
                                         <tr
                                             className="border-b border-[#eef2e3]"

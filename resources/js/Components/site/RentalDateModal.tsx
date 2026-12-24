@@ -17,12 +17,17 @@ export default function RentalDateModal({
     initialStart = null,
     initialEnd = null,
     initialLocation = null,
+    onConfirm,
+    confirmLabel,
     onClose,
 }: {
     serviceLocations: RentalLocationOption[];
     initialStart?: string | null;
     initialEnd?: string | null;
     initialLocation?: string | null;
+    /** Trả khoảng ngày về thay vì chuyển trang — xem RentalDatePicker. */
+    onConfirm?: (start: string, end: string) => void;
+    confirmLabel?: string;
     onClose: () => void;
 }) {
     const panelRef = useRef<HTMLDivElement>(null);
@@ -58,15 +63,10 @@ export default function RentalDateModal({
                 aria-modal="true"
                 aria-label="Chọn ngày thuê"
                 onClick={(e) => e.stopPropagation()}
-                className="my-2 w-full max-w-[920px] overflow-hidden rounded-[22px] bg-[#f3f5ec] shadow-2xl outline-none sm:my-6"
+                className="my-2 w-full max-w-[920px] overflow-hidden rounded-[22px] bg-[#f3f5ec] shadow-2xl outline-none outdoor:bg-[#fbfaf5] sm:my-6"
             >
-                <div
-                    className="relative px-6 py-6 sm:px-9 sm:py-7"
-                    style={{
-                        background: 'linear-gradient(135deg,#2C3D22,#3f5a2a)',
-                    }}
-                >
-                    <div className="mb-1.5 font-mono text-[12px] tracking-[0.14em] text-[#bfe06a]">
+                <div className="relative bg-[linear-gradient(135deg,rgb(var(--c-pine)),#3f5a2a)] px-6 py-6 outdoor:bg-[image:var(--cta-bg)] sm:px-9 sm:py-7">
+                    <div className="mb-1.5 font-mono text-[12px] tracking-[0.14em] text-[#bfe06a] outdoor:text-[#ffdda9]">
                         CHỌN NGÀY TRƯỚC, CHỌN ĐỒ SAU
                     </div>
                     <h2
@@ -98,6 +98,8 @@ export default function RentalDateModal({
                         initialStart={initialStart}
                         initialEnd={initialEnd}
                         initialLocation={initialLocation}
+                        onConfirm={onConfirm}
+                        confirmLabel={confirmLabel}
                     />
                 </div>
             </div>

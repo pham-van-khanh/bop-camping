@@ -18,7 +18,10 @@ export type SuggestedSpot = {
     nearest_name: string | null;
 };
 
-/** Panel hero phải: Đang phục vụ tại + Điểm cắm trại gợi ý + nút mở cẩm nang. */
+/**
+ * Panel hero phải của giao diện "Mặc định": Đang phục vụ tại + Điểm cắm trại gợi ý + nút mở
+ * cẩm nang. 4 mùa hiện cùng nội dung này ở HomeServingCards.
+ */
 export default function HomeServingPanel({
     locations,
     suggested,
@@ -156,7 +159,7 @@ export default function HomeServingPanel({
                 onClick={onOpenGuide}
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-[13px] px-4 py-3 text-center text-[13.5px] font-bold text-white transition hover:-translate-y-0.5"
                 style={{
-                    background: '#557A2B',
+                    background: 'rgb(var(--c-grass))',
                     boxShadow: '0 14px 30px -12px rgba(0,0,0,.6)',
                 }}
             >

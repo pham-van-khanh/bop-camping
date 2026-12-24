@@ -10,6 +10,7 @@ use App\Models\ReferralCode;
 use App\Models\Review;
 use App\Models\ServiceLocation;
 use App\Models\SiteSetting;
+use App\Services\SeasonThemeService;
 use App\Services\SeoService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -102,6 +103,12 @@ class HandleInertiaRequests extends Middleware
                 : null,
             // Thông tin liên hệ/mạng xã hội (footer + dải Zalo đọc chung) — lazy, 1 row.
             'site' => fn () => $this->sharedSite(),
+            // Giao diện theo mùa (bopcamping-md6g): giao diện server chọn + các lựa chọn khách
+            // được đổi + font từng mùa. app.blade.php đọc lại prop này để in sẵn data-season
+            // và đúng 1 thẻ font. Trang admin không theo mùa → null.
+            'theme' => fn () => $request->is('admin', 'admin/*')
+                ? null
+                : app(SeasonThemeService::class)->forRequest($request),
             // SEO mặc định site-wide (controller có thể ghi đè bằng prop 'seo'); blade dựng meta head.
             'seo' => [
                 'url' => $request->url(),
@@ -168,8 +175,9 @@ class HandleInertiaRequests extends Middleware
      * Thông tin liên hệ dùng chung cho footer + dải Zalo. Địa chỉ lấy từ
      * ServiceLocation đang mở.
      *
-     * Hai đường Zalo tách bạch (bopcamping-h0hh): `zalo_oa` là kênh chính thức cho
-     * nút nổi; `zalo_1/zalo_2` là liên hệ THEO SỐ cho footer.
+     * Các đường Zalo tách bạch (bopcamping-h0hh, bopcamping-ygsu): `zalo_float` cho nút
+     * nổi; `zalo_oa` là kênh chính thức ở footer; `zalo_1/zalo_2` là liên hệ THEO SỐ
+     * cho footer.
      *
      * @return array<string, mixed>
      */
@@ -181,6 +189,7 @@ class HandleInertiaRequests extends Middleware
             'hotline_primary' => $s->hotline_primary,
             'hotline_secondary' => $s->hotline_secondary,
             'zalo_oa' => SiteSetting::ZALO_OA_URL,
+            'zalo_float' => SiteSetting::ZALO_FLOAT_URL,
             'zalo_1' => ['label' => $s->zalo1_label, 'phone' => $s->zalo1_phone, 'url' => $s->zaloUrl(1)],
             'zalo_2' => ['label' => $s->zalo2_label, 'phone' => $s->zalo2_phone, 'url' => $s->zaloUrl(2)],
             'facebook_url' => $s->facebook_url,

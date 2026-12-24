@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ServiceLocation;
+use App\Support\FaqRows;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -46,6 +47,9 @@ class ServiceLocationController extends Controller
                 Rule::unique('service_locations', 'slug')->ignore($current?->id)],
             // Đoạn giới thiệu trên trang khu vực — văn bản thường, trống thì trang tự sinh.
             'intro' => ['nullable', 'string', 'max:3000'],
+            // Địa danh người dùng tìm, vd "Vinh, Nghệ An" — vào title/h1 trang khu vực. Trống = tên.
+            'seo_place' => ['nullable', 'string', 'max:100'],
+            ...FaqRows::RULES,
             'area' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             // map_url được render thành <a href> trên trang checkout của khách.
@@ -58,6 +62,7 @@ class ServiceLocationController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ], [
             'name.required' => 'Tên vị trí không được bỏ trống.',
+            ...FaqRows::MESSAGES,
             'status.required' => 'Vui lòng chọn trạng thái.',
             'map_url.url' => 'Link bản đồ không hợp lệ.',
             'map_url.regex' => 'Link bản đồ phải bắt đầu bằng http:// hoặc https://',
@@ -66,6 +71,10 @@ class ServiceLocationController extends Controller
         ]);
 
         $data['sort_order'] = $data['sort_order'] ?? 0;
+        // Form không gửi khoá `faqs` thì giữ nguyên; gửi rỗng thì xoá hết.
+        if (array_key_exists('faqs', $data)) {
+            $data['faqs'] = FaqRows::clean($data['faqs']);
+        }
 
         return $data;
     }

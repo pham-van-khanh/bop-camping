@@ -116,7 +116,7 @@ export default function AdminProducts({
                 </div>
             )}
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 {/* Page header */}
                 <div className="mb-6 flex items-center justify-between">
                     <div>
@@ -215,7 +215,7 @@ export default function AdminProducts({
                 </div>
 
                 {/* Table */}
-                <div className="overflow-hidden rounded-[16px] border border-cardBorder bg-white">
+                <div className="overflow-x-auto rounded-[16px] border border-cardBorder bg-white">
                     {products.data.length === 0 ? (
                         <div className="py-16 text-center text-moss">
                             <div className="mb-2 text-[32px]">⛺️</div>
@@ -252,7 +252,7 @@ export default function AdminProducts({
                             )}
                         </div>
                     ) : (
-                        <table className="w-full text-[13px]">
+                        <table className="w-full min-w-[640px] text-[13px]">
                             <thead>
                                 <tr
                                     className="border-b border-[#eef2e3]"

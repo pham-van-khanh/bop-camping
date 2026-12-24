@@ -58,7 +58,7 @@ export default function AdminReferrals() {
     return (
         <>
             <Head title="Admin · Giới thiệu" />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <h1 className="mb-4 text-[22px] font-extrabold text-ink">
                     Lượt giới thiệu
                 </h1>

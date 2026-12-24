@@ -33,7 +33,7 @@ export default function PaymentQr({
     if (!qr) return null;
 
     return (
-        <div className="rounded-[10px] border border-[#eef2e3] bg-white p-3">
+        <div className="rounded-[10px] border border-soft bg-white p-3">
             <div className="mb-2 text-[12px] font-bold uppercase tracking-[0.04em] text-grass">
                 {title}
             </div>
@@ -48,7 +48,7 @@ export default function PaymentQr({
                     alt={`Mã QR chuyển khoản ${money(qr.amount)}, nội dung ${qr.content}`}
                     loading="lazy"
                     referrerPolicy="no-referrer"
-                    className="w-[200px] max-w-full rounded-[8px] border border-[#eef2e3]"
+                    className="w-[200px] max-w-full rounded-[8px] border border-soft"
                 />
 
                 <div className="min-w-[180px] flex-1 text-[13px]">

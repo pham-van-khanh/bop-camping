@@ -1,91 +1,36 @@
 import Logo from '@/Components/Logo';
-import { emit, EVENTS } from '@/lib/bus';
-import { Link, useForm, usePage } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import AccountMenu from '@/Components/site/AccountMenu';
+import HeaderOutdoor from '@/Components/site/HeaderOutdoor';
+import { useHeaderMenus } from '@/lib/useHeaderMenus';
+import { useSeason } from '@/seasons/SeasonProvider';
+import { Link } from '@inertiajs/react';
 
-const NAV = [
-    { label: 'Trang chủ', href: '/' },
-    { label: 'Thuê đồ', href: '/thiet-bi' },
-    { label: 'Combo', href: '/combos' },
-    { label: 'Cẩm nang', href: '/cam-nang' },
-    { label: 'Giới thiệu', href: '/gioi-thieu' },
-];
+type HeaderProps = { cartCount?: number; userName?: string };
 
-function isActive(current: string, href: string) {
-    if (href === '/') return current === '/';
-    return current.startsWith(href);
+/** 4 mùa dùng header của Home V2; "Mặc định" giữ nguyên header gốc của site. */
+export default function Header(props: HeaderProps) {
+    const { season } = useSeason();
+    return season ? <HeaderOutdoor {...props} /> : <ClassicHeader {...props} />;
 }
 
-export default function Header({
-    cartCount = 0,
-    userName,
-}: {
-    cartCount?: number;
-    userName?: string;
-}) {
-    const url = usePage().url;
-    const { post, processing } = useForm({});
-    const [menuOpen, setMenuOpen] = useState(false);
-    // Menu tài khoản. Trước đây bấm vào tên là ĐĂNG XUẤT LUÔN — không hỏi gì, không có
-    // đường lùi, mà cái tên trông chẳng giống nút đăng xuất. Nay nó mở menu.
-    const [userMenuOpen, setUserMenuOpen] = useState(false);
-    const userMenuRef = useRef<HTMLDivElement>(null);
-
-    // Đăng nhập: tra cứu đơn nằm trong "Tài khoản" (bopcamping-7w8) — không hiện mục riêng.
-    // Khách vãng lai: giữ "Tra cứu đơn" ở nav vì không vào được trang tài khoản.
-    const nav = userName
-        ? [...NAV, { label: 'Tài khoản', href: '/tai-khoan' }]
-        : [...NAV, { label: 'Tra cứu đơn', href: '/tra-cuu' }];
-
-    // Đóng menu khi đổi trang / nhấn Esc.
-    useEffect(() => {
-        setMenuOpen(false);
-        setUserMenuOpen(false);
-    }, [url]);
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape') return;
-            setMenuOpen(false);
-            setUserMenuOpen(false);
-        };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, []);
-
-    // Bấm ra ngoài thì đóng menu tài khoản. Dùng mousedown chứ không phải click: click nổ
-    // SAU khi React đã xử lý nút bên trong, nên bấm lại chính cái nút sẽ đóng rồi mở lại
-    // ngay — nhìn như menu không đóng được.
-    useEffect(() => {
-        if (!userMenuOpen) return;
-        const onDown = (e: MouseEvent) => {
-            if (!userMenuRef.current?.contains(e.target as Node)) {
-                setUserMenuOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', onDown);
-        return () => document.removeEventListener('mousedown', onDown);
-    }, [userMenuOpen]);
-
-    const handleUserClick = () => {
-        if (userName) {
-            setUserMenuOpen((v) => !v);
-        } else {
-            emit(EVENTS.openLogin);
-        }
-    };
-
-    // Đang XEM HỘ khách thì đây không phải đăng xuất của khách mà là kết thúc phiên xem hộ —
-    // server tự phân biệt ở GuestAuthController::destroy(), client không cần biết.
-    const handleLogout = () => {
-        setUserMenuOpen(false);
-        post(route('guest.logout'));
-    };
+function ClassicHeader({ cartCount = 0, userName }: HeaderProps) {
+    const {
+        nav,
+        menuOpen,
+        setMenuOpen,
+        userMenuOpen,
+        setUserMenuOpen,
+        userMenuRef,
+        processing,
+        handleUserClick,
+        handleLogout,
+    } = useHeaderMenus(userName);
 
     return (
         <header
-            className="sticky top-0 z-50 border-b border-[#c2dcec]"
+            className="sticky top-0 z-50 border-b border-edge"
             style={{
-                background: 'rgba(221,239,250,.78)',
+                background: 'var(--header-bg)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
             }}
@@ -106,22 +51,19 @@ export default function Header({
 
                 {/* Menu desktop — ẩn trên mobile, hiện từ md */}
                 <nav className="ml-2 hidden flex-1 items-center gap-1 overflow-x-auto md:flex">
-                    {nav.map((n) => {
-                        const active = isActive(url, n.href);
-                        return (
-                            <Link
-                                key={n.href}
-                                href={n.href}
-                                className={`shrink-0 rounded-[10px] px-3.5 py-2 text-sm font-semibold transition ${
-                                    active
-                                        ? 'bg-grass text-white'
-                                        : 'text-[#3f4a32] hover:bg-black/5'
-                                }`}
-                            >
-                                {n.label}
-                            </Link>
-                        );
-                    })}
+                    {nav.map((n) => (
+                        <Link
+                            key={n.href}
+                            href={n.href}
+                            className={`shrink-0 rounded-[10px] px-3.5 py-2 text-sm font-semibold transition ${
+                                n.active
+                                    ? 'bg-grass text-white'
+                                    : 'text-body hover:bg-black/5'
+                            }`}
+                        >
+                            {n.label}
+                        </Link>
+                    ))}
                 </nav>
 
                 {/* Actions — đẩy sang phải; trên mobile là icon vuông */}
@@ -221,33 +163,12 @@ export default function Header({
                         </button>
 
                         {userName && userMenuOpen && (
-                            <div
-                                role="menu"
-                                aria-label="Menu tài khoản"
-                                className="absolute right-0 top-[calc(100%+8px)] z-50 w-[210px] overflow-hidden rounded-card border border-cardBorder bg-card shadow-cardhover"
-                            >
-                                <div className="border-b border-cardBorder px-4 py-2.5">
-                                    <p className="truncate text-[13px] font-bold text-ink">
-                                        {userName}
-                                    </p>
-                                </div>
-                                <Link
-                                    href="/tai-khoan"
-                                    role="menuitem"
-                                    onClick={() => setUserMenuOpen(false)}
-                                    className="block px-4 py-2.5 text-[14px] font-semibold text-pine transition hover:bg-grass/10"
-                                >
-                                    Thông tin tài khoản
-                                </Link>
-                                <button
-                                    role="menuitem"
-                                    onClick={handleLogout}
-                                    disabled={processing}
-                                    className="block w-full border-t border-cardBorder px-4 py-2.5 text-left text-[14px] font-semibold text-campfire transition hover:bg-campfire/10 disabled:opacity-60"
-                                >
-                                    {processing ? 'Đang xử lý…' : 'Đăng xuất'}
-                                </button>
-                            </div>
+                            <AccountMenu
+                                userName={userName}
+                                processing={processing}
+                                onClose={() => setUserMenuOpen(false)}
+                                onLogout={handleLogout}
+                            />
                         )}
                     </div>
 
@@ -287,32 +208,29 @@ export default function Header({
                         aria-label="Đóng menu"
                         onClick={() => setMenuOpen(false)}
                         className="fixed inset-0 top-16 z-40 cursor-default md:hidden"
-                        style={{ background: 'rgba(24,35,15,.25)' }}
+                        style={{ background: 'rgb(var(--c-ink) / .25)' }}
                     />
                     <nav
-                        className="absolute inset-x-0 top-16 z-50 flex flex-col gap-1 border-b border-[#c2dcec] px-4 py-2.5 md:hidden"
+                        className="absolute inset-x-0 top-16 z-50 flex flex-col gap-1 border-b border-edge px-4 py-2.5 md:hidden"
                         style={{
-                            background: 'rgba(228,243,251,.97)',
+                            background: 'var(--header-menu-bg)',
                             backdropFilter: 'blur(14px)',
                         }}
                     >
-                        {nav.map((n) => {
-                            const active = isActive(url, n.href);
-                            return (
-                                <Link
-                                    key={n.href}
-                                    href={n.href}
-                                    onClick={() => setMenuOpen(false)}
-                                    className={`rounded-[11px] px-4 py-3 text-[15px] font-semibold transition ${
-                                        active
-                                            ? 'bg-grass text-white'
-                                            : 'text-[#3f4a32] hover:bg-black/5'
-                                    }`}
-                                >
-                                    {n.label}
-                                </Link>
-                            );
-                        })}
+                        {nav.map((n) => (
+                            <Link
+                                key={n.href}
+                                href={n.href}
+                                onClick={() => setMenuOpen(false)}
+                                className={`rounded-[11px] px-4 py-3 text-[15px] font-semibold transition ${
+                                    n.active
+                                        ? 'bg-grass text-white'
+                                        : 'text-body hover:bg-black/5'
+                                }`}
+                            >
+                                {n.label}
+                            </Link>
+                        ))}
                     </nav>
                 </>
             )}

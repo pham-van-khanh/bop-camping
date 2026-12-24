@@ -7,7 +7,8 @@ import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 
 /** Nền be/đất cho combo chưa có ảnh — đồng bộ tông Naturehike của thẻ sản phẩm. */
-export const COMBO_GRAD = 'linear-gradient(150deg,#5c4033,#7f7a2b 55%,#557A2B)';
+export const COMBO_GRAD =
+    'linear-gradient(150deg,#5c4033,#7f7a2b 55%,rgb(var(--c-grass)))';
 
 /** Dữ liệu tối thiểu để vẽ thẻ combo (trang chủ + /combos dùng chung). */
 export type ComboCardData = {
@@ -18,6 +19,7 @@ export type ComboCardData = {
     sum_individual: number;
     savings_amount: number;
     savings_percent: number;
+    subtitle?: string | null;
     suitable_for: number | null;
     image?: string | null;
     /** srcset đi kèm ảnh cover — biến thể WebP 400/800/1600px (bopcamping-hjde). */
@@ -34,15 +36,19 @@ export type ComboCardData = {
 export default function ComboCard({
     c,
     index = 0,
+    eager = false,
 }: {
     c: ComboCardData;
     index?: number;
+    /** Thẻ nằm ở màn hình đầu → hiện ngay, không chờ hiệu ứng cuộn tới. */
+    eager?: boolean;
 }) {
     const soldOut = c.available === 0;
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            data-butterfly-perch
+            initial={eager ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{
@@ -82,7 +88,7 @@ export default function ComboCard({
                         />
                     )}
                     <div
-                        className="absolute inset-0"
+                        className="absolute inset-0 outdoor:hidden"
                         style={{
                             background:
                                 'radial-gradient(120px 90px at 78% 22%, rgba(255,255,255,.3), transparent 60%)',
@@ -91,7 +97,7 @@ export default function ComboCard({
 
                     {/* Badge tiết kiệm — điểm bán chính của combo (US-05) */}
                     {c.savings_amount > 0 && (
-                        <span className="absolute left-3 top-3 rounded-pill bg-campfire px-2.5 py-1 font-mono text-[11px] font-bold text-white">
+                        <span className="absolute left-3 top-3 rounded-pill bg-campfire px-2.5 py-1 font-mono text-[11px] font-bold text-white outdoor:left-3.5 outdoor:top-3.5 outdoor:bg-[#fff5dc] outdoor:px-[11px] outdoor:py-[5px] outdoor:font-sans outdoor:text-[12.5px] outdoor:text-campfire">
                             Tiết kiệm {c.savings_percent}%
                         </span>
                     )}
@@ -119,11 +125,13 @@ export default function ComboCard({
                     <div className="min-h-[39px] text-[15.5px] font-bold leading-[2.25] text-ink">
                         {c.name}
                     </div>
+                    {c.subtitle && (
+                        <p className="-mt-1 mb-0.5 text-[12.5px] leading-snug text-pine">
+                            {c.subtitle}
+                        </p>
+                    )}
                     {c.suitable_for && (
-                        <span
-                            className="mt-1.5 self-start rounded-pill px-2.5 py-1 text-[11.5px] font-semibold"
-                            style={{ background: '#e7eed5', color: '#3a5a1f' }}
-                        >
+                        <span className="mt-1.5 self-start rounded-pill bg-[#e7eed5] px-2.5 py-1 text-[11.5px] font-semibold text-deep outdoor:bg-soft">
                             Hợp cho {c.suitable_for} người
                         </span>
                     )}
@@ -138,7 +146,7 @@ export default function ComboCard({
                                 </span>
                                 {/* Chỗ ngắt dòng cho "/ngày" — xem chú thích ở ProductCard. */}
                                 <wbr />
-                                <span className="font-sans text-[12px] font-normal text-[#8a967a]">
+                                <span className="font-sans text-[12px] font-normal text-muted">
                                     /ngày
                                 </span>
                             </div>

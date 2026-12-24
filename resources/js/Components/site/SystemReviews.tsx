@@ -34,17 +34,17 @@ export default function SystemReviews({
     return (
         <div
             className="relative mx-auto max-w-[720px] rounded-card bg-card p-7 text-center"
-            style={{ border: '1px solid #E3E8D6' }}
+            style={{ border: '1px solid rgb(var(--c-card-border))' }}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
         >
-            <span className="pointer-events-none absolute left-5 top-2 font-mono text-[56px] leading-none text-[#eef2e3]">
+            <span className="pointer-events-none absolute left-5 top-2 font-mono text-[56px] leading-none text-soft">
                 “
             </span>
             <div className="relative">
                 <div
                     className="font-mono text-[15px]"
-                    style={{ color: '#C97B36' }}
+                    style={{ color: 'rgb(var(--c-campfire))' }}
                 >
                     {'★'.repeat(cur.rating)}
                     <span className="text-[#d8dcc8]">
@@ -59,7 +59,7 @@ export default function SystemReviews({
                 <div className="mt-4 flex items-center justify-center gap-2.5">
                     <span
                         className="grid h-10 w-10 place-items-center rounded-full font-bold text-white"
-                        style={{ background: '#557A2B' }}
+                        style={{ background: 'rgb(var(--c-grass))' }}
                     >
                         {initial(cur.reviewer_name)}
                     </span>
@@ -84,7 +84,10 @@ export default function SystemReviews({
                             className="h-2 rounded-full transition-all"
                             style={{
                                 width: i === idx ? 20 : 8,
-                                background: i === idx ? '#557A2B' : '#cdd6b6',
+                                background:
+                                    i === idx
+                                        ? 'rgb(var(--c-grass))'
+                                        : 'rgb(var(--c-line))',
                             }}
                         />
                     ))}

@@ -60,8 +60,8 @@ export default function Combos({
                     <div
                         className="rounded-[18px] border border-dashed px-6 py-14 text-center"
                         style={{
-                            borderColor: '#cdd6b6',
-                            background: '#FBFCF7',
+                            borderColor: 'rgb(var(--c-line))',
+                            background: 'rgb(var(--c-card))',
                         }}
                     >
                         <div className="mb-3 text-[40px]">🎒</div>

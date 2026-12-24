@@ -32,6 +32,7 @@ class ComboSessionProbeTest extends TestCase
         $cat = Category::create(['name' => 'Do camping', 'slug' => 'do-camping-probe']);
 
         $p = Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $cat->id,
             'name' => 'Leu probe',
             'slug' => Str::slug('leu-probe').'-'.uniqid(),
@@ -42,6 +43,7 @@ class ComboSessionProbeTest extends TestCase
         $p->serviceLocations()->attach($loc->id, ['quantity' => 5, 'buffer_days' => 0]);
 
         $combo = Combo::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'name' => 'Combo probe',
             'slug' => 'combo-probe',
             'combo_price' => 150000,
@@ -157,6 +159,7 @@ class ComboSessionProbeTest extends TestCase
         $cat = Category::create(['name' => 'Do camping', 'slug' => 'do-camping-'.uniqid()]);
 
         $p = Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $cat->id,
             'name' => 'Leu combo half',
             'slug' => 'leu-combo-half-'.uniqid(),
@@ -167,6 +170,7 @@ class ComboSessionProbeTest extends TestCase
         $p->serviceLocations()->attach($loc->id, ['quantity' => 5, 'buffer_days' => 0]);
 
         $combo = Combo::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'name' => 'Combo half',
             'slug' => 'combo-half-'.uniqid(),
             'combo_price' => 150000,
@@ -205,6 +209,7 @@ class ComboSessionProbeTest extends TestCase
         $cat = Category::create(['name' => 'Do camping', 'slug' => 'do-camping-probe2']);
 
         $p = Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $cat->id,
             'name' => 'Leu probe 2',
             'slug' => Str::slug('leu-probe-2').'-'.uniqid(),

@@ -1,12 +1,15 @@
+import SeasonSwitcher from '@/Components/season/SeasonSwitcher';
 import CookieConsent from '@/Components/site/CookieConsent';
 import FeedbackWidget from '@/Components/site/FeedbackWidget';
 import Footer from '@/Components/site/Footer';
 import Header from '@/Components/site/Header';
 import LoginModal from '@/Components/site/LoginModal';
+import SiteCreatures from '@/Components/site/SiteCreatures';
 import Toast from '@/Components/site/Toast';
 import ZaloFloatButton from '@/Components/site/ZaloFloatButton';
 import { EVENTS, on } from '@/lib/bus';
 import { cartCount, getCart } from '@/lib/cart';
+import { SeasonProvider, useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useState } from 'react';
@@ -44,11 +47,13 @@ export function SeoTitle() {
 }
 
 /**
- * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập.
+ * Khung chung mọi trang khách: Header + nội dung + Footer + Toast + Modal đăng nhập
+ * + chim, bướm, đom đóm bay khắp trang (SiteCreatures) + nút đổi giao diện theo mùa (SeasonSwitcher).
  * Dùng làm persistent layout của Inertia để giỏ/toast/đăng nhập sống xuyên suốt điều hướng.
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
-    const { auth, impersonating } = usePage<PageProps>().props;
+    const { auth, impersonating, theme } = usePage<PageProps>().props;
+    const isHome = usePage().component === 'Welcome';
     const [count, setCount] = useState(0);
 
     useEffect(() => {
@@ -62,17 +67,30 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     }, []);
 
     return (
-        <>
+        // SeasonProvider: giao diện theo mùa cho khu khách (chỉ đổi hiển thị, không đụng dữ liệu).
+        <SeasonProvider config={theme} home={isHome}>
             <SeoTitle />
             {impersonating && <ImpersonationBar name={impersonating.name} />}
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
             <Footer />
+            {/* Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures. */}
+            <DefaultThemeCreatures butterflies={isHome} />
             <Toast />
             <LoginModal />
             <ZaloFloatButton />
             <FeedbackWidget />
             <CookieConsent />
-        </>
+            {theme?.show_floating_switcher && <SeasonSwitcher />}
+        </SeasonProvider>
     );
+}
+
+/**
+ * Chim/bướm/đom đóm chỉ bay ở giao diện "Mặc định". 4 mùa có hiệu ứng riêng trên ảnh đầu
+ * trang chủ — chủ shop chọn tắt chim/bướm ở 4 mùa (08/12/2026).
+ */
+function DefaultThemeCreatures({ butterflies }: { butterflies: boolean }) {
+    const { season } = useSeason();
+    return season ? null : <SiteCreatures butterflies={butterflies} />;
 }

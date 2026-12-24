@@ -66,7 +66,10 @@ function Stars({
                         fontSize: size,
                         lineHeight: 1,
                         cursor: 'pointer',
-                        color: (hover || value) >= n ? '#C97B36' : '#d8dcc8',
+                        color:
+                            (hover || value) >= n
+                                ? 'rgb(var(--c-campfire))'
+                                : '#d8dcc8',
                     }}
                 >
                     ★
@@ -269,8 +272,8 @@ export default function ReviewInvite() {
                             style={{
                                 background:
                                     !processing && hasRating
-                                        ? '#557A2B'
-                                        : '#c4cfae',
+                                        ? 'rgb(var(--c-grass))'
+                                        : 'rgb(var(--c-line2))',
                             }}
                         >
                             {processing ? 'Đang gửi…' : 'Gửi đánh giá'}

@@ -31,6 +31,7 @@ import {
 import { money, rangeText } from '@/lib/format';
 import {
     isHalfDaySession,
+    sessionForCart,
     sessionLabel,
     shopHours,
     type Session,
@@ -106,6 +107,8 @@ type FreshProduct = {
     price_per_day: number;
     deposit: number;
     early_return_pct?: number;
+    // Món đã tắt thuê theo buổi (bopcamping-0gd4) → dòng sáng/chiều cũ về cả ngày.
+    allows_half_day?: boolean;
     locations: CartLocation[];
     all_locations: boolean;
 };
@@ -115,6 +118,7 @@ type FreshCombo = {
     combo_price: number;
     deposit: number;
     items: { name: string; qty: number }[];
+    allows_half_day?: boolean;
     locations: CartLocation[];
     all_locations: boolean;
 };
@@ -267,6 +271,10 @@ export default function Cart() {
                                     deposit: c.deposit,
                                     locations: c.locations,
                                     comboItems: c.items,
+                                    session: sessionForCart(
+                                        l.session,
+                                        c.allows_half_day,
+                                    ),
                                 });
                                 continue;
                             }
@@ -283,6 +291,10 @@ export default function Cart() {
                                 deposit: p.deposit,
                                 locations: p.locations,
                                 early_return_pct: p.early_return_pct ?? 0,
+                                session: sessionForCart(
+                                    l.session,
+                                    p.allows_half_day,
+                                ),
                             });
                         }
                         setCart(next); // emit cartChange → listener cập nhật state + items
@@ -604,7 +616,7 @@ export default function Cart() {
                     >
                         <div
                             className="mx-auto mb-[18px] grid h-[68px] w-[68px] place-items-center rounded-full"
-                            style={{ background: '#dcebc4' }}
+                            style={{ background: 'rgb(var(--c-tint))' }}
                         >
                             <svg
                                 width="34"
@@ -614,10 +626,10 @@ export default function Cart() {
                             >
                                 <path
                                     d="m5 13 4 4L19 7"
-                                    stroke="#3a5a1f"
                                     strokeWidth="2.4"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
+                                    style={{ stroke: 'rgb(var(--c-deep))' }}
                                 />
                             </svg>
                         </div>
@@ -631,7 +643,7 @@ export default function Cart() {
                         <div
                             className="mb-[22px] inline-block rounded-control border border-dashed px-[26px] py-3 font-mono text-[24px] font-bold tracking-[0.1em] text-grass"
                             style={{
-                                background: '#eef2e3',
+                                background: 'rgb(var(--c-soft))',
                                 borderColor: '#b9c79a',
                             }}
                         >
@@ -671,7 +683,7 @@ export default function Cart() {
                             </Link>
                             <Link
                                 href="/"
-                                className="grid h-12 place-items-center rounded-control border border-[#cdd6b6] bg-white px-[22px] font-semibold text-pine"
+                                className="grid h-12 place-items-center rounded-control border border-line bg-white px-[22px] font-semibold text-pine"
                             >
                                 Về trang chủ
                             </Link>
@@ -697,8 +709,8 @@ export default function Cart() {
                     <div
                         className="rounded-[18px] border border-dashed px-6 py-14 text-center"
                         style={{
-                            borderColor: '#cdd6b6',
-                            background: '#FBFCF7',
+                            borderColor: 'rgb(var(--c-line))',
+                            background: 'rgb(var(--c-card))',
                         }}
                     >
                         <div className="mb-3 text-[40px]">🎒</div>
@@ -752,10 +764,12 @@ export default function Cart() {
                         >
                             <path
                                 d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
-                                fill="#C97B36"
-                                stroke="#C97B36"
                                 strokeWidth="1.5"
                                 strokeLinejoin="round"
+                                style={{
+                                    fill: 'rgb(var(--c-campfire))',
+                                    stroke: 'rgb(var(--c-campfire))',
+                                }}
                             />
                             <circle cx="12" cy="10" r="2.4" fill="#fff" />
                         </svg>
@@ -827,7 +841,7 @@ export default function Cart() {
                                     ? quickAddMissing
                                     : convertToCombo
                             }
-                            className="h-[38px] whitespace-nowrap rounded-control bg-white px-4 text-[13px] font-bold text-pine transition hover:bg-[#f1f4ea]"
+                            className="h-[38px] whitespace-nowrap rounded-control bg-white px-4 text-[13px] font-bold text-pine transition hover:bg-soft2"
                         >
                             {suggestion.type === 'upsell'
                                 ? 'Thêm nhanh'
@@ -873,7 +887,7 @@ export default function Cart() {
                                         </div>
                                     </div>
                                     {/* Khoảng ngày thuê là thông tin khách cần đọc để đối
-                                        chiếu, không phải chú thích mờ. Màu cũ #8a967a chỉ
+                                        chiếu, không phải chú thích mờ. Màu cũ rgb(var(--c-muted)) chỉ
                                         đạt 3.03:1 trên nền card — dưới ngưỡng WCAG AA 4.5:1
                                         cho chữ 12px; moss đạt 5.39:1 (bopcamping-7wp6). */}
                                     <div className="my-1 font-mono text-[12.5px] font-medium text-moss">
@@ -927,7 +941,7 @@ export default function Cart() {
                                                     <li
                                                         className="mt-1 text-[11.5px] italic"
                                                         style={{
-                                                            color: '#a3ad92',
+                                                            color: 'rgb(var(--c-muted2))',
                                                         }}
                                                     >
                                                         Combo là bộ cố định —
@@ -943,7 +957,7 @@ export default function Cart() {
                                                 onClick={() =>
                                                     setQty(i, it.qty - 1)
                                                 }
-                                                className="h-8 w-[30px] bg-[#f1f4ea] text-[16px] text-grass"
+                                                className="h-8 w-[30px] bg-soft2 text-[16px] text-grass"
                                             >
                                                 −
                                             </button>
@@ -954,7 +968,7 @@ export default function Cart() {
                                                 onClick={() =>
                                                     setQty(i, it.qty + 1)
                                                 }
-                                                className="h-8 w-[30px] bg-[#f1f4ea] text-[16px] text-grass"
+                                                className="h-8 w-[30px] bg-soft2 text-[16px] text-grass"
                                             >
                                                 +
                                             </button>
@@ -980,7 +994,7 @@ export default function Cart() {
                                                 }}
                                             >
                                                 <span aria-hidden>🕑</span>
-                                                <span className="text-[#3f4a32]">
+                                                <span className="text-body">
                                                     {sessionLabel(
                                                         it.session,
                                                         hours,
@@ -1041,9 +1055,9 @@ export default function Cart() {
                                 ].map((step, i) => (
                                     <li
                                         key={i}
-                                        className="flex items-start gap-2.5 text-[13px] leading-[1.5] text-[#3f4a32]"
+                                        className="flex items-start gap-2.5 text-[13px] leading-[1.5] text-body"
                                     >
-                                        <span className="mt-px grid h-[20px] w-[20px] flex-none place-items-center rounded-full bg-[#eef2e3] font-mono text-[11px] font-bold text-grass">
+                                        <span className="mt-px grid h-[20px] w-[20px] flex-none place-items-center rounded-full bg-soft font-mono text-[11px] font-bold text-grass">
                                             {i + 1}
                                         </span>
                                         {step}
@@ -1072,7 +1086,7 @@ export default function Cart() {
                                 ].map((c, i) => (
                                     <div
                                         key={i}
-                                        className="flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#3f4a32]"
+                                        className="flex items-start gap-2 text-[12.5px] leading-[1.5] text-body"
                                     >
                                         <svg
                                             width="14"
@@ -1085,14 +1099,18 @@ export default function Cart() {
                                                 cx="12"
                                                 cy="12"
                                                 r="10"
-                                                fill="#dcebc4"
+                                                style={{
+                                                    fill: 'rgb(var(--c-tint))',
+                                                }}
                                             />
                                             <path
                                                 d="m8 12.5 2.6 2.6L16 9.5"
-                                                stroke="#3a5a1f"
                                                 strokeWidth="2"
                                                 strokeLinecap="round"
                                                 strokeLinejoin="round"
+                                                style={{
+                                                    stroke: 'rgb(var(--c-deep))',
+                                                }}
                                             />
                                         </svg>
                                         {c}
@@ -1148,7 +1166,7 @@ export default function Cart() {
                                         {errors.email}
                                     </p>
                                 ) : (
-                                    <p className="mt-1 text-[11.5px] text-[#a3ad92]">
+                                    <p className="mt-1 text-[11.5px] text-muted2">
                                         {userEmail
                                             ? 'Bỏ trống sẽ dùng email tài khoản của bạn.'
                                             : 'Để nhận email xác nhận đơn thuê.'}
@@ -1244,7 +1262,7 @@ export default function Cart() {
                                                                 {l.address}
                                                             </div>
                                                         ) : (
-                                                            <div className="text-[13px] text-[#a3ad92]">
+                                                            <div className="text-[13px] text-muted2">
                                                                 Tụi mình gửi địa
                                                                 chỉ khi gọi xác
                                                                 nhận đơn.
@@ -1309,7 +1327,7 @@ export default function Cart() {
                         )}
                         {promoOn && firstOrderEligible && (
                             <div className="mb-3">
-                                <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]">
+                                <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.05em] text-muted">
                                     Mã giới thiệu (đơn đầu)
                                 </label>
                                 <input
@@ -1332,7 +1350,7 @@ export default function Cart() {
                         )}
                         {promoOn && availableVouchers.length > 0 && (
                             <div className="mb-3">
-                                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]">
+                                <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-muted">
                                     Voucher của bạn (tối đa {promo.maxStack})
                                 </div>
                                 <div className="flex flex-col gap-1.5">
@@ -1347,7 +1365,7 @@ export default function Cart() {
                                         return (
                                             <label
                                                 key={v.code}
-                                                className={`flex items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-[13px] ${checked ? 'border-grass bg-[#eef2e3]' : 'border-cardBorder'} ${disabled ? 'opacity-50' : 'cursor-pointer'}`}
+                                                className={`flex items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-[13px] ${checked ? 'border-grass bg-soft' : 'border-cardBorder'} ${disabled ? 'opacity-50' : 'cursor-pointer'}`}
                                             >
                                                 <span className="flex items-center gap-2">
                                                     <input
@@ -1405,7 +1423,7 @@ export default function Cart() {
 
                         {/* Chi tiết thanh toán (checkout-thue-do-camping.md mục 2) */}
                         <div className="border-t border-cardBorder pt-3.5">
-                            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]">
+                            <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.05em] text-muted">
                                 Chi tiết thanh toán
                             </div>
                             <Row k="Phí thuê" v={money(totals.rent)} mono />
@@ -1419,13 +1437,15 @@ export default function Cart() {
                                 />
                             ))}
                             {estimate.capped && (
-                                <p className="py-1 text-right text-[11px] text-[#a3ad92]">
+                                <p className="py-1 text-right text-[11px] text-muted2">
                                     Đã áp mức giảm tối đa cho đơn này
                                 </p>
                             )}
                             <div
                                 className="flex justify-between border-t border-dashed py-[7px] text-[14px]"
-                                style={{ borderColor: '#e3e8d6' }}
+                                style={{
+                                    borderColor: 'rgb(var(--c-card-border))',
+                                }}
                             >
                                 <span className="font-semibold text-ink">
                                     Tổng tiền thuê
@@ -1445,8 +1465,10 @@ export default function Cart() {
                                     >
                                         <path
                                             d="M12 3 5 5.5v5.2c0 4.6 3 8.4 7 9.8 4-1.4 7-5.2 7-9.8V5.5L12 3Z"
-                                            fill="#C97B36"
                                             opacity=".9"
+                                            style={{
+                                                fill: 'rgb(var(--c-campfire))',
+                                            }}
                                         />
                                         <path
                                             d="m9.2 11.8 2 2 3.6-4"
@@ -1462,7 +1484,7 @@ export default function Cart() {
                                     {money(totals.deposit)}
                                 </span>
                             </div>
-                            <p className="mb-1 pl-[19px] text-[11.5px] leading-[1.45] text-[#a3ad92]">
+                            <p className="mb-1 pl-[19px] text-[11.5px] leading-[1.45] text-muted2">
                                 Hoàn lại sau khi trả hàng và kiểm tra thiết bị.
                             </p>
                             <div
@@ -1476,7 +1498,7 @@ export default function Cart() {
                                     {money(payable)}
                                 </span>
                             </div>
-                            <p className="mt-0.5 text-right text-[11.5px] text-[#8a967a]">
+                            <p className="mt-0.5 text-right text-[11.5px] text-muted">
                                 Tiền mặt (COD) khi nhận đồ
                                 {estimate.total > 0
                                     ? ' · giảm là tạm tính, chốt khi đặt đơn'
@@ -1487,7 +1509,10 @@ export default function Cart() {
                         {/* Lưu ý (rút gọn từ design doc mục 3) */}
                         <ul
                             className="my-3.5 flex flex-col gap-1 rounded-[11px] px-3.5 py-[11px] text-[12.5px] leading-[1.5]"
-                            style={{ background: '#eef2e3', color: '#3a5a1f' }}
+                            style={{
+                                background: 'rgb(var(--c-soft))',
+                                color: 'rgb(var(--c-deep))',
+                            }}
                         >
                             <li>
                                 · Phí giao nhận (nếu có) sẽ được báo khi gọi xác
@@ -1499,7 +1524,7 @@ export default function Cart() {
                             </li>
                         </ul>
                         {/* Xác nhận điều khoản (1 checkbox gộp, mở popup tóm tắt) */}
-                        <label className="mb-3 flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-[1.55] text-[#3f4a32]">
+                        <label className="mb-3 flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-[1.55] text-body">
                             <input
                                 type="checkbox"
                                 checked={agreed}
@@ -1538,12 +1563,14 @@ export default function Cart() {
                             disabled={!canSubmit}
                             className="h-[52px] w-full rounded-control text-[16px] font-bold text-white transition disabled:cursor-not-allowed"
                             style={{
-                                background: canSubmit ? '#557A2B' : '#c4cfae',
+                                background: canSubmit
+                                    ? 'rgb(var(--c-grass))'
+                                    : 'rgb(var(--c-line2))',
                             }}
                         >
                             {processing ? 'Đang xử lý…' : 'Đặt yêu cầu thuê'}
                         </button>
-                        <div className="mt-2 text-center text-[12px] text-[#8a967a]">
+                        <div className="mt-2 text-center text-[12px] text-muted">
                             {!canSubmit && !processing
                                 ? submitHint
                                 : 'Tụi mình sẽ gọi xác nhận trong 15–30 phút (giờ hành chính).'}
@@ -1567,7 +1594,7 @@ export default function Cart() {
                                 ? 'Điều khoản thuê (tóm tắt)'
                                 : 'Chính sách hoàn cọc (tóm tắt)'}
                         </h2>
-                        <ul className="mb-5 flex flex-col gap-2 text-[13.5px] leading-[1.6] text-[#3f4a32]">
+                        <ul className="mb-5 flex flex-col gap-2 text-[13.5px] leading-[1.6] text-body">
                             {(policyModal === 'terms'
                                 ? [
                                       'Giá thuê tính theo ngày, bao gồm cả ngày nhận và ngày trả.',
@@ -1643,10 +1670,10 @@ function Row({
                 className={`${mono ? 'font-mono' : ''} ${accent ? 'font-bold' : 'font-semibold'}`}
                 style={{
                     color: accent
-                        ? '#557A2B'
+                        ? 'rgb(var(--c-grass))'
                         : accentWarm
-                          ? '#C97B36'
-                          : '#18230F',
+                          ? 'rgb(var(--c-campfire))'
+                          : 'rgb(var(--c-ink))',
                 }}
             >
                 {v}

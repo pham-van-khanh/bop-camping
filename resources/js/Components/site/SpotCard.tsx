@@ -56,12 +56,12 @@ export default function SpotCard({ s }: { s: SpotCardData }) {
                     {s.district ? ` · ${s.district}` : ''}
                 </div>
                 {s.description && (
-                    <p className="mt-2.5 line-clamp-2 text-[14px] leading-[1.55] text-[#3f4a32]">
+                    <p className="mt-2.5 line-clamp-2 text-[14px] leading-[1.55] text-body">
                         {s.description}
                     </p>
                 )}
                 <div className="flex-1" />
-                <div className="mt-3.5 flex items-center justify-between border-t border-[#eef2e3] pt-3">
+                <div className="mt-3.5 flex items-center justify-between border-t border-soft pt-3">
                     <span className="font-mono text-[11px] tracking-[0.08em] text-moss">
                         MÙA ĐẸP
                     </span>

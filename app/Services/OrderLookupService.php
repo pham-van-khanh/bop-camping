@@ -139,6 +139,7 @@ class OrderLookupService
                 'quantity' => $item->quantity,
                 'days' => $item->days,
                 'subtotal' => $item->subtotal,
+                'is_trial' => (bool) $item->is_trial,
             ])->values()->all(),
             'timeline' => $this->buildTimeline($o),
         ];

@@ -25,8 +25,11 @@
                 @endif
             </td>
             <td style="padding:8px 0 8px 12px;vertical-align:middle;">
-                <div style="font-size:14px;font-weight:700;color:#332f26;">{{ $product->name ?? 'Sản phẩm' }}</div>
-                @if ($perDay)
+                <div style="font-size:14px;font-weight:700;color:#332f26;">{{ $product->name ?? 'Sản phẩm' }}@if ($item->is_trial) <span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#f6efd8;color:#6b5a2e;font-size:10px;font-weight:700;text-transform:uppercase;">Trải nghiệm</span>@endif</div>
+                @if ($item->is_trial)
+                    {{-- Thuê trải nghiệm (bopcamping-8v5k): giá CẢ ĐỢT shop đặt, không tính theo ngày. --}}
+                    <div style="font-family:{{ $mono }};font-size:12px;color:#8a8170;margin-top:2px;">×{{ $item->quantity }} · {{ number_format((int) $item->trial_price, 0, ',', '.') }}đ/món cả đợt</div>
+                @elseif ($perDay)
                     <div style="font-family:{{ $mono }};font-size:12px;color:#8a8170;margin-top:2px;">Số lượng: {{ $item->quantity }} · {{ number_format((int) ($item->days ? $item->subtotal / max(1, $item->days) / max(1, $item->quantity) : $item->subtotal), 0, ',', '.') }}đ/ngày</div>
                 @else
                     <div style="font-family:{{ $mono }};font-size:12px;color:#8a8170;margin-top:2px;">×{{ $item->quantity }}</div>

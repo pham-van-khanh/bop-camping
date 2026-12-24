@@ -129,7 +129,14 @@ class StatsController extends Controller
      * nếu không admin thấy tổng tháng không bằng tổng các ngày cộng lại.
      * Gom ở PHP như ordersPerDay() vì DATE() khác cú pháp giữa sqlite và MySQL.
      *
-     * @return array<int, array{date: string, label: string, total: int, orders: array<int, array{id: int, code: string, amount: int}>}>
+     * Mỗi đơn kèm các khoản để đối soát ngân hàng (bopcamping-qh3x) — công thức nằm ở
+     * Order, ở đây chỉ đọc ra:
+     *   deposit  = cọc đã thu
+     *   received = thuê + phụ phí khách đưa trực tiếp (Order::rentalFeeReceived)
+     *   offset   = phụ phí trừ vào cọc (Order::refundWithheld)
+     *   gap      = received + offset − amount; ≠ 0 là đơn thu thiếu/dư so với doanh thu
+     *
+     * @return array<int, array{date: string, label: string, total: int, orders: array<int, array{id: int, code: string, amount: int, deposit: int, received: int, offset: int, gap: int, deposit_refunded: bool}>}>
      */
     private function revenueByDay(Carbon $month): array
     {
@@ -143,11 +150,12 @@ class StatsController extends Controller
         $grouped = Order::where('is_parent', false)->where('status', 'returned')
             ->whereBetween('updated_at', [$start->copy()->startOfDay(), $end])
             ->orderBy('updated_at')->orderBy('id')
-            ->get(['id', 'code', 'updated_at', 'total_price', 'extra_fee', 'discount_total'])
+            ->get([
+                'id', 'code', 'updated_at', 'total_price', 'extra_fee', 'discount_total', 'deposit_total',
+                'rental_paid_at', 'rental_paid_amount', 'deposit_paid_at', 'deposit_paid_amount', 'fee_paid_amount',
+                'deposit_refund_status', 'deposit_refund_amount',
+            ])
             ->groupBy(fn (Order $o) => $o->updated_at->toDateString());
-
-        // rental_due = total_price + extra_fee − discount_total (Order::getRentalDueAttribute).
-        $due = fn (Order $o) => (int) $o->total_price + (int) $o->extra_fee - (int) $o->discount_total;
 
         $out = [];
         for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
@@ -155,12 +163,22 @@ class StatsController extends Controller
             $out[] = [
                 'date' => $d->toDateString(),
                 'label' => $d->format('d/m/Y'),
-                'total' => (int) $orders->sum($due),
-                'orders' => $orders->map(fn (Order $o) => [
-                    'id' => $o->id,
-                    'code' => $o->code,
-                    'amount' => $due($o),
-                ])->values()->all(),
+                'total' => (int) $orders->sum('rental_due'),
+                'orders' => $orders->map(function (Order $o) {
+                    $received = $o->rentalFeeReceived();
+                    $offset = $o->refundWithheld();
+
+                    return [
+                        'id' => $o->id,
+                        'code' => $o->code,
+                        'amount' => $o->rental_due,
+                        'deposit' => $o->depositPaidAmount(),
+                        'received' => $received,
+                        'offset' => $offset,
+                        'gap' => $received + $offset - $o->rental_due,
+                        'deposit_refunded' => $o->deposit_refund_status === 'refunded',
+                    ];
+                })->values()->all(),
             ];
         }
 

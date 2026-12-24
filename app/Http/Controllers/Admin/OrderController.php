@@ -9,8 +9,10 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\PromotionSetting;
 use App\Models\ServiceLocation;
+use App\Services\AdminDiscountService;
 use App\Services\AttributionService;
 use App\Services\AvailabilityService;
+use App\Services\ParentOrderTotals;
 use App\Services\PaymentQrService;
 use App\Services\RentalPricingService;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 
 class OrderController extends Controller
 {
@@ -29,6 +32,7 @@ class OrderController extends Controller
         private AvailabilityService $availability,
         private RentalPricingService $pricing,
         private PaymentQrService $paymentQr,
+        private ParentOrderTotals $parentTotals,
     ) {}
 
     public function index(Request $request): Response
@@ -38,7 +42,7 @@ class OrderController extends Controller
 
         // Đơn cha/con (bopcamping-wtuv T6): danh sách chỉ TOP-LEVEL (đơn thường + cha, ẩn con);
         // con nạp kèm trong cha. Search theo mã đơn (cả mã con)/tên/SĐT.
-        $relations = ['items.product', 'items.combo', 'vouchers', 'referralUse.referrer', 'serviceLocation', 'rentalPaidBy:id,name', 'feePaidBy:id,name', 'depositPaidBy:id,name', 'depositRefundedBy:id,name', 'deliveredBy:id,name', 'collectedBy:id,name'];
+        $relations = ['items.product', 'items.combo', 'vouchers', 'referralUse.referrer', 'serviceLocation', 'rentalPaidBy:id,name', 'feePaidBy:id,name', 'depositPaidBy:id,name', 'depositRefundedBy:id,name', 'deliveredBy:id,name', 'collectedBy:id,name', 'createdBy:id,name'];
         $query = Order::topLevel()->with(array_merge($relations, array_map(fn ($r) => "children.$r", $relations)))->latest();
 
         if ($q !== '') {
@@ -105,7 +109,7 @@ class OrderController extends Controller
      */
     public function show(Order $order): Response
     {
-        $relations = ['items.product', 'items.combo', 'vouchers', 'referralUse.referrer', 'serviceLocation', 'rentalPaidBy:id,name', 'feePaidBy:id,name', 'depositPaidBy:id,name', 'depositRefundedBy:id,name', 'deliveredBy:id,name', 'collectedBy:id,name'];
+        $relations = ['items.product', 'items.combo', 'vouchers', 'referralUse.referrer', 'serviceLocation', 'rentalPaidBy:id,name', 'feePaidBy:id,name', 'depositPaidBy:id,name', 'depositRefundedBy:id,name', 'deliveredBy:id,name', 'collectedBy:id,name', 'createdBy:id,name'];
         $order->load(array_merge($relations, array_map(fn ($r) => "children.$r", $relations), ['parent:id,code']));
 
         $row = $this->mapOrder($order, withQr: true);
@@ -145,6 +149,16 @@ class OrderController extends Controller
             // không hề vẽ QR, nên dựng sẵn hai URL dài cho mỗi đơn (và mỗi đơn con) chỉ là
             // payload chết.
             'payment_qr' => $withQr ? $this->paymentQr->payloadFor($o, forAdmin: true) : null,
+            // Link mời đánh giá để admin dán vào Zalo (bopcamping-tme3). Mail mời chỉ đi
+            // khi đơn có email thật, nên đơn đặt qua Zalo/điện thoại chưa từng được mời.
+            // Chỉ ở màn chi tiết (như QR) và chỉ đơn đã trả đồ, không phải đơn cha: đơn cha
+            // chỉ là vỏ gom các đợt giao, món nằm ở đơn con.
+            'review_invite' => $withQr && $o->status === 'returned' && ! $o->is_parent ? [
+                'url' => route('review.invite', $o->ensureReviewToken()),
+                'submitted' => $o->review_submitted_at !== null,
+                // Đã gửi mail mời chưa — để admin biết có cần nhắn thêm qua Zalo không.
+                'emailed_at' => $o->review_invited_at?->format('d/m/Y'),
+            ] : null,
             'customer_name' => $o->customer_name,
             'customer_phone' => $o->customer_phone,
             'customer_email' => $o->customer_email,
@@ -212,7 +226,9 @@ class OrderController extends Controller
             'location_auto_assigned' => (bool) $o->location_auto_assigned,
             // Nguồn đơn first-touch (bopcamping-wi6h) — null = đơn trước khi có tính năng / vào thẳng.
             'attribution' => [
-                'label' => AttributionService::label($o->utm_source, $o->referrer_host, $o->click_id_type),
+                'label' => AttributionService::label($o->utm_source, $o->referrer_host, $o->click_id_type, $o->created_by !== null),
+                // Admin tạo hộ (bopcamping-yv2w): tên người tạo; null = khách tự đặt trên web.
+                'created_by' => $o->createdBy?->name,
                 'utm_source' => $o->utm_source,
                 'utm_medium' => $o->utm_medium,
                 'utm_campaign' => $o->utm_campaign,
@@ -233,6 +249,10 @@ class OrderController extends Controller
                 'combo_group_uuid' => $i->combo_group_uuid,
                 'combo_name' => $i->combo_id ? ($i->combo?->name ?? 'Combo (đã xoá)') : null,
                 'allocated_price' => $i->allocated_price !== null ? (int) $i->allocated_price : null,
+                // Thuê trải nghiệm (bopcamping-8v5k): giá cả đợt + cọc / 1 món do admin đặt.
+                'is_trial' => (bool) $i->is_trial,
+                'trial_price' => $i->is_trial ? (int) $i->trial_price : null,
+                'trial_deposit' => $i->is_trial ? (int) $i->trial_deposit : null,
             ]),
             'vouchers' => $o->vouchers->map(fn ($v) => [
                 'code' => $v->code,
@@ -364,10 +384,17 @@ class OrderController extends Controller
             // dài ngày được tái xác định theo newDays (KHÔNG scale tuyến tính, vì % bậc đổi theo
             // ngày). Combo dùng allocated_price (đã gồm qty); lẻ dùng price_per_day × qty.
             $newTotal = 0;
+            $trialTotal = 0;
             foreach ($order->items as $item) {
-                $line = $item->combo_id
-                    ? $this->pricing->priceLine((int) $item->allocated_price, 1, $newDays)
-                    : $this->pricing->priceLine((int) $item->price_per_day, (int) $item->quantity, $newDays);
+                $line = match (true) {
+                    // Thuê trải nghiệm (bopcamping-8v5k): giá CẢ ĐỢT admin đặt — đổi lịch không đổi giá.
+                    (bool) $item->is_trial => ['net' => (int) $item->subtotal, 'percent' => 0],
+                    $item->combo_id !== null => $this->pricing->priceLine((int) $item->allocated_price, 1, $newDays),
+                    default => $this->pricing->priceLine((int) $item->price_per_day, (int) $item->quantity, $newDays),
+                };
+                if ($item->is_trial) {
+                    $trialTotal += $line['net'];
+                }
                 $item->update([
                     'days' => $newDays,
                     // Đổi lịch cấp ĐƠN → mọi món về cùng khoảng mới (bopcamping-u1nb).
@@ -381,7 +408,8 @@ class OrderController extends Controller
 
             // Giảm giá theo tổng thuê mới: dòng % scale theo ngày, dòng tiền cố định giữ nguyên,
             // rồi áp LẠI trần % giá trị đơn (van an toàn) trên tổng mới — không vượt tổng, không âm.
-            [$discountTotal, $breakdown] = $this->rescaleDiscount($order, $oldDays, $newDays, $newTotal);
+            // Trần % tính trên phần áp được giảm — món trải nghiệm không nằm trong nền giảm.
+            [$discountTotal, $breakdown] = $this->rescaleDiscount($order, $oldDays, $newDays, $newTotal - $trialTotal);
 
             $order->update([
                 'start_date' => $start,
@@ -397,7 +425,7 @@ class OrderController extends Controller
         // Con của đơn gộp đổi lịch → tổng/envelope/voucher của CHA phải tính lại + phân bổ lại
         // (voucher % scale theo tổng mới, cap tái áp) — bopcamping-wtuv T7.
         if ($order->parent_id) {
-            $this->recomputeParentAfterChildChange($order->parent()->first());
+            $this->parentTotals->recompute($order->parent()->first());
         }
 
         if ($email = $order->notifiableEmail()) {
@@ -479,65 +507,10 @@ class OrderController extends Controller
         if ($order->is_parent && $new === 'cancelled') {
             $order->children()->update(['status' => 'cancelled']);
         } elseif ($order->parent_id && ($new === 'cancelled' || $was === 'cancelled')) {
-            $this->recomputeParentAfterChildChange($order->parent);
+            $this->parentTotals->recompute($order->parent);
         }
 
         return back()->with('success', "Đơn {$order->code} → {$new}");
-    }
-
-    /**
-     * Sau khi 1 con huỷ/khôi phục (bopcamping-wtuv T4): tính lại tổng + voucher của cha trên
-     * các con CÒN active rồi phân bổ lại. Voucher % scale theo tổng mới, tiền cố định giữ,
-     * áp lại trần % (van an toàn). Bất biến: Σ discount con active === discount cha.
-     */
-    private function recomputeParentAfterChildChange(?Order $parent): void
-    {
-        if (! $parent) {
-            return;
-        }
-        $parent->loadMissing('children');
-        $active = $parent->children->reject(fn (Order $c) => $c->status === 'cancelled')->values();
-        $newTotal = (int) $active->sum('total_price');
-        $oldTotal = (int) $parent->total_price;
-
-        $maxPercent = (float) PromotionSetting::current()->max_discount_percent_per_order;
-        $cap = (int) floor($newTotal * $maxPercent / 100);
-
-        // Tính lại discount cha: bỏ dòng cap cũ, scale dòng % theo tổng mới, giữ dòng cố định, kẹp.
-        $breakdown = $parent->discount_breakdown ?? [];
-        $lines = [];
-        foreach ($breakdown as $line) {
-            if (($line['source'] ?? null) === 'cap') {
-                continue;
-            }
-            if (! empty($line['percent'])) {
-                $line['amount'] = $oldTotal > 0 ? (int) round((int) $line['amount'] * $newTotal / $oldTotal) : 0;
-            }
-            $lines[] = $line;
-        }
-        $preCap = (int) array_sum(array_column($lines, 'amount'));
-        $discountTotal = max(0, min($preCap, $cap, $newTotal));
-        if ($lines && $discountTotal !== $preCap) {
-            $lines[] = ['source' => 'cap', 'amount' => $discountTotal - $preCap, 'percent' => true];
-        }
-
-        $parent->update([
-            'total_price' => $newTotal,
-            'deposit_total' => (int) $active->sum('deposit_total'),
-            'discount_total' => $discountTotal,
-            'discount_breakdown' => $lines ?: null,
-            // Envelope ngày của cha bám theo các con còn active (đổi lịch con / huỷ con).
-            ...($active->isNotEmpty() ? [
-                'start_date' => $active->min('start_date'),
-                'end_date' => $active->max('end_date'),
-            ] : []),
-        ]);
-
-        // Phân bổ lại xuống con active ∝ tiền thuê (nguồn chung ở Order model); con huỷ → 0.
-        $parent->allocateDiscountToChildren($active);
-        foreach ($parent->children->where('status', 'cancelled') as $c) {
-            $c->update(['discount_total' => 0, 'discount_breakdown' => null]);
-        }
     }
 
     /**
@@ -647,6 +620,42 @@ class OrderController extends Controller
         ]);
 
         return back()->with('success', "Đơn {$order->code}: đã cập nhật phụ phí");
+    }
+
+    /** Thêm ưu đãi tay (% hoặc số tiền) vào "Ưu đãi đã dùng" của đơn. */
+    public function addDiscount(Request $request, Order $order, AdminDiscountService $discounts): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mode' => ['required', 'in:'.implode(',', AdminDiscountService::MODES)],
+            'value' => ['required', 'numeric', 'gt:0', 'max:100000000'],
+            'note' => ['required', 'string', 'max:120'],
+        ], [
+            'note.required' => 'Nhập lý do ưu đãi (VD: khách quen, tặng sinh nhật).',
+            'value.gt' => 'Giá trị ưu đãi phải lớn hơn 0.',
+        ]);
+        if ($validated['mode'] === 'percent' && (float) $validated['value'] > 100) {
+            return back()->withErrors(['discount' => 'Ưu đãi % không quá 100.']);
+        }
+
+        try {
+            $message = $discounts->add($order, $validated['mode'], (float) $validated['value'], trim($validated['note']));
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['discount' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Đơn {$order->code}: {$message}");
+    }
+
+    /** Gỡ 1 ưu đãi do admin thêm (theo vị trí trong discount_breakdown). */
+    public function removeDiscount(Order $order, int $index, AdminDiscountService $discounts): RedirectResponse
+    {
+        try {
+            $discounts->remove($order, $index);
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['discount' => $e->getMessage()]);
+        }
+
+        return back()->with('success', "Đơn {$order->code}: đã gỡ ưu đãi");
     }
 
     /**

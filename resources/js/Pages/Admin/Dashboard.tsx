@@ -63,7 +63,7 @@ export default function AdminDashboard() {
     return (
         <>
             <Head title="Admin · Tổng quan" />
-            <div className="mx-auto max-w-[980px]">
+            <div className="mx-auto max-w-[980px] p-4 sm:p-6">
                 <h1 className="mb-1 text-[22px] font-extrabold text-ink">
                     Tổng quan
                 </h1>
@@ -86,7 +86,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Đơn theo trạng thái */}
-                <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div className="mb-6 grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
                     {STATUS_ORDER.map((s) => (
                         <Link
                             key={s}
@@ -174,7 +174,7 @@ export default function AdminDashboard() {
                             </Link>
                         </div>
                         <div className="overflow-x-auto">
-                            <table className="w-full text-[14px]">
+                            <table className="w-full min-w-[460px] text-[14px]">
                                 <thead>
                                     <tr className="border-b border-cardBorder text-left text-[12px] uppercase tracking-[0.04em] text-moss">
                                         <th className="py-2 pr-3 font-semibold">
@@ -260,7 +260,7 @@ export default function AdminDashboard() {
                         </p>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full text-[14px]">
+                            <table className="w-full min-w-[560px] text-[14px]">
                                 <thead>
                                     <tr className="border-b border-cardBorder text-left text-[12px] uppercase tracking-[0.04em] text-moss">
                                         <th className="py-2 pr-3 font-semibold">

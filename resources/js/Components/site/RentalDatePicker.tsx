@@ -1,5 +1,5 @@
 import DateRangeCalendar from '@/Components/site/DateRangeCalendar';
-import { router } from '@inertiajs/react';
+import { visitListing } from '@/lib/rentalSearch';
 import { useState } from 'react';
 
 /**
@@ -26,18 +26,13 @@ type Props = {
     targetPath?: string;
     /** Query khác cần giữ lại (vd cat/q/sort khi dùng ở thanh compact trên listing). */
     preserveParams?: Record<string, string>;
+    /**
+     * Có hàm này → trả khoảng ngày về cho nơi gọi thay vì chuyển trang, và ẩn ô địa điểm vì
+     * nơi gọi đã có ô riêng (thanh đặt lịch trang chủ).
+     */
+    onConfirm?: (start: string, end: string) => void;
+    confirmLabel?: string;
 };
-
-/** Bỏ key có giá trị rỗng/undefined trước khi đưa vào router.get. */
-function compact(
-    query: Record<string, string | undefined>,
-): Record<string, string> {
-    const out: Record<string, string> = {};
-    for (const [key, value] of Object.entries(query)) {
-        if (value) out[key] = value;
-    }
-    return out;
-}
 
 export default function RentalDatePicker({
     variant,
@@ -48,6 +43,8 @@ export default function RentalDatePicker({
     initialLocation = null,
     targetPath = '/thiet-bi',
     preserveParams = {},
+    onConfirm,
+    confirmLabel = 'Xác nhận',
 }: Props) {
     const [start, setStart] = useState<string | null>(initialStart);
     const [end, setEnd] = useState<string | null>(initialEnd);
@@ -56,17 +53,15 @@ export default function RentalDatePicker({
     const canConfirm = !!start && !!end;
 
     const handleConfirm = () => {
-        if (!canConfirm) return;
-        router.get(
-            targetPath,
-            compact({
-                ...preserveParams,
-                start: start ?? undefined,
-                end: end ?? undefined,
-                'vi-tri': location || undefined,
-            }),
-            { preserveState: false },
-        );
+        if (!start || !end) return;
+        if (onConfirm) return onConfirm(start, end);
+        visitListing({
+            start,
+            end,
+            location,
+            path: targetPath,
+            params: preserveParams,
+        });
     };
 
     const isHero = variant === 'hero';
@@ -87,32 +82,34 @@ export default function RentalDatePicker({
             />
 
             <div
-                className={`flex flex-col gap-3 sm:flex-row sm:items-center ${isHero ? 'sm:justify-between' : 'sm:justify-end'}`}
+                className={`flex flex-col gap-3 sm:flex-row sm:items-center ${isHero && !onConfirm ? 'sm:justify-between' : 'sm:justify-end'}`}
             >
-                <div className="flex min-w-[220px] flex-1 flex-col gap-1.5 sm:flex-1 sm:flex-none">
-                    <label
-                        htmlFor="rental-date-picker-location"
-                        className="text-[12.5px] font-semibold text-moss"
-                    >
-                        Địa điểm nhận đồ
-                    </label>
-                    <select
-                        id="rental-date-picker-location"
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                        className="h-11 w-full cursor-pointer rounded-control border border-cardBorder bg-card px-3.5 text-[14px] font-semibold text-pine sm:w-auto"
-                    >
-                        <option value="">Tất cả địa điểm</option>
-                        {serviceLocations.map((l) => (
-                            <option
-                                key={l.slug ?? l.name}
-                                value={l.slug ?? l.name}
-                            >
-                                {l.name}
-                            </option>
-                        ))}
-                    </select>
-                </div>
+                {!onConfirm && (
+                    <div className="flex min-w-[220px] flex-1 flex-col gap-1.5 sm:flex-1 sm:flex-none">
+                        <label
+                            htmlFor="rental-date-picker-location"
+                            className="text-[12.5px] font-semibold text-moss"
+                        >
+                            Địa điểm nhận đồ
+                        </label>
+                        <select
+                            id="rental-date-picker-location"
+                            value={location}
+                            onChange={(e) => setLocation(e.target.value)}
+                            className="h-11 w-full cursor-pointer rounded-control border border-cardBorder bg-card px-3.5 text-[14px] font-semibold text-pine sm:w-auto"
+                        >
+                            <option value="">Tất cả địa điểm</option>
+                            {serviceLocations.map((l) => (
+                                <option
+                                    key={l.slug ?? l.name}
+                                    value={l.slug ?? l.name}
+                                >
+                                    {l.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
 
                 <button
                     type="button"
@@ -120,7 +117,7 @@ export default function RentalDatePicker({
                     disabled={!canConfirm}
                     className="h-11 shrink-0 rounded-control bg-grass px-7 font-bold text-white transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0"
                 >
-                    Xác nhận
+                    {confirmLabel}
                 </button>
             </div>
         </div>

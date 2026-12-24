@@ -26,6 +26,7 @@ class RequestedTimesExtraFeeTest extends TestCase
         PromotionSetting::current()->update(['email_bonus_enabled' => false, 'max_discount_percent_per_order' => 50]);
         $cat = Category::create(['name' => 'Ghế', 'slug' => 'ghe']);
         $this->chair = Product::create([
+            'allows_half_day' => true, // món bật thuê theo buổi (bopcamping-0gd4)
             'category_id' => $cat->id, 'name' => 'Ghế', 'slug' => 'ghe-test',
             'price_per_day' => 100000, 'quantity' => 5, 'deposit' => 50000,
         ]);

@@ -1,3 +1,4 @@
+import type { ThemeConfig } from '@/seasons/types';
 export interface User {
     id: number;
     name: string;
@@ -50,8 +51,10 @@ export interface AnalyticsIds {
 export interface SiteInfo {
     hotline_primary: string | null;
     hotline_secondary: string | null;
-    /** Zalo OA chính thức — nút nổi dùng cái này (hằng, luôn có). */
+    /** Zalo OA chính thức — hiện ở footer (hằng, luôn có). */
     zalo_oa: string;
+    /** Zalo cho nút nổi cạnh "Góp ý" — Zalo cá nhân theo số (hằng, luôn có). */
+    zalo_float: string;
     /** Liên hệ THEO SỐ cho footer — khác OA, xem SiteSetting::zaloUrl. */
     zalo_1: SiteZalo;
     zalo_2: SiteZalo;
@@ -90,6 +93,8 @@ export type PageProps<
     };
     /** Khác null khi admin đang xem hộ tài khoản khách (bopcamping-bqsv). */
     impersonating?: { name: string | null } | null;
+    /** Giao diện theo mùa (SeasonThemeService) — trang admin: null. */
+    theme?: ThemeConfig | null;
     pending_reviews?: number | null;
     pending_orders?: number | null;
     pending_feedback?: number | null;

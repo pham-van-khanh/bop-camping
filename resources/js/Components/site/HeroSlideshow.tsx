@@ -50,10 +50,13 @@ export default function HeroSlideshow({
     children,
     aside,
     slides,
+    controlsTop,
 }: {
     children?: ReactNode;
     aside?: ReactNode;
     slides?: Slide[];
+    /** Hàng nằm ngay trên thumbnail, góc trái-dưới (vd dải chọn giao diện theo mùa). */
+    controlsTop?: ReactNode;
 }) {
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -110,6 +113,7 @@ export default function HeroSlideshow({
 
     return (
         <section
+            data-hero-slideshow
             aria-roledescription="carousel"
             aria-label="Ảnh cắm trại nổi bật"
             onMouseEnter={() => setPaused(true)}
@@ -177,14 +181,23 @@ export default function HeroSlideshow({
                 className="relative mx-auto flex max-w-[1400px] flex-col justify-center px-5"
                 style={{
                     minHeight: 'clamp(560px,90vh,780px)',
-                    padding:
-                        'clamp(44px,9vh,96px) 20px clamp(118px,16vh,150px)',
+                    // Có hàng phía trên thumbnail → chừa thêm 62px để chữ/panel không bị đè.
+                    padding: controlsTop
+                        ? 'clamp(44px,9vh,96px) 20px calc(clamp(118px,16vh,150px) + 62px)'
+                        : 'clamp(44px,9vh,96px) 20px clamp(118px,16vh,150px)',
                 }}
             >
                 <div className="flex w-full flex-col gap-9 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="max-w-[640px]">{children}</div>
+                    {/* data-butterfly-avoid: chim/bướm/đom đóm không bay đè lên chữ đầu trang (bopcamping-ff1y). */}
+                    <div data-butterfly-avoid className="max-w-[640px]">
+                        {children}
+                    </div>
                     {aside && (
-                        <div className="w-full lg:w-[372px] lg:flex-none">
+                        <div
+                            data-butterfly-avoid
+                            data-butterfly-perch
+                            className="w-full lg:w-[372px] lg:flex-none"
+                        >
                             {aside}
                         </div>
                     )}
@@ -203,7 +216,15 @@ export default function HeroSlideshow({
                     mobile nút "Góp ý" ẩn chữ nên rộng 50px → 80px; từ sm chữ hiện, rộng 98px → 128px.
                     Chừa ở mọi bề rộng màn hình để mũi tên không bị nhảy vị trí theo viewport.
                 */}
-                <div className="mx-auto flex max-w-[1400px] items-end justify-between gap-4 px-5 pr-[80px] sm:pr-[128px]">
+                {controlsTop && (
+                    <div className="mx-auto mb-3 max-w-[1400px] px-5 pr-[80px] sm:pr-[128px]">
+                        {controlsTop}
+                    </div>
+                )}
+                <div
+                    data-butterfly-avoid
+                    className="mx-auto flex max-w-[1400px] items-end justify-between gap-4 px-5 pr-[80px] sm:pr-[128px]"
+                >
                     <div className="flex gap-2 overflow-x-auto pb-0.5">
                         {SLIDES.map((s, i) => {
                             const active = i === index;

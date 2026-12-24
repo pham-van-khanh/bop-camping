@@ -9,11 +9,13 @@ use App\Models\CampingSpot;
 use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Faq;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\ServiceLocation;
 use App\Services\AvailabilityService;
 use App\Services\CatalogCardPresenter;
+use App\Services\MediaVariantService;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +29,11 @@ class ProductController extends Controller
 {
     use ParsesRentalRange;
 
-    private const BRAND_TITLE = 'BỐP CAMPING — Cho thuê thiết bị cắm trại theo ngày';
+    /**
+     * Title trang chủ: từ khoá ở đầu, brand đúng một lần (SeoService::withBrand nối đuôi),
+     * ≤ 60 ký tự — khoá bằng test SeoHomeKeywordsTest.
+     */
+    private const HOME_TITLE = 'Thuê đồ cắm trại, thuê lều camping theo ngày';
 
     public function __construct(
         private AvailabilityService $availability,
@@ -105,17 +111,25 @@ class ProductController extends Controller
         // query riêng cho schema là mở đường cho markup lệch nội dung (bopcamping-s5ct).
         $faqs = Faq::active()->ordered()->get(['id', 'question', 'answer']);
 
+        $latestPosts = Post::published()->latestPublished()->limit(3)->get();
+        MediaVariantService::warm($latestPosts->pluck('cover_path'));
+
         return Inertia::render('Welcome', [
             'seo' => $this->seo->page(
-                self::BRAND_TITLE,
-                // Danh mục lấy từ DB thay vì gõ tay; bỏ đoạn địa điểm vì cơ sở là dữ
-                // liệu admin quản lý, hardcode là sai ngay khi mở cơ sở mới (bopcamping-gyg8).
-                'Cho thuê '.$this->seo->categoryPhrase().' theo ngày. Cọc linh hoạt, trả tiền khi nhận (COD).',
+                self::HOME_TITLE,
+                // Danh mục + cơ sở lấy từ DB thay vì gõ tay (bopcamping-gyg8, bopcamping-kffr.1).
+                $this->seo->homeDescription(),
                 jsonld: $this->seo->faqPage($faqs),
             ),
             'featured' => $featured,
             'featured_combos' => $featuredCombos,
             'faqs' => $faqs,
+            // Link danh mục (chỉ danh mục còn hàng) + 3 bài Cẩm nang mới nhất — để trang chủ
+            // dẫn Google/khách tới trang danh mục và bài viết (bopcamping-kffr.1).
+            'rental_categories' => Category::withActiveProducts()->orderBy('name')->get(['id', 'name', 'slug'])
+                ->map(fn (Category $c) => ['name' => $c->name, 'url' => $c->publicUrl()])->values(),
+            'served_areas' => $this->seo->servedAreasPhrase(),
+            'latest_posts' => $latestPosts->map(fn (Post $p) => $this->cards->post($p))->values(),
             // Banner quản lý ở admin: hero (slideshow) + promo (dải khuyến mãi)
             'hero_banners' => Banner::active()->placement('hero')->ordered()->get()->map(fn (Banner $b) => [
                 'src' => $b->imageUrl(),
@@ -217,7 +231,7 @@ class ProductController extends Controller
             ARRAY_FILTER_USE_BOTH
         ));
 
-        return $meaningful === ['cat'] ? $base.'?cat='.$activeCategory->slug : $base;
+        return $meaningful === ['cat'] ? $activeCategory->publicUrl() : $base;
     }
 
     /** GET /thiet-bi — danh sách sản phẩm, hỗ trợ filter ?cat=, ?q=, ?sort= */
@@ -294,14 +308,20 @@ class ProductController extends Controller
         $activeCategory = $cat ? $categoryModels->firstWhere('slug', $cat) : null;
         $crumbs = [['Trang chủ', url('/')], ['Thuê đồ', url('/thiet-bi')]];
         if ($activeCategory) {
-            $crumbs[] = [$activeCategory->name, url('/thiet-bi').'?cat='.$activeCategory->slug];
+            $crumbs[] = [$activeCategory->name, $activeCategory->publicUrl()];
         }
+        $categoryIntro = $activeCategory ? $this->categoryIntro($activeCategory) : null;
         $seoProp = $this->seo->page(
             $activeCategory
                 ? 'Thuê '.$activeCategory->name.' tại BỐP CAMPING'
                 : 'Thuê thiết bị cắm trại — Danh sách đồ cho thuê | BỐP CAMPING',
             $activeCategory
-                ? 'Cho thuê '.$activeCategory->name.' theo ngày tại BỐP CAMPING — cọc linh hoạt, trả tiền khi nhận (COD).'
+                // Cùng đoạn giới thiệu đang hiện dưới h1 — một nguồn cho cả trang lẫn meta.
+                // Mô tả admin nhập quá ngắn (vd "Lều 2-8 người, chống nước") thì nối thêm
+                // câu chung cho đủ ~120 ký tự, kẻo Google tự bịa đoạn trích khác.
+                ? (mb_strlen($categoryIntro) >= 110
+                    ? $categoryIntro
+                    : rtrim($categoryIntro, " .\t\n").'. Thuê '.$activeCategory->name.' theo ngày tại BỐP CAMPING, cọc linh hoạt, trả tiền khi nhận (COD).')
                 // Gạch ngang chứ không phải dấu chấm: categoryPhrase() có thể kết thúc
                 // bằng "..." khi còn danh mục chưa liệt kê, nối thêm '.' thành "....".
                 : 'Danh sách thiết bị cắm trại cho thuê: '.$this->seo->categoryPhrase().' — thuê theo ngày, cọc linh hoạt, trả tiền khi nhận (COD).',
@@ -313,6 +333,14 @@ class ProductController extends Controller
             'seo' => $seoProp,
             'products' => $products,
             'categories' => $categories,
+            // Trang danh mục (?cat=) có h1 + đoạn giới thiệu RIÊNG (bopcamping-e91m): trước
+            // đây mọi danh mục dùng chung h1 "Chọn đồ cho chuyến đi", nên với Google các
+            // trang "thuê lều", "thuê tăng bạt"… không nói gì về chính chủ đề của chúng.
+            'category' => $activeCategory ? [
+                'name' => $activeCategory->name,
+                'heading' => 'Thuê '.$activeCategory->name,
+                'intro' => $categoryIntro,
+            ] : null,
             // Vị trí đang mở để render thanh lọc "Thuê tại" (chỉ hiện khi có >1 vị trí).
             'service_locations' => $openLocations->map(fn (ServiceLocation $l) => [
                 'name' => $l->name,
@@ -331,6 +359,29 @@ class ProductController extends Controller
                 'unavailable_count' => $products->where('in_range', false)->count(),
             ] : null,
         ]);
+    }
+
+    /**
+     * Đoạn giới thiệu danh mục: mô tả admin nhập (Danh mục → Mô tả), chưa nhập thì
+     * sinh từ dữ liệu thật — số mẫu đang cho thuê và giá thấp nhất — để không trang
+     * danh mục nào trống phần chữ.
+     */
+    private function categoryIntro(Category $category): string
+    {
+        if (filled($category->description)) {
+            return trim($category->description);
+        }
+
+        $stats = Product::active()->where('category_id', $category->id)
+            ->selectRaw('COUNT(*) as n, MIN(price_per_day) as min_price')
+            ->first();
+
+        $intro = 'Cho thuê '.$category->name.' theo ngày tại BỐP CAMPING';
+        if ($stats && $stats->n > 0) {
+            $intro .= ': '.$stats->n.' mẫu, giá từ '.number_format((int) $stats->min_price, 0, ',', '.').'đ/ngày';
+        }
+
+        return $intro.'. Cọc linh hoạt, trả tiền khi nhận (COD).';
     }
 
     /** GET /thiet-bi/{product} — chi tiết sản phẩm */
@@ -383,6 +434,10 @@ class ProductController extends Controller
             'product' => array_merge($this->cards->product($p), [
                 'specs' => $p->specs ?? [],
                 'setup_content' => $p->setup_content,
+                // FAQ riêng của sản phẩm — cùng mảng này sinh FAQPage ở 'seo.jsonld' bên dưới.
+                'faqs' => $p->faqs ?? [],
+                // Tắt = chỉ có ô chọn ngày, không có lựa chọn ngày/buổi (bopcamping-0gd4).
+                'allows_half_day' => (bool) $p->allows_half_day,
             ]),
             // "You may also like" (Epic 1, 1.6) — admin tự chọn, chỉ sản phẩm đang bán
             'related_products' => $p->related()->where('status', 'active')
@@ -428,14 +483,17 @@ class ProductController extends Controller
                 'image' => $seoImage,
                 'url' => url()->current(),
                 // Mảng nhiều node JSON-LD trong 1 thẻ script (Google chấp nhận): Product + Breadcrumb.
-                'jsonld' => [
+                // array_filter: faqPage() trả null khi sản phẩm chưa có câu hỏi nào → không
+                // xuất FAQPage cho trang không có FAQ (skill seo, cạm bẫy #1).
+                'jsonld' => array_values(array_filter([
                     $this->productJsonLd($p, $seoImage, $seoDesc, $reviewCount, $reviewAvg, $approvedReviews),
                     $this->seo->breadcrumb([
                         ['Trang chủ', url('/')],
                         ['Thuê đồ', url('/thiet-bi')],
                         [$p->name, url()->current()],
                     ]),
-                ],
+                    $this->seo->faqPage($p->faqs ?? []),
+                ])),
             ],
         ]);
     }

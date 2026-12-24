@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ServiceLocation;
 use App\Services\MediaVariantService;
+use App\Support\FaqRows;
 use App\Support\MediaRef;
 use App\Support\MediaType;
 use App\Support\Slug;
@@ -113,11 +114,15 @@ class ProductController extends Controller
             'slug' => $p->slug,
             'description' => $p->description,
             'specs' => $p->specs ?? [],
+            'faqs' => $p->faqs ?? [],
             'has_setup_content' => $p->setup_content !== null,
             'price_per_day' => $p->price_per_day,
             'quantity' => $p->quantity,
             'deposit' => $p->deposit,
+            // Hợp đồng thuê (bopcamping-45ga): thành phần bàn giao in vào Phụ lục A/B.
+            'handover_parts' => $p->handover_parts,
             'early_return_discount_pct' => (int) $p->early_return_discount_pct,
+            'allows_half_day' => (bool) $p->allows_half_day,
             'thumbnail' => $p->thumbnail ? Storage::disk('media')->url($p->thumbnail) : null,
             'status' => $p->status,
             'category' => $p->category ? ['id' => $p->category->id, 'name' => $p->category->name] : null,
@@ -146,8 +151,12 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'price_per_day' => 'required|numeric|min:0',
             'deposit' => 'nullable|numeric|min:0',
+            // Hợp đồng thuê (bopcamping-45ga) — 'sometimes': form sửa nhanh không gửi thì giữ nguyên.
+            'handover_parts' => 'sometimes|nullable|string|max:2000',
             // Ưu đãi trả sớm trong ngày (adr_pricing_models) — % giảm cho đơn cùng ngày.
             'early_return_discount_pct' => 'sometimes|integer|min:0|max:50',
+            // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — mặc định tắt.
+            'allows_half_day' => 'sometimes|boolean',
             'status' => 'sometimes|in:active,hidden',
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
             'service_location_ids' => 'required|array|min:1',
@@ -160,6 +169,7 @@ class ProductController extends Controller
             'buffers.*' => 'integer|min:0|max:30',
             'accessory_ids' => 'sometimes|nullable|array|max:20',
             'accessory_ids.*' => 'integer|distinct|exists:products,id',
+            ...FaqRows::RULES,
             'specs' => 'sometimes|nullable|array|max:30',
             'specs.*.key' => 'required|string|max:100',
             'specs.*.value' => 'required|string|max:500',
@@ -172,9 +182,11 @@ class ProductController extends Controller
             'price_per_day.required' => 'Giá thuê không được bỏ trống.',
             'price_per_day.numeric' => 'Giá thuê phải là số.',
             'deposit.numeric' => 'Tiền cọc phải là số.',
+            'handover_parts.max' => 'Thành phần bàn giao tối đa 2000 ký tự.',
             'service_location_ids.required' => 'Vui lòng chọn ít nhất 1 vị trí phục vụ.',
             'service_location_ids.min' => 'Vui lòng chọn ít nhất 1 vị trí phục vụ.',
             'accessory_ids.*.exists' => 'Sản phẩm gợi ý không hợp lệ.',
+            ...FaqRows::MESSAGES,
             'specs.*.key.required' => 'Tên thông số không được bỏ trống.',
             'specs.*.value.required' => 'Giá trị thông số không được bỏ trống.',
             'related_ids.*.exists' => 'Sản phẩm gợi ý không hợp lệ.',
@@ -194,10 +206,13 @@ class ProductController extends Controller
             'slug' => $slug,
             'description' => $data['description'] ?? null,
             'specs' => $this->cleanSpecs($data),
+            'faqs' => FaqRows::clean($data['faqs'] ?? null),
             'price_per_day' => (int) $data['price_per_day'],
             'quantity' => 0, // syncStocks cập nhật = tổng tồn theo store
             'deposit' => isset($data['deposit']) ? (int) $data['deposit'] : null,
+            'handover_parts' => $data['handover_parts'] ?? null,
             'early_return_discount_pct' => (int) ($data['early_return_discount_pct'] ?? 0),
+            'allows_half_day' => (bool) ($data['allows_half_day'] ?? false),
             'status' => $data['status'] ?? 'active',
             'thumbnail' => $thumbnailPath,
         ]);
@@ -218,8 +233,12 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'price_per_day' => 'required|numeric|min:0',
             'deposit' => 'nullable|numeric|min:0',
+            // Hợp đồng thuê (bopcamping-45ga) — 'sometimes': form sửa nhanh không gửi thì giữ nguyên.
+            'handover_parts' => 'sometimes|nullable|string|max:2000',
             // Ưu đãi trả sớm trong ngày (adr_pricing_models) — % giảm cho đơn cùng ngày.
             'early_return_discount_pct' => 'sometimes|integer|min:0|max:50',
+            // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — mặc định tắt.
+            'allows_half_day' => 'sometimes|boolean',
             'status' => 'sometimes|in:active,hidden',
             'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
             'service_location_ids' => 'required|array|min:1',
@@ -232,6 +251,7 @@ class ProductController extends Controller
             'buffers.*' => 'integer|min:0|max:30',
             'accessory_ids' => 'sometimes|nullable|array|max:20',
             'accessory_ids.*' => 'integer|distinct|exists:products,id',
+            ...FaqRows::RULES,
             'specs' => 'sometimes|nullable|array|max:30',
             'specs.*.key' => 'required|string|max:100',
             'specs.*.value' => 'required|string|max:500',
@@ -244,9 +264,11 @@ class ProductController extends Controller
             'price_per_day.required' => 'Giá thuê không được bỏ trống.',
             'price_per_day.numeric' => 'Giá thuê phải là số.',
             'deposit.numeric' => 'Tiền cọc phải là số.',
+            'handover_parts.max' => 'Thành phần bàn giao tối đa 2000 ký tự.',
             'service_location_ids.required' => 'Vui lòng chọn ít nhất 1 vị trí phục vụ.',
             'service_location_ids.min' => 'Vui lòng chọn ít nhất 1 vị trí phục vụ.',
             'accessory_ids.*.exists' => 'Sản phẩm gợi ý không hợp lệ.',
+            ...FaqRows::MESSAGES,
             'specs.*.key.required' => 'Tên thông số không được bỏ trống.',
             'specs.*.value.required' => 'Giá trị thông số không được bỏ trống.',
             'related_ids.*.exists' => 'Sản phẩm gợi ý không hợp lệ.',
@@ -272,9 +294,15 @@ class ProductController extends Controller
             'slug' => $slug,
             'description' => $data['description'] ?? null,
             'specs' => array_key_exists('specs', $data) ? $this->cleanSpecs($data) : $product->specs,
+            // Như specs: form không gửi khoá `faqs` (vd sửa nhanh) thì giữ nguyên.
+            'faqs' => array_key_exists('faqs', $data) ? FaqRows::clean($data['faqs']) : $product->faqs,
             'price_per_day' => (int) $data['price_per_day'],
             'deposit' => isset($data['deposit']) ? (int) $data['deposit'] : null,
+            // Như allows_half_day: không gửi khoá (sửa nhanh) thì giữ nguyên, đừng xoá trắng.
+            'handover_parts' => array_key_exists('handover_parts', $data) ? $data['handover_parts'] : $product->handover_parts,
             'early_return_discount_pct' => (int) ($data['early_return_discount_pct'] ?? 0),
+            // Form không gửi khoá này (vd sửa nhanh) thì giữ nguyên, đừng lặng lẽ tắt.
+            'allows_half_day' => array_key_exists('allows_half_day', $data) ? (bool) $data['allows_half_day'] : $product->allows_half_day,
             'status' => $data['status'] ?? $product->status,
             'thumbnail' => $thumbnailPath,
         ]);

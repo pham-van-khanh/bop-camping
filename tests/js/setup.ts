@@ -18,6 +18,9 @@ if (typeof window.matchMedia !== 'function') {
             onchange: null,
             addEventListener: () => {},
             removeEventListener: () => {},
+            // API cũ — framer-motion vẫn gọi để theo dõi prefers-reduced-motion.
+            addListener: () => {},
+            removeListener: () => {},
             dispatchEvent: () => false,
         }),
     });

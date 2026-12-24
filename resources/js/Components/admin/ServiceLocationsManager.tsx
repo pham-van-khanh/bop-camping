@@ -1,3 +1,5 @@
+import FaqRowsEditor from '@/Components/admin/FaqRowsEditor';
+import type { ItemFaqRow } from '@/Components/site/ItemFaq';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -9,6 +11,10 @@ export type ServiceLocation = {
     area: string | null;
     /** Đoạn giới thiệu trên trang khu vực — trống thì trang tự sinh từ dữ liệu. */
     intro: string | null;
+    /** Địa danh cho title/h1 trang khu vực, vd "Vinh, Nghệ An" — trống thì dùng tên. */
+    seo_place: string | null;
+    /** Hỏi–đáp riêng của khu vực — hiện ở trang khu vực + FAQPage. */
+    faqs: ItemFaqRow[];
     // Địa chỉ + link bản đồ hiện cho khách chọn "Tự đến xem đồ" (bopcamping-n0db).
     address: string | null;
     map_url: string | null;
@@ -21,6 +27,8 @@ type FormData = {
     name: string;
     slug: string;
     intro: string;
+    seo_place: string;
+    faqs: ItemFaqRow[];
     area: string;
     address: string;
     map_url: string;
@@ -49,6 +57,8 @@ export default function ServiceLocationsManager({
         name: '',
         slug: '',
         intro: '',
+        seo_place: '',
+        faqs: [],
         area: '',
         address: '',
         map_url: '',
@@ -68,6 +78,8 @@ export default function ServiceLocationsManager({
             name: l.name,
             slug: l.slug,
             intro: l.intro ?? '',
+            seo_place: l.seo_place ?? '',
+            faqs: l.faqs ?? [],
             area: l.area ?? '',
             address: l.address ?? '',
             map_url: l.map_url ?? '',
@@ -250,7 +262,7 @@ export default function ServiceLocationsManager({
                     onClick={closeModal}
                 >
                     <div
-                        className="w-full max-w-md rounded-[18px] bg-white p-6 shadow-xl"
+                        className="w-full max-w-xl rounded-[18px] bg-white p-6 shadow-xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <h2 className="mb-5 text-[18px] font-extrabold text-pine">
@@ -398,6 +410,49 @@ export default function ServiceLocationsManager({
                                         {form.errors.intro}
                                     </p>
                                 )}
+                            </div>
+                            <div>
+                                <label className="mb-1.5 block text-[13px] font-semibold text-pine">
+                                    Địa danh trên Google
+                                </label>
+                                <input
+                                    type="text"
+                                    value={form.data.seo_place}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'seo_place',
+                                            e.target.value,
+                                        )
+                                    }
+                                    maxLength={100}
+                                    className={inputCls}
+                                    placeholder="VD: Vinh, Nghệ An"
+                                />
+                                <p className="mt-1 text-[12px] text-moss">
+                                    Nơi khách hay gõ khi tìm. Hiện trong tiêu đề
+                                    và h1 trang khu vực (“Thuê đồ cắm trại tại
+                                    …”). Để trống thì dùng tên vị trí. Phần đầu
+                                    (trước dấu phẩy) cũng thành đường dẫn phụ,
+                                    vd /thue-do-cam-trai/vinh tự chuyển về trang
+                                    chính.
+                                </p>
+                                {form.errors.seo_place && (
+                                    <p className="mt-1 text-[12px] text-[#b3493a]">
+                                        {form.errors.seo_place}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label className="mb-1.5 block text-[13px] font-semibold text-pine">
+                                    Câu hỏi thường gặp của khu vực
+                                </label>
+                                <FaqRowsEditor
+                                    rows={form.data.faqs}
+                                    onChange={(rows) =>
+                                        form.setData('faqs', rows)
+                                    }
+                                    errors={form.errors}
+                                />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>

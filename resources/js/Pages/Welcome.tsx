@@ -1,10 +1,17 @@
+import SeasonalHero from '@/Components/season/SeasonalHero';
+import SeasonPicks from '@/Components/season/SeasonPicks';
 import BiomeHero from '@/Components/site/BiomeHero';
 import CampingGuideModal, {
     type ProvinceGroup,
 } from '@/Components/site/CampingGuideModal';
 import ComboCard, { type ComboCardData } from '@/Components/site/ComboCard';
+import DefaultHero from '@/Components/site/DefaultHero';
 import FaqSection, { type FaqItem } from '@/Components/site/FaqSection';
-import HeroSlideshow from '@/Components/site/HeroSlideshow';
+import HomeCategoryLinks, {
+    type RentalCategoryLink,
+} from '@/Components/site/HomeCategoryLinks';
+import HomeGuides from '@/Components/site/HomeGuides';
+import HomeServingCards from '@/Components/site/HomeServingCards';
 import HomeServingPanel, {
     type ServiceLocation,
     type SuggestedSpot,
@@ -16,7 +23,10 @@ import SystemReviews, {
     type SystemReview,
 } from '@/Components/site/SystemReviews';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { KEEP_COPY } from '@/seasons';
+import { useSeason } from '@/seasons/SeasonProvider';
 import type { PageProps } from '@/types';
+import type { PostCardData } from '@/types/post';
 import type { ProductResource } from '@/types/product';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -63,6 +73,9 @@ interface Props {
     featured: ProductResource[];
     featured_combos: ComboCardData[];
     faqs: FaqItem[];
+    rental_categories: RentalCategoryLink[];
+    latest_posts: PostCardData[];
+    served_areas: string;
     system_reviews: SystemReview[];
     review_stat: { avg: number; count: number };
     service_locations: ServiceLocation[];
@@ -78,6 +91,9 @@ export default function Home({
     featured,
     featured_combos,
     faqs,
+    rental_categories,
+    latest_posts,
+    served_areas,
     system_reviews,
     review_stat,
     service_locations,
@@ -90,6 +106,10 @@ export default function Home({
     const { auth } = usePage<PageProps>().props;
     const [guideOpen, setGuideOpen] = useState(false);
     const [dateOpen, setDateOpen] = useState(false);
+    const { theme, config } = useSeason();
+    // Khối CTA cuối trang theo cài đặt "Chữ banner" (demo: keep ? CTA_KEEP : theo mùa).
+    const cta =
+        theme && config.banner_text === 'season' ? theme.cta : KEEP_COPY.cta;
     const openCities = service_locations.filter((l) => l.status === 'open');
     const cities =
         openCities.map((l) => l.name).join(' hoặc ') || 'Vinh hoặc Hà Nội';
@@ -109,138 +129,51 @@ export default function Home({
     ];
     return (
         <>
-            {/* Hero ảnh full-bleed (slideshow) + panel "Đang phục vụ tại" bên phải */}
-            <HeroSlideshow
-                slides={hero_banners}
-                aside={
-                    <HomeServingPanel
-                        locations={service_locations}
-                        suggested={suggested_spots}
-                        onOpenGuide={() => setGuideOpen(true)}
+            {/* Đầu trang. 4 mùa = Home V2 (docs/home-v2/README.md): ảnh theo mùa + thanh đặt
+                lịch, combo nổi bật ngay bên dưới. "Mặc định" = slideshow ảnh admin + panel phục
+                vụ như production. */}
+            {theme ? (
+                <>
+                    <SeasonalHero
+                        locations={openCities}
+                        servedAreas={served_areas}
                     />
-                }
-            >
-                <motion.div
-                    initial={{ opacity: 0, y: 22 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, ease: EASE }}
-                >
-                    <div
-                        className="mb-[22px] inline-flex items-center gap-2 rounded-pill px-3 py-[7px]"
-                        style={{
-                            background: 'rgba(85,122,43,.34)',
-                            border: '1px solid rgba(207,224,168,.4)',
-                            backdropFilter: 'blur(6px)',
-                        }}
-                    >
-                        <span
-                            className="h-[7px] w-[7px] rounded-full"
-                            style={{
-                                background: '#9bd34b',
-                                boxShadow: '0 0 8px #9bd34b',
-                            }}
+                    <HomeCombos combos={featured_combos} featured />
+                </>
+            ) : (
+                <DefaultHero
+                    slides={hero_banners}
+                    onPickDates={() => setDateOpen(true)}
+                    aside={
+                        <HomeServingPanel
+                            locations={service_locations}
+                            suggested={suggested_spots}
+                            onOpenGuide={() => setGuideOpen(true)}
                         />
-                        <span className="font-mono text-[12px] tracking-[0.04em] text-[#eaf3d6]">
-                            CHO THUÊ THEO NGÀY · CỌC LINH HOẠT · COD
-                        </span>
-                    </div>
-                    <h1
-                        className="mb-5 font-extrabold text-white"
-                        style={{
-                            fontSize: 'clamp(38px,6vw,68px)',
-                            lineHeight: 1.02,
-                            letterSpacing: '-0.025em',
-                            textShadow: '0 4px 30px rgba(0,0,0,.45)',
-                        }}
-                    >
-                        Mang cả khu trại
-                        <br />
-                        <span style={{ color: '#bfe06a' }}>đi bất cứ đâu.</span>
-                    </h1>
-                    <p
-                        className="mb-[30px] max-w-[520px] text-white/90"
-                        style={{
-                            fontSize: 'clamp(16px,1.7vw,20px)',
-                            lineHeight: 1.6,
-                            textShadow: '0 2px 16px rgba(0,0,0,.4)',
-                        }}
-                    >
-                        Lều, tăng bạt, bàn ghế, bếp nướng... thuê đủ bộ cho
-                        chuyến đi. Chọn ngày nhận và ngày trả, tụi mình kiểm tra
-                        còn hàng và giao tận nơi. Trả tiền khi nhận.
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                        <Link
-                            href="/thiet-bi"
-                            className="grid h-[54px] place-items-center rounded-[13px] bg-grass px-7 font-bold text-white transition hover:-translate-y-0.5"
-                            style={{
-                                boxShadow: '0 16px 34px -12px rgba(0,0,0,.6)',
-                            }}
-                        >
-                            Xem thiết bị
-                        </Link>
-                        {/* Ô đặt lịch trên banner — bấm mở popup lịch (to hơn dải inline ở PC).
-                            Thay cho nút "Tra cứu đơn của tôi" cũ; tra cứu đơn vẫn ở header + footer. */}
-                        <button
-                            type="button"
-                            onClick={() => setDateOpen(true)}
-                            aria-haspopup="dialog"
-                            className="group flex h-[54px] items-center gap-3 rounded-[13px] pl-4 pr-3 text-left transition hover:bg-white/20"
-                            style={{
-                                border: '1px solid rgba(255,255,255,.5)',
-                                background: 'rgba(255,255,255,.12)',
-                                backdropFilter: 'blur(6px)',
-                            }}
-                        >
-                            <svg
-                                width="19"
-                                height="19"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                aria-hidden="true"
-                                className="flex-none text-[#bfe06a]"
-                            >
-                                <rect
-                                    x="3"
-                                    y="5"
-                                    width="18"
-                                    height="16"
-                                    rx="3"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                />
-                                <path
-                                    d="M3 10h18M8 3v4M16 3v4"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                />
-                            </svg>
-                            <span className="leading-tight">
-                                <span className="block font-mono text-[10.5px] tracking-[0.1em] text-white/70">
-                                    NGÀY NHẬN – NGÀY TRẢ
-                                </span>
-                                <span className="block text-[15px] font-bold text-white">
-                                    Chọn ngày đi
-                                </span>
-                            </span>
-                            <span
-                                className="ml-1 grid h-[34px] w-[34px] flex-none place-items-center rounded-[10px] text-white transition group-hover:bg-grass"
-                                style={{ background: 'rgba(85,122,43,.85)' }}
-                                aria-hidden="true"
-                            >
-                                →
-                            </span>
-                        </button>
-                    </div>
-                </motion.div>
-            </HeroSlideshow>
+                    }
+                />
+            )}
+
+            {/* Link tới từng danh mục còn hàng + câu giới thiệu từ khoá (bopcamping-kffr.1) */}
+            <HomeCategoryLinks
+                categories={rental_categories}
+                servedAreas={served_areas}
+            />
+
+            {theme && (
+                <HomeServingCards
+                    locations={service_locations}
+                    suggested={suggested_spots}
+                    onOpenGuide={() => setGuideOpen(true)}
+                />
+            )}
 
             {/* Một bộ đồ, đi khắp địa hình (cảnh 3D đổi biôm) */}
             <section
-                className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-2.5 pt-12"
+                className="mx-auto grid max-w-wrap items-center gap-10 px-gutter pb-2.5 pt-12"
                 style={{
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))',
+                    gridTemplateColumns:
+                        'repeat(auto-fit, minmax(min(330px, 100%), 1fr))',
                 }}
             >
                 <motion.div {...reveal}>
@@ -249,12 +182,14 @@ export default function Home({
                     </div>
                     <h2
                         className="mb-3.5 font-extrabold tracking-tight text-ink"
-                        style={{ fontSize: 'clamp(24px,3vw,34px)' }}
+                        style={{
+                            fontSize: 'var(--h2-size, clamp(24px,3vw,34px))',
+                        }}
                     >
                         Một bộ đồ, đi khắp địa hình
                     </h2>
                     <p
-                        className="mb-[18px] max-w-[480px] text-[#3f4a32]"
+                        className="mb-[18px] max-w-[480px] text-body"
                         style={{
                             fontSize: 'clamp(15px,1.6vw,18px)',
                             lineHeight: 1.65,
@@ -270,9 +205,9 @@ export default function Home({
                                 key={b}
                                 className="rounded-pill px-3.5 py-[7px] font-mono text-[13px]"
                                 style={{
-                                    color: '#3a5a1f',
-                                    background: '#e7eed5',
-                                    border: '1px solid #d3ddb9',
+                                    color: 'rgb(var(--c-deep))',
+                                    background: 'rgb(var(--c-soft))',
+                                    border: '1px solid rgb(var(--c-line))',
                                 }}
                             >
                                 {b}
@@ -283,14 +218,18 @@ export default function Home({
 
                 <motion.div {...reveal}>
                     <BiomeHero wind={1.3} />
-                    <p className="mt-3.5 text-center font-mono text-[12px] tracking-[0.02em] text-[#8a967a]">
+                    <p className="mt-3.5 text-center font-mono text-[12px] tracking-[0.02em] text-muted">
                         Cùng một khu trại · đổi địa điểm theo mùa
                     </p>
                 </motion.div>
             </section>
 
+            {/* Gợi ý danh mục theo mùa (sau "Một bộ đồ", như demo) — admin bật/tắt được,
+                không có ở "Mặc định". */}
+            {theme && config.show_picks && <SeasonPicks />}
+
             {/* Dải số liệu */}
-            <section className="mx-auto max-w-[1400px] px-5 py-2">
+            <section className="mx-auto max-w-wrap px-gutter py-2 outdoor:pt-10">
                 <motion.div
                     {...reveal}
                     className="grid overflow-hidden rounded-[18px]"
@@ -298,8 +237,8 @@ export default function Home({
                         gridTemplateColumns:
                             'repeat(auto-fit, minmax(150px, 1fr))',
                         gap: 1,
-                        background: '#E3E8D6',
-                        border: '1px solid #E3E8D6',
+                        background: 'rgb(var(--c-card-border))',
+                        border: '1px solid rgb(var(--c-card-border))',
                     }}
                 >
                     {stats.map(([n, l], i) => (
@@ -320,7 +259,7 @@ export default function Home({
 
             {/* Dải banner khuyến mãi (promo) — admin quản lý */}
             {promo_banners.length > 0 && (
-                <section className="mx-auto max-w-[1400px] px-5 py-6">
+                <section className="mx-auto max-w-wrap px-gutter py-6">
                     <div className="flex flex-col gap-4">
                         {promo_banners.map((b) => (
                             <PromoBannerCard key={b.id} banner={b} />
@@ -333,14 +272,17 @@ export default function Home({
                 Vẫn hiện khối này khi CHƯA có đánh giá nào miễn là khách đủ điều kiện viết —
                 nếu không thì shop mới chạy sẽ không bao giờ có đánh giá đầu tiên. */}
             {(system_reviews.length > 0 || can_review_system) && (
-                <section className="mx-auto max-w-[1400px] px-5 pb-2 pt-12">
+                <section className="mx-auto max-w-wrap px-gutter pb-2 pt-12">
                     <motion.div {...reveal} className="mb-6 text-center">
                         <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
                             KHÁCH NÓI GÌ
                         </div>
                         <h2
                             className="font-extrabold tracking-tight text-ink"
-                            style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                            style={{
+                                fontSize:
+                                    'var(--h2-size, clamp(24px,3vw,32px))',
+                            }}
                         >
                             Trải nghiệm thật từ những chuyến đi
                         </h2>
@@ -360,7 +302,7 @@ export default function Home({
             )}
 
             {/* Thiết bị nổi bật */}
-            <section className="mx-auto max-w-[1400px] px-5 pb-2.5 pt-12">
+            <section className="mx-auto max-w-wrap px-gutter pb-2.5 pt-12">
                 <div className="mb-[22px] flex items-end justify-between gap-4">
                     <motion.div {...reveal}>
                         <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
@@ -368,25 +310,22 @@ export default function Home({
                         </div>
                         <h2
                             className="font-extrabold tracking-tight text-ink"
-                            style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                            style={{
+                                fontSize:
+                                    'var(--h2-size, clamp(24px,3vw,32px))',
+                            }}
                         >
                             Thiết bị nổi bật
                         </h2>
                     </motion.div>
                     <Link
                         href="/thiet-bi"
-                        className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine"
+                        className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine outdoor:text-[14px] sm:outdoor:text-[15px]"
                     >
                         Xem tất cả →
                     </Link>
                 </div>
-                <div
-                    className="grid gap-[18px]"
-                    style={{
-                        gridTemplateColumns:
-                            'repeat(auto-fill, minmax(290px, 1fr))',
-                    }}
-                >
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-[18px] outdoor:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
                     {featured.map((p, i) => (
                         <ProductCard key={p.id} p={p} compact index={i} />
                     ))}
@@ -394,47 +333,14 @@ export default function Home({
             </section>
 
             {/* Combo tiết kiệm (PRD combo mục 6 — 3–4 combo nổi bật theo sort_order) */}
-            {featured_combos.length > 0 && (
-                <section className="mx-auto max-w-[1400px] px-5 pb-2.5 pt-12">
-                    <div className="mb-[22px] flex items-end justify-between gap-4">
-                        <motion.div {...reveal}>
-                            <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
-                                THUÊ TRỌN BỘ · RẺ HƠN THUÊ LẺ
-                            </div>
-                            <h2
-                                className="font-extrabold tracking-tight text-ink"
-                                style={{ fontSize: 'clamp(24px,3vw,32px)' }}
-                            >
-                                Combo tiết kiệm
-                            </h2>
-                        </motion.div>
-                        <Link
-                            href="/combos"
-                            className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine"
-                        >
-                            Xem tất cả →
-                        </Link>
-                    </div>
-                    <div
-                        className="grid gap-[18px]"
-                        style={{
-                            gridTemplateColumns:
-                                'repeat(auto-fill, minmax(290px, 1fr))',
-                        }}
-                    >
-                        {featured_combos.map((c, i) => (
-                            <ComboCard key={c.id} c={c} index={i} />
-                        ))}
-                    </div>
-                </section>
-            )}
+            {!theme && <HomeCombos combos={featured_combos} />}
 
             {/* Thuê đồ 3 bước */}
-            <section className="mx-auto max-w-[1400px] px-5 pb-5 pt-[54px]">
+            <section className="mx-auto max-w-wrap px-gutter pb-5 pt-[54px]">
                 <motion.h2
                     {...reveal}
                     className="mb-2 text-center font-extrabold tracking-tight text-ink"
-                    style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                    style={{ fontSize: 'var(--h2-size, clamp(24px,3vw,32px))' }}
                 >
                     Thuê đồ trong 3 bước
                 </motion.h2>
@@ -479,17 +385,21 @@ export default function Home({
                 </div>
             </section>
 
+            {/* Cẩm nang: 3 bài mới nhất */}
+            <HomeGuides posts={latest_posts} />
+
             {/* Câu hỏi thường gặp (admin quản lý) — ẩn khi chưa có FAQ nào */}
             <FaqSection faqs={faqs} />
 
             {/* CTA */}
-            <section className="mx-auto my-[46px] max-w-[1400px] px-5">
+            <section className="mx-auto my-[46px] max-w-wrap px-gutter">
                 <motion.div
                     {...reveal}
                     className="relative overflow-hidden rounded-[24px] text-center"
                     style={{
-                        background:
-                            'linear-gradient(120deg,#2C3D22,#3f5a2a 60%,#557A2B)',
+                        background: theme
+                            ? 'var(--cta-bg)'
+                            : 'linear-gradient(120deg,rgb(var(--c-pine)),#3f5a2a 60%,rgb(var(--c-grass)))',
                         padding: 'clamp(34px,5vw,56px)',
                     }}
                 >
@@ -509,20 +419,19 @@ export default function Home({
                         className="relative mb-3 font-extrabold tracking-tight text-white"
                         style={{ fontSize: 'clamp(26px,3.4vw,38px)' }}
                     >
-                        Sẵn sàng cho chuyến đi tiếp theo?
+                        {cta.title}
                     </h2>
                     <p
                         className="relative mx-auto mb-[26px] max-w-[480px] text-[17px]"
-                        style={{ color: '#d6e4bd' }}
+                        style={{ color: 'var(--cta-text)' }}
                     >
-                        Chọn đồ hôm nay, nhận đồ ngay cuối tuần. Giao nhận nội
-                        thành miễn phí cho đơn từ 300.000đ.
+                        {cta.text}
                     </p>
                     <Link
                         href="/thiet-bi"
                         className="relative inline-grid h-[54px] place-items-center rounded-[14px] bg-white px-8 text-[17px] font-bold text-pine transition hover:-translate-y-0.5"
                     >
-                        Bắt đầu chọn đồ
+                        {cta.button}
                     </Link>
                 </motion.div>
             </section>
@@ -542,6 +451,60 @@ export default function Home({
                 />
             )}
         </>
+    );
+}
+
+/**
+ * Khối combo. `featured` = trang chủ 4 mùa (Home V2): nằm ngay dưới thanh đặt lịch nên hiện
+ * luôn, không chờ hiệu ứng cuộn tới; lưới 4 cột như bản thiết kế.
+ */
+function HomeCombos({
+    combos,
+    featured = false,
+}: {
+    combos: ComboCardData[];
+    featured?: boolean;
+}) {
+    if (combos.length === 0) return null;
+    const grid = featured
+        ? `gap-5 sm:grid-cols-2 ${combos.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`
+        : 'grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-[18px]';
+
+    return (
+        <section
+            className={`mx-auto max-w-wrap px-gutter pb-2.5 ${featured ? 'pt-[18px] sm:pt-[50px]' : 'pt-12'}`}
+        >
+            <div
+                className={`flex justify-between gap-4 ${featured ? 'mb-4 items-center' : 'mb-[22px] items-end'}`}
+            >
+                <motion.div {...(featured ? {} : reveal)}>
+                    {!featured && (
+                        <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
+                            THUÊ TRỌN BỘ · RẺ HƠN THUÊ LẺ
+                        </div>
+                    )}
+                    <h2
+                        className="font-extrabold tracking-tight text-ink"
+                        style={{
+                            fontSize: 'var(--h2-size, clamp(24px,3vw,32px))',
+                        }}
+                    >
+                        {featured ? 'Combo nổi bật' : 'Combo tiết kiệm'}
+                    </h2>
+                </motion.div>
+                <Link
+                    href="/combos"
+                    className="shrink-0 whitespace-nowrap font-bold text-grass hover:text-pine outdoor:text-[14px] sm:outdoor:text-[15px]"
+                >
+                    Xem tất cả →
+                </Link>
+            </div>
+            <div className={`grid ${grid}`}>
+                {combos.map((c, i) => (
+                    <ComboCard key={c.id} c={c} index={i} eager={featured} />
+                ))}
+            </div>
+        </section>
     );
 }
 
@@ -567,7 +530,7 @@ function PromoBannerCard({ banner }: { banner: PromoBanner }) {
                     className="absolute inset-0 flex flex-col justify-center gap-1.5 px-7"
                     style={{
                         background:
-                            'linear-gradient(90deg, rgba(24,35,15,.62), rgba(24,35,15,.08) 72%)',
+                            'linear-gradient(90deg, rgb(var(--c-ink) / .62), rgb(var(--c-ink) / .08) 72%)',
                     }}
                 >
                     {banner.title && (

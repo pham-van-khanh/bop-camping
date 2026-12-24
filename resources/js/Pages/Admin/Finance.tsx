@@ -130,7 +130,7 @@ export default function AdminFinance() {
     return (
         <>
             <Head title="Quản trị · Tài chính" />
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
                 <div className="mb-6">
                     <h1 className="text-[22px] font-extrabold text-pine">
                         Tài chính
@@ -590,13 +590,17 @@ function MonthlyBars({ data }: { data: MonthRow[] }) {
                 {data.map((d, i) => (
                     <div
                         key={d.month}
-                        className="flex-1 text-center font-mono text-[9.5px] text-[#a3ad92]"
+                        className="min-w-0 flex-1 text-center font-mono text-[9.5px] text-[#a3ad92]"
                         style={{
                             color: hover === i ? '#18230F' : undefined,
                             fontWeight: hover === i ? 700 : 400,
                         }}
                     >
-                        {d.label}
+                        {/* Điện thoại: 12 nhãn "T12/2026" không vừa hàng → chỉ "T12". */}
+                        <span className="sm:hidden">
+                            {d.label.split('/')[0]}
+                        </span>
+                        <span className="hidden sm:inline">{d.label}</span>
                     </div>
                 ))}
             </div>

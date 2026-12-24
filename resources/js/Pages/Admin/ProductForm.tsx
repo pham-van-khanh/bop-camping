@@ -1,5 +1,7 @@
+import FaqRowsEditor from '@/Components/admin/FaqRowsEditor';
 import MediaGallery from '@/Components/admin/MediaGallery';
 import SeoLengthHint from '@/Components/admin/SeoLengthHint';
+import type { ItemFaqRow } from '@/Components/site/ItemFaq';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { productTitle } from '@/lib/seo';
 import type { PageProps } from '@/types';
@@ -31,11 +33,14 @@ type Product = {
     slug: string;
     description: string | null;
     specs: SpecRow[];
+    faqs?: ItemFaqRow[];
     has_setup_content: boolean;
     price_per_day: number;
     quantity: number;
     deposit: number | null;
+    handover_parts: string | null;
     early_return_discount_pct: number;
+    allows_half_day: boolean;
     thumbnail: string | null;
     status: 'active' | 'hidden';
     category: { id: number; name: string } | null;
@@ -53,10 +58,15 @@ type ProductFormData = {
     category_id: number | '';
     description: string;
     specs: SpecRow[];
+    faqs: ItemFaqRow[];
     price_per_day: number | '';
     deposit: number | null;
+    // Hợp đồng thuê (bopcamping-45ga): thành phần bàn giao, mỗi dòng 1 món, in vào Phụ lục A/B.
+    handover_parts: string;
     // Ưu đãi trả sớm trong ngày % (adr_pricing_models) — 0 = không giảm.
     early_return_discount_pct: number | '';
+    // Cho thuê theo buổi sáng/chiều (bopcamping-0gd4) — tắt thì khách chỉ chọn ngày.
+    allows_half_day: boolean;
     status: 'active' | 'hidden';
     thumbnail: File | null;
     service_location_ids: number[];
@@ -106,10 +116,13 @@ export default function AdminProductForm({
                   category_id: product.category?.id ?? '',
                   description: product.description ?? '',
                   specs: product.specs ?? [],
+                  faqs: product.faqs ?? [],
                   price_per_day: product.price_per_day,
                   deposit: product.deposit ?? null,
+                  handover_parts: product.handover_parts ?? '',
                   early_return_discount_pct:
                       product.early_return_discount_pct ?? 0,
+                  allows_half_day: product.allows_half_day ?? false,
                   status: product.status,
                   thumbnail: null,
                   service_location_ids: product.service_location_ids ?? [],
@@ -123,9 +136,12 @@ export default function AdminProductForm({
                   category_id: categories[0]?.id ?? '',
                   description: '',
                   specs: [],
+                  faqs: [],
                   price_per_day: '',
                   deposit: null,
+                  handover_parts: '',
                   early_return_discount_pct: 0,
+                  allows_half_day: false,
                   status: 'active',
                   thumbnail: null,
                   // Mặc định gắn tất cả vị trí đang mở khi thêm mới.
@@ -207,6 +223,7 @@ export default function AdminProductForm({
             accessory_ids: data.accessory_ids.length ? data.accessory_ids : '',
             related_ids: data.related_ids.length ? data.related_ids : '',
             specs: data.specs.length ? data.specs : '',
+            faqs: data.faqs.length ? data.faqs : '',
             // Tồn kho: chỉ gửi số của store đã tick.
             stocks: Object.fromEntries(
                 data.service_location_ids.map((id) => [
@@ -245,7 +262,7 @@ export default function AdminProductForm({
     const sectionTitle = 'mb-4 text-[14px] font-extrabold text-pine';
 
     return (
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
             <Head title={isEdit ? `Sửa — ${product!.name}` : 'Thêm sản phẩm'} />
 
             <div className="mx-auto max-w-[960px]">
@@ -448,40 +465,78 @@ export default function AdminProductForm({
                                 </div>
 
                                 <div>
-                                    <label className="mb-1.5 block text-[13px] font-semibold text-pine">
-                                        Ưu đãi trả sớm trong ngày (%)
-                                        <span className="ml-1 font-normal text-moss">
-                                            (giảm khi khách thuê & trả trong
-                                            cùng một ngày; 0 = không giảm)
+                                    <label className="flex cursor-pointer items-start gap-2.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={form.data.allows_half_day}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'allows_half_day',
+                                                    e.target.checked,
+                                                )
+                                            }
+                                            className="mt-0.5 h-4 w-4 rounded border-cardBorder text-grass focus:ring-grass"
+                                        />
+                                        <span>
+                                            <span className="block text-[13px] font-semibold text-pine">
+                                                Cho thuê theo buổi (sáng/chiều)
+                                            </span>
+                                            <span className="block text-[12px] text-moss">
+                                                Tắt: khách chỉ chọn ngày thuê.
+                                                Bật: khách chọn thuê theo ngày
+                                                hoặc theo buổi.
+                                            </span>
                                         </span>
                                     </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        max="50"
-                                        value={
-                                            form.data.early_return_discount_pct
-                                        }
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'early_return_discount_pct',
-                                                e.target.value === ''
-                                                    ? ''
-                                                    : Number(e.target.value),
-                                            )
-                                        }
-                                        className="w-28 rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
-                                        placeholder="0"
-                                    />
-                                    {form.errors.early_return_discount_pct && (
+                                    {form.errors.allows_half_day && (
                                         <p className="mt-1 text-[12px] text-[#b3493a]">
-                                            {
-                                                form.errors
-                                                    .early_return_discount_pct
-                                            }
+                                            {form.errors.allows_half_day}
                                         </p>
                                     )}
                                 </div>
+
+                                {/* % giảm chỉ áp cho đơn theo buổi → tắt thuê buổi thì ẩn ô này (giá trị vẫn giữ). */}
+                                {form.data.allows_half_day && (
+                                    <div>
+                                        <label className="mb-1.5 block text-[13px] font-semibold text-pine">
+                                            Ưu đãi trả sớm trong ngày (%)
+                                            <span className="ml-1 font-normal text-moss">
+                                                (giảm khi khách thuê & trả trong
+                                                cùng một ngày; 0 = không giảm)
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            max="50"
+                                            value={
+                                                form.data
+                                                    .early_return_discount_pct
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'early_return_discount_pct',
+                                                    e.target.value === ''
+                                                        ? ''
+                                                        : Number(
+                                                              e.target.value,
+                                                          ),
+                                                )
+                                            }
+                                            className="w-28 rounded-[10px] border border-cardBorder px-3 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                            placeholder="0"
+                                        />
+                                        {form.errors
+                                            .early_return_discount_pct && (
+                                            <p className="mt-1 text-[12px] text-[#b3493a]">
+                                                {
+                                                    form.errors
+                                                        .early_return_discount_pct
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
 
                                 <div>
                                     <label className="mb-1.5 block text-[13px] font-semibold text-pine">
@@ -761,6 +816,21 @@ export default function AdminProductForm({
                         </div>
                     </div>
 
+                    {/* FAQ riêng của sản phẩm */}
+                    <div className={cardCls}>
+                        <h2 className={sectionTitle}>
+                            Câu hỏi thường gặp{' '}
+                            <span className="ml-1 text-[12px] font-normal text-moss">
+                                (hiện cuối trang sản phẩm)
+                            </span>
+                        </h2>
+                        <FaqRowsEditor
+                            rows={form.data.faqs}
+                            onChange={(rows) => form.setData('faqs', rows)}
+                            errors={form.errors}
+                        />
+                    </div>
+
                     {/* Thông số kỹ thuật */}
                     <div className={cardCls}>
                         <h2 className={sectionTitle}>
@@ -834,6 +904,51 @@ export default function AdminProductForm({
                             ))}
                     </div>
 
+                    {/* Hợp đồng thuê (bopcamping-45ga) — in vào hợp đồng khi admin bấm "In hợp đồng" ở đơn */}
+                    <div className={cardCls}>
+                        <h2 className={sectionTitle}>
+                            Hợp đồng thuê{' '}
+                            <span className="ml-1 text-[12px] font-normal text-moss">
+                                (in vào hợp đồng, khách không thấy trên web)
+                            </span>
+                        </h2>
+                        <div>
+                            <label
+                                htmlFor="handover_parts"
+                                className="mb-1.5 block text-[13px] font-semibold text-pine"
+                            >
+                                Thành phần bàn giao
+                                <span className="ml-1 font-normal text-moss">
+                                    (mỗi dòng 1 món)
+                                </span>
+                            </label>
+                            <textarea
+                                id="handover_parts"
+                                value={form.data.handover_parts}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'handover_parts',
+                                        e.target.value,
+                                    )
+                                }
+                                rows={5}
+                                className="w-full rounded-[10px] border border-cardBorder px-3.5 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                placeholder={
+                                    '1 túi\n10 đinh ghim\n1 bạt\n2 thanh chống\n1 búa'
+                                }
+                            />
+                            <p className="mt-1 text-[11.5px] text-moss">
+                                In vào cột &quot;Phụ kiện&quot; ở biên bản bàn
+                                giao và biên bản nhận lại.
+                            </p>
+                            {form.errors.handover_parts && (
+                                <p className="mt-1 text-[12px] text-[#b3493a]">
+                                    {form.errors.handover_parts}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
                     {/* Ảnh phụ — chỉ ở chế độ sửa (gallery cần product đã tồn tại) */}
                     {isEdit && product && (
                         <div className={cardCls}>
@@ -849,7 +964,7 @@ export default function AdminProductForm({
                     )}
 
                     {/* Actions */}
-                    <div className="sticky bottom-0 -mx-6 flex items-center justify-end gap-3 border-t border-cardBorder bg-[#faf9f4]/95 px-6 py-4 backdrop-blur">
+                    <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t border-cardBorder bg-[#faf9f4]/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6">
                         <Link
                             href={route('admin.products')}
                             className="rounded-[10px] border border-cardBorder px-5 py-2 text-[13px] font-semibold text-pine transition hover:bg-[#f1f4ea]"

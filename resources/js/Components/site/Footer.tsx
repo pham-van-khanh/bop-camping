@@ -38,11 +38,11 @@ export default function Footer() {
     return (
         <footer
             data-track-placement="footer"
-            className="mt-5 border-t border-[#c2dcec]"
-            style={{ background: 'rgba(214,236,247,.55)' }}
+            className="mt-5 border-t border-edge"
+            style={{ background: 'var(--footer-bg)' }}
         >
             <div
-                className="mx-auto grid max-w-[1400px] gap-7 px-5 pb-[30px] pt-10"
+                className="mx-auto grid max-w-wrap gap-7 px-gutter pb-[30px] pt-10"
                 style={{
                     gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
                 }}
@@ -54,7 +54,7 @@ export default function Footer() {
                             BỐP CAMPING
                         </span>
                     </div>
-                    <p className="m-0 mb-4 max-w-[240px] text-[13.5px] leading-[1.6] text-[#8a967a]">
+                    <p className="m-0 mb-4 max-w-[240px] text-[13.5px] leading-[1.6] text-muted">
                         Cho thuê thiết bị cắm trại theo ngày. Giao nhận tận nơi,
                         cọc linh hoạt, trả tiền khi nhận.
                     </p>
@@ -68,7 +68,7 @@ export default function Footer() {
                                     rel="noreferrer"
                                     aria-label={s.label}
                                     title={s.label}
-                                    className="grid h-9 w-9 place-items-center rounded-[10px] border border-[#cdd6b6] bg-white transition hover:border-grass"
+                                    className="grid h-9 w-9 place-items-center rounded-[10px] border border-line bg-white transition hover:border-grass"
                                 >
                                     <img
                                         src={SOCIAL_ICON[s.kind]}
@@ -85,7 +85,7 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-[#a3ad92]">
+                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-muted2">
                         Thuê đồ
                     </div>
                     <div className="flex flex-col gap-[9px] text-[14px] text-moss">
@@ -126,7 +126,7 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-[#a3ad92]">
+                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-muted2">
                         Chính sách
                     </div>
                     <div className="flex flex-col gap-[9px] text-[14px] text-moss">
@@ -175,10 +175,22 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-[#a3ad92]">
+                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-muted2">
                         Liên hệ Zalo
                     </div>
                     <div className="flex flex-col gap-[9px] text-[14px] text-moss">
+                        {/* OA đứng đầu cột (bopcamping-ygsu): nút nổi đã chuyển sang Zalo
+                            theo số, nên đây là chỗ khách thấy OA bằng chữ. */}
+                        {site?.zalo_oa && (
+                            <a
+                                href={site.zalo_oa}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="hover:text-grass"
+                            >
+                                Zalo OA BỐP CAMPING
+                            </a>
+                        )}
                         {[site?.zalo_1, site?.zalo_2]
                             .filter((z) => z?.url)
                             .map((z, i) => (
@@ -197,7 +209,7 @@ export default function Footer() {
                 </div>
 
                 <div>
-                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-[#a3ad92]">
+                    <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.05em] text-muted2">
                         Liên hệ
                     </div>
                     {hotlines.map((h) => (
@@ -225,7 +237,7 @@ export default function Footer() {
                     </div>
                 </div>
             </div>
-            <div className="mx-auto max-w-[1400px] border-t border-[#eef0e6] px-5 pb-[30px] pt-3.5 font-mono text-[12px] text-[#a3ad92]">
+            <div className="mx-auto max-w-wrap border-t border-[#eef0e6] px-gutter pb-[30px] pt-3.5 font-mono text-[12px] text-muted2">
                 © 2026 BỐP CAMPING · Thuê đồ, đi liền.
             </div>
         </footer>

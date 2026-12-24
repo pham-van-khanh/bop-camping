@@ -1,5 +1,23 @@
 <!DOCTYPE html>
-<html lang="vi">
+@php
+    // Giao diện theo mùa (bopcamping-md6g) — prop `theme` do SeasonThemeService dựng (trang
+    // admin: null). In sẵn mùa + biến font lên <html> để trang server render đã đúng màu,
+    // đúng font ngay lần vẽ đầu (SPEC §5.3 bước 5). Giao diện "Mặc định" = không gắn gì.
+    $theme = $page['props']['theme'] ?? null;
+    $themeSeason = $theme && ($theme['active'] ?? 'default') !== 'default' ? $theme['active'] : null;
+    // Trang chủ của 4 mùa = Home V2 (docs/home-v2/README.md): bảng màu data-look="outdoor"
+    // (resources/css/outdoor.css), font riêng, ảnh đầu trang theo mùa.
+    $isHome = ($page['component'] ?? '') === 'Welcome';
+    $isSeasonHome = $isHome && $themeSeason;
+    $themeFont = $themeSeason
+        ? (($isHome ? ($theme['home_font'] ?? null) : null) ?? $theme['fonts'][$themeSeason] ?? null)
+        : null;
+    $themeFontVars = $themeFont
+        ? '--font-display:'.$themeFont['display'].';--font-accent:'.$themeFont['accent']
+            .';--font-accent-style:'.$themeFont['accent_style'].';--font-accent-weight:'.$themeFont['accent_weight']
+        : null;
+@endphp
+<html lang="vi" @if ($themeSeason) data-season="{{ $themeSeason }}" @endif @if ($isSeasonHome) data-look="outdoor" @endif @if ($themeFontVars) style="{{ $themeFontVars }}" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
@@ -32,7 +50,20 @@
         <meta name="author" content="{{ $brand }}">
         {{-- seo.robots: SeoService::noindex() cho trang mỏng (vd điểm cắm trại chưa có mô tả/ảnh). --}}
         <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}">
-        <meta name="theme-color" content="#557A2B">
+        {{-- Khu admin cài được như app trên điện thoại (PWA, bopcamping-7ubn): manifest
+             riêng scope /admin/ — cài từ trang admin thì mở thẳng /admin/dashboard, tách
+             hẳn khỏi trang khách. Service worker đăng ký trong AdminLayout. --}}
+        @php
+            $isAdminArea = request()->is('admin', 'admin/*');
+        @endphp
+        <meta name="theme-color" content="{{ $isAdminArea ? '#ffffff' : ($themeSeason ? '#1F4838' : '#557A2B') }}">
+        @if ($isAdminArea)
+            <link rel="manifest" href="/admin-manifest.json">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="Bốp Admin">
+            <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        @endif
         <meta name="thumbnail" content="{{ $seoImage }}">
         <link rel="canonical" href="{{ $seoUrl }}">
 
@@ -47,7 +78,13 @@
              Href = slide ĐẦU TIÊN thật sự hiện (banner hero admin quản lý), chỉ rơi về
              ảnh mặc định của HeroSlideshow khi chưa có banner (bopcamping-b4c3). Trước
              đây ghi cứng .webp trong khi banner seed là .jpg → tải 2 ảnh, preload phí. --}}
-        @if (($page['component'] ?? '') === 'Welcome')
+        {{-- Slideshow chỉ có ở giao diện "Mặc định". 4 mùa có MỘT ảnh đầu trang theo mùa
+             (SeasonalHero); `media` phải khớp HERO_PHONE_MEDIA trong resources/js/seasons/index.ts
+             — lệch là tải cả hai bản. --}}
+        @if ($isSeasonHome)
+            <link rel="preload" as="image" type="image/webp" href="/images/hero/{{ $themeSeason }}-mobile.webp" media="(max-width: 639.98px)" fetchpriority="high">
+            <link rel="preload" as="image" type="image/webp" href="/images/hero/{{ $themeSeason }}.webp" media="(min-width: 640px)" fetchpriority="high">
+        @elseif ($isHome)
             <link rel="preload" as="image" href="{{ data_get($page, 'props.hero_banners.0.src') ?: '/images/album/beach-night-tent.webp' }}" fetchpriority="high">
         @endif
 
@@ -55,7 +92,7 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
-        <link rel="apple-touch-icon" href="/favicon-180.png">
+        <link rel="apple-touch-icon" href="{{ $isAdminArea ? '/pwa/admin-apple-180.png' : '/favicon-180.png' }}">
 
         {{-- Open Graph (Facebook, Zalo, Messenger...) --}}
         <meta property="og:type" content="website">
@@ -127,12 +164,50 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap" rel="stylesheet" />
+        {{-- Font tiêu đề của giao diện đang hiển thị — ĐÚNG 1 thẻ, không tải font mùa khác
+             (SPEC §3.5). Font gốc hoặc giao diện "Mặc định" → không in gì. Khách đổi mùa trên
+             site thì SeasonProvider tải font mùa mới bằng JS.
+             Tải KHÔNG chặn vẽ trang (preload → stylesheet khi tải xong): font dùng
+             display=swap nên chữ hiện ngay bằng font gốc rồi mới đổi; chặn vẽ để chờ CSS
+             font làm First Contentful Paint mobile chậm thêm (đo Phase 6, 08/12/2026). --}}
+        @if ($themeFont && $themeFont['href'])
+            <link rel="preload" as="style" href="{{ $themeFont['href'] }}" onload="this.onload=null;this.rel='stylesheet'" />
+            <noscript><link rel="stylesheet" href="{{ $themeFont['href'] }}" /></noscript>
+        @endif
 
         <!-- Scripts -->
         @routes
         @viteReactRefresh
+        {{-- Trang chủ 4 mùa: ảnh đầu trang là thứ lớn nhất khách chờ thấy (LCP) nên phải về trước.
+             Mặc định gần 20 file JS được nạp trước ngang hàng với ảnh, lại nằm trong header HTTP
+             "Link" nên còn xếp hàng TRƯỚC ảnh — trên 4G chậm ảnh hiện rất muộn (số đo:
+             docs/home-v2/README.md). Ở đây JS hạ xuống ưu tiên thấp; flush() để middleware
+             AddLinkHeadersForPreloadedAssets không gửi header đó nữa. --}}
+        @if ($isSeasonHome)
+            @php
+                \Illuminate\Support\Facades\Vite::usePreloadTagAttributes(
+                    fn ($src, $url) => str_ends_with($url, '.css') ? [] : ['fetchpriority' => 'low'],
+                );
+            @endphp
+        @endif
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
-        @inertiaHead
+        @if ($isSeasonHome)
+            @php
+                \Illuminate\Support\Facades\Vite::flush();
+            @endphp
+        @endif
+        {{-- SSR (bopcamping-zvrx) — thay cho @inertiaHead. Gọi SSR một lần ở đây rồi đặt
+             đúng hai biến mà @inertia bên dưới kiểm, để nó dùng lại kết quả thay vì gọi
+             lần nữa. Head do <Head> của React sinh ra BỎ thẻ <title>: title đã in ở đầu
+             trang từ SeoService (nguồn duy nhất) — để cả hai là có 2 thẻ <title>.
+             Không có SSR (tắt/lỗi/trang admin) → $__inertiaSsrResponse = null, như cũ. --}}
+        @php
+            $__inertiaSsrDispatched = true;
+            $__inertiaSsrResponse = app(\Inertia\Ssr\Gateway::class)->dispatch($page);
+        @endphp
+        @if ($__inertiaSsrResponse)
+            {!! preg_replace('#<title\b[^>]*>.*?</title>#is', '', $__inertiaSsrResponse->head) !!}
+        @endif
     </head>
     <body class="font-sans antialiased">
         @inertia

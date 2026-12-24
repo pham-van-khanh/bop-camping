@@ -19,7 +19,17 @@ type OrderItem = {
     quantity: number;
     days: number;
     subtotal: number;
+    // Món shop cho thuê trải nghiệm (bopcamping-8v5k).
+    is_trial?: boolean;
 };
+
+function TrialTag({ item }: { item: OrderItem }) {
+    return item.is_trial ? (
+        <span className="ml-1.5 rounded-pill bg-[#f6efd8] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#6b5a2e]">
+            Trải nghiệm
+        </span>
+    ) : null;
+}
 
 export type LookupOrder = {
     code: string;
@@ -79,7 +89,7 @@ const SHOW_PAYMENT_STATUS = ['pending', 'confirmed', 'renting'];
 const inputCls =
     'h-12 w-full rounded-[11px] border border-cardBorder bg-white px-3.5 text-[15px] text-ink outline-none focus:border-grass transition';
 const labelCls =
-    'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]';
+    'mb-1.5 block text-[11px] font-bold uppercase tracking-[0.05em] text-muted';
 
 export default function OrderLookupPanel({
     lookup,
@@ -145,7 +155,9 @@ export default function OrderLookupPanel({
                         className="h-12 rounded-control text-[15px] font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
                         style={{
                             background:
-                                valid && !loading ? '#557A2B' : '#c4cfae',
+                                valid && !loading
+                                    ? 'rgb(var(--c-grass))'
+                                    : 'rgb(var(--c-line2))',
                         }}
                     >
                         {loading ? 'Đang tra cứu…' : 'Tra cứu đơn'}
@@ -161,7 +173,7 @@ export default function OrderLookupPanel({
                 >
                     <div className="mb-1 text-[28px]">🔍</div>
                     <div className="mb-1 font-bold">Không tìm thấy đơn</div>
-                    <div className="text-[14px] text-[#8a967a]">
+                    <div className="text-[14px] text-muted">
                         Kiểm tra lại mã đơn (
                         <span className="font-mono">BOP-XXXXXX</span>) và số
                         điện thoại giúp tụi mình nhé.
@@ -319,10 +331,13 @@ export default function OrderLookupPanel({
                                                 {inst.items.map((item, i) => (
                                                     <tr
                                                         key={i}
-                                                        className="border-t border-[#eef2e3]"
+                                                        className="border-t border-soft"
                                                     >
                                                         <td className="px-3 py-2 text-ink">
                                                             {item.name}
+                                                            <TrialTag
+                                                                item={item}
+                                                            />
                                                         </td>
                                                         <td className="px-3 py-2 text-center text-moss">
                                                             ×{item.quantity}
@@ -338,7 +353,7 @@ export default function OrderLookupPanel({
                                                     </tr>
                                                 ))}
                                                 <tr
-                                                    className="border-t border-[#eef2e3]"
+                                                    className="border-t border-soft"
                                                     style={{
                                                         background: '#fbfdf6',
                                                     }}
@@ -367,7 +382,7 @@ export default function OrderLookupPanel({
                                         {SHOW_PAYMENT_STATUS.includes(
                                             inst.status,
                                         ) && (
-                                            <div className="border-t border-[#eef2e3] p-3">
+                                            <div className="border-t border-soft p-3">
                                                 <PaymentStatus
                                                     rentalDue={inst.rental_due}
                                                     depositTotal={
@@ -390,7 +405,7 @@ export default function OrderLookupPanel({
                                             </div>
                                         )}
                                         {inst.payment_qr && (
-                                            <div className="border-t border-[#eef2e3] p-3">
+                                            <div className="border-t border-soft p-3">
                                                 <PaymentQr
                                                     qr={inst.payment_qr}
                                                     title={`Chuyển khoản đợt ${idx + 1}`}
@@ -402,12 +417,12 @@ export default function OrderLookupPanel({
                             })}
                         </div>
                     ) : (
-                        <div className="mb-4 overflow-hidden rounded-[10px] border border-[#eef2e3]">
+                        <div className="mb-4 overflow-hidden rounded-[10px] border border-soft">
                             <table className="w-full text-[13px]">
                                 <thead>
                                     <tr
                                         style={{ background: '#f8faf4' }}
-                                        className="border-b border-[#eef2e3]"
+                                        className="border-b border-soft"
                                     >
                                         <th className="px-3 py-2 text-left font-semibold text-moss">
                                             Thiết bị
@@ -427,10 +442,11 @@ export default function OrderLookupPanel({
                                     {order.items.map((item, i) => (
                                         <tr
                                             key={i}
-                                            className="border-t border-[#eef2e3]"
+                                            className="border-t border-soft"
                                         >
                                             <td className="px-3 py-2 text-ink">
                                                 {item.name}
+                                                <TrialTag item={item} />
                                             </td>
                                             <td className="px-3 py-2 text-center text-moss">
                                                 {item.quantity}
@@ -458,13 +474,15 @@ export default function OrderLookupPanel({
 
                     {/* Timeline */}
                     <div className="border-t border-cardBorder pt-4">
-                        <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.05em] text-[#8a967a]">
+                        <div className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.05em] text-muted">
                             Tiến trình đơn hàng
                         </div>
                         {order.timeline.map((tl, i) => {
                             const last = i === order.timeline.length - 1;
                             const dotBg =
-                                tl.state === 'todo' ? '#d6ddc4' : '#557A2B';
+                                tl.state === 'todo'
+                                    ? '#d6ddc4'
+                                    : 'rgb(var(--c-grass))';
                             const glow =
                                 tl.state === 'current'
                                     ? '0 0 0 4px rgba(85,122,43,.18)'
@@ -489,8 +507,8 @@ export default function OrderLookupPanel({
                                                     minHeight: 22,
                                                     background:
                                                         tl.state === 'done'
-                                                            ? '#557A2B'
-                                                            : '#e3e8d6',
+                                                            ? 'rgb(var(--c-grass))'
+                                                            : 'rgb(var(--c-card-border))',
                                                 }}
                                             />
                                         )}
@@ -505,13 +523,13 @@ export default function OrderLookupPanel({
                                                         : 600,
                                                 color:
                                                     tl.state === 'todo'
-                                                        ? '#a3ad92'
-                                                        : '#18230F',
+                                                        ? 'rgb(var(--c-muted2))'
+                                                        : 'rgb(var(--c-ink))',
                                             }}
                                         >
                                             {tl.title}
                                         </div>
-                                        <div className="text-[12px] text-[#a3ad92]">
+                                        <div className="text-[12px] text-muted2">
                                             {tl.note}
                                         </div>
                                     </div>
@@ -529,12 +547,14 @@ function Box({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
     return (
         <div
             className="rounded-[10px] px-3.5 py-2.5"
-            style={{ background: '#f1f4ea' }}
+            style={{ background: 'rgb(var(--c-soft2))' }}
         >
-            <div className="text-[11px] text-[#8a967a]">{k}</div>
+            <div className="text-[11px] text-muted">{k}</div>
             <div
                 className="font-mono font-bold"
-                style={{ color: accent ? '#557A2B' : '#18230F' }}
+                style={{
+                    color: accent ? 'rgb(var(--c-grass))' : 'rgb(var(--c-ink))',
+                }}
             >
                 {v}
             </div>
