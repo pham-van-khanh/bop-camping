@@ -5,6 +5,11 @@ Tài liệu bàn giao cho Claude Code. Mọi quyết định thiết kế ở đ
 - `design/index.html`: bản demo trang chủ theo mùa (mở bằng trình duyệt là chạy). **Đây là nguồn chuẩn về giao diện.** Khi tài liệu này và bản demo khác nhau, theo bản demo.
 - `design/js/scenes.js`: bộ vẽ 4 cảnh nền banner bằng SVG. Mỗi mùa chỉ được dựng khi cần.
 
+> **Cập nhật 12/2026 — trang chủ của 4 mùa nay theo thiết kế Home V2 ([docs/home-v2](../home-v2/README.md)).**
+> Ở trang chủ, ảnh theo mùa thay cho cảnh SVG và hạt rơi (mục 4), màu và font theo Home V2 thay cho mục 2 và 3;
+> header theo Home V2 ở mọi trang khách khi đang ở một mùa. Phần còn lại của tài liệu này vẫn áp dụng: bảng màu và
+> font mùa cho các trang khách khác, khối "Gợi ý mùa này", trang admin "Thiết kế", cách chọn mùa.
+
 ---
 
 ## 0. Nguyên tắc bắt buộc

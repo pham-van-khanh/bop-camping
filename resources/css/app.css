@@ -31,11 +31,9 @@
         --c-edge: 194 220 236;
         --page-bg: linear-gradient(180deg, #a9d8f0 0%, #c6e6f3 14%, #dceff3 34%, #e7f1ec 60%, #eef4e7 100%);
         --page-color: #eef4e7;
-        --page-top: #a9d8f0;
         --header-bg: rgba(221, 239, 250, 0.78);
         --header-menu-bg: rgba(228, 243, 251, 0.97);
         --footer-bg: rgba(214, 236, 247, 0.55);
-        --season-stripe: none;
         --cta-bg: linear-gradient(120deg, #2c3d22, #3f5a2a 60%, #557a2b);
         --cta-text: #d6e4bd;
         --shadow-card-hover: 0 20px 40px -22px rgba(44, 61, 34, 0.5);
@@ -46,7 +44,9 @@
         --font-accent-style: normal;
         --font-accent-weight: 800;
         --display-weight: 800;
-        --display-tracking: -0.025em;
+        /* Khung nội dung trang chủ + header + footer (max-w-wrap, px-gutter). */
+        --wrap: 1400px;
+        --gutter: 20px;
     }
 
     /* Nền toàn trang: bầu trời → cỏ, cố định theo viewport (RULES mục 1) */
@@ -55,9 +55,7 @@
         background-attachment: fixed;
         background-color: var(--page-color);
     }
-    /* 4 mùa (bản demo): nền trang cuộn theo nội dung, không cố định theo viewport —
-       trang chủ trải nền mùa ngay dưới banner (.season-below) để nối liền đường cong
-       đáy banner (--page-top). */
+    /* 4 mùa (bản demo): nền trang cuộn theo nội dung, không cố định theo viewport. */
     html[data-season] {
         background-attachment: scroll;
     }
@@ -236,94 +234,4 @@ html.season-fading div {
         color 0.6s ease,
         border-color 0.6s ease,
         box-shadow 0.6s ease !important;
-}
-
-/* Dải trang trí trên đỉnh header — mỗi mùa một dải màu, chạy chậm */
-.season-stripe {
-    background: var(--season-stripe);
-    background-size: 200% 100%;
-    animation: season-stripe 14s linear infinite;
-}
-@keyframes season-stripe {
-    to { background-position: 200% 0; }
-}
-
-/* Chuyển động cảnh hero (seasons/scenes.js → SeasonArt) và hạt (SeasonParticles) */
-@keyframes season-drift {
-    from { transform: translateX(-40px); }
-    to   { transform: translateX(40px); }
-}
-@keyframes season-sway {
-    from { transform: rotate(-2.5deg); }
-    to   { transform: rotate(2.5deg); }
-}
-@keyframes season-wave {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-200px); }
-}
-@keyframes season-spin {
-    to { transform: rotate(360deg); }
-}
-@keyframes season-twinkle {
-    from { opacity: 0.15; transform: scale(0.7); }
-    to   { opacity: 1; transform: scale(1.15); }
-}
-@keyframes season-glow {
-    from { opacity: 0.7; }
-    to   { opacity: 1; }
-}
-@keyframes season-flicker {
-    0%   { transform: scale(1, 1); opacity: 0.92; }
-    100% { transform: scale(0.9, 1.12) translateY(-2px); opacity: 1; }
-}
-@keyframes season-fog {
-    from { transform: translateX(-60px); }
-    to   { transform: translateX(60px); }
-}
-@keyframes season-fly {
-    from { transform: translateX(-900px); }
-    to   { transform: translateX(1300px); }
-}
-@keyframes season-fall {
-    0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-    50%  { transform: translate3d(var(--dx, 0px), 340px, 0) rotate(calc(var(--rot, 180deg) / 2)); }
-    100% { transform: translate3d(0, 720px, 0) rotate(var(--rot, 360deg)); }
-}
-
-/* Banner mùa ra khỏi màn hình → dừng mọi chuyển động (IntersectionObserver gắn .off). */
-.season-hero.off .season-scene *,
-.season-hero.off .season-particles span {
-    animation-play-state: paused !important;
-}
-/* Admin "Thiết kế" tắt hiệu ứng (.still) / tắt trên điện thoại (.still-m): cảnh đứng yên,
-   không có hạt rơi. */
-.season-hero.still .season-scene * {
-    animation: none !important;
-}
-.season-hero.still .season-particles {
-    display: none;
-}
-@media (max-width: 640px) {
-    .season-hero.still-m .season-scene * {
-        animation: none !important;
-    }
-    .season-hero.still-m .season-particles {
-        display: none;
-    }
-}
-/* Màn hẹp: chữ nằm trên cảnh → lớp phủ dọc của mùa (bản demo, ≤600px). */
-@media (max-width: 600px) {
-    .season-hero .season-scrim {
-        background-image: var(--scrim-m) !important;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .season-scene *,
-    .season-stripe {
-        animation: none !important;
-    }
-    .season-particles {
-        display: none;
-    }
 }

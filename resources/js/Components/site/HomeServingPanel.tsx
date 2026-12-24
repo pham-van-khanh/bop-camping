@@ -19,40 +19,27 @@ export type SuggestedSpot = {
 };
 
 /**
- * Panel hero phải: Đang phục vụ tại + Điểm cắm trại gợi ý + nút mở cẩm nang.
- *
- * `solid` (banner 4 mùa): nền tối đặc như `.panel` của bản demo, KHÔNG backdrop-filter —
- * làm mờ phía sau một cảnh đang chuyển động thì trình duyệt phải vẽ lại liên tục
- * (SPEC giao diện theo mùa). Banner ảnh "Mặc định" giữ kiểu kính mờ của production.
+ * Panel hero phải của giao diện "Mặc định": Đang phục vụ tại + Điểm cắm trại gợi ý + nút mở
+ * cẩm nang. 4 mùa hiện cùng nội dung này ở HomeServingCards.
  */
 export default function HomeServingPanel({
     locations,
     suggested,
     onOpenGuide,
-    solid = false,
 }: {
     locations: ServiceLocation[];
     suggested: SuggestedSpot[];
     onOpenGuide: () => void;
-    solid?: boolean;
 }) {
     return (
         <div
             className="rounded-[20px] p-5"
-            style={
-                solid
-                    ? {
-                          background: 'rgba(16,20,14,.74)',
-                          border: '1px solid rgba(255,255,255,.14)',
-                          boxShadow: '0 24px 50px -24px rgba(0,0,0,.6)',
-                      }
-                    : {
-                          background: 'rgba(18,28,10,.5)',
-                          border: '1px solid rgba(207,224,168,.25)',
-                          backdropFilter: 'blur(12px)',
-                          boxShadow: '0 24px 60px -24px rgba(0,0,0,.6)',
-                      }
-            }
+            style={{
+                background: 'rgba(18,28,10,.5)',
+                border: '1px solid rgba(207,224,168,.25)',
+                backdropFilter: 'blur(12px)',
+                boxShadow: '0 24px 60px -24px rgba(0,0,0,.6)',
+            }}
         >
             {/* Đang phục vụ tại */}
             <div className="mb-2 flex items-center gap-2 font-mono text-[11.5px] tracking-[0.12em] text-[#bfe06a]">

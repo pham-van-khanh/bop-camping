@@ -41,7 +41,7 @@ export default function Footer() {
             style={{ background: 'var(--footer-bg)' }}
         >
             <div
-                className="mx-auto grid max-w-[1400px] gap-7 px-5 pb-[30px] pt-10"
+                className="mx-auto grid max-w-wrap gap-7 px-gutter pb-[30px] pt-10"
                 style={{
                     gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
                 }}
@@ -225,7 +225,7 @@ export default function Footer() {
                     </div>
                 </div>
             </div>
-            <div className="mx-auto max-w-[1400px] border-t border-[#eef0e6] px-5 pb-[30px] pt-3.5 font-mono text-[12px] text-muted2">
+            <div className="mx-auto max-w-wrap border-t border-[#eef0e6] px-gutter pb-[30px] pt-3.5 font-mono text-[12px] text-muted2">
                 © 2026 BỐP CAMPING · Thuê đồ, đi liền.
             </div>
         </footer>

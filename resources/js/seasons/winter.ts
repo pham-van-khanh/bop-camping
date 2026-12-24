@@ -34,11 +34,7 @@ export const winter: SeasonTheme = {
     surfaces: {
         page: 'linear-gradient(180deg,#e7dbcf 0%,#f1e8de 22%,#f8f2ea 55%,#f2e6d8 100%)',
         pageColor: '#f5ede3',
-        pageTop: '#e7dbcf',
-        header: 'rgba(252,246,238,.86)',
-        headerMenu: 'rgba(252,246,238,.97)',
         footer: 'rgba(43,29,23,.06)',
-        stripe: 'linear-gradient(90deg,#7e2f1e,#c2621b,#f2a65a,#ffd58a,#c2621b,#7e2f1e)',
         ctaBg: 'radial-gradient(120% 140% at 85% 0%,#7e2f1e 0%,#4a2a1e 45%,#2B1D17 100%)',
         ctaText: '#f2dcc6',
         cardHoverShadow:
@@ -46,31 +42,9 @@ export const winter: SeasonTheme = {
         selection: '#f6d2a8',
         selectionText: '#241812',
     },
-    heading: {
-        weight: 800,
-        tracking: 'normal',
-    },
-    hero: {
-        eyebrow: 'Mùa đông · cozy camping',
-        titleLead: 'Ngoài trời se lạnh,',
-        titleAccent: 'trong lều vẫn ấm.',
-        subtitle:
-            'Túi ngủ dày, đèn vàng ấm, bếp nhỏ đun nước pha trà bên lửa trại. Quây quần bên nhau giữa rừng thông mùa đông, tụi mình lo phần đồ.',
-        ctaPrimary: 'Xem đồ giữ ấm',
-        ctaHref: '/thiet-bi',
-        tone: 'light',
-        scrim: 'linear-gradient(90deg,rgba(14,10,22,.7) 0%,rgba(14,10,22,.4) 40%,rgba(14,10,22,0) 68%),linear-gradient(180deg,rgba(14,10,22,0) 62%,rgba(14,10,22,.5) 100%)',
-        scrimMobile:
-            'linear-gradient(180deg,rgba(14,10,22,.6) 0%,rgba(14,10,22,.35) 55%,rgba(14,10,22,.1) 80%)',
-        accentColor: '#FFC979',
-        glass: 'rgba(255,228,190,.12)',
-        glassBorder: 'rgba(255,214,160,.45)',
-    },
-    particles: {
-        kind: 'snow',
-        count: 46,
-        colors: ['#ffffff', '#f3ecff', '#fff6ea'],
-    },
+    heading: { weight: 800 },
+    // Ảnh: biển mây ban đêm, có bếp lửa.
+    hero: { focusX: 90, veil: 1 },
     picks: {
         title: 'Giữ ấm cho những đêm quây quần',
         intro: 'Đêm đông ngoài trời cần túi ngủ dày, đèn ánh vàng và một bếp nhỏ để luôn có nước nóng.',

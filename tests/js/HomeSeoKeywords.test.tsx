@@ -60,7 +60,7 @@ describe('h1 trang chủ chứa từ khoá', () => {
             <SeasonProvider
                 config={cfg({ active: season, banner_text: bannerText })}
             >
-                <SeasonalHero onPickDates={() => undefined} />
+                <SeasonalHero locations={[]} servedAreas="Hà Nội" />
             </SeasonProvider>,
         );
         expectSingleKeywordH1();

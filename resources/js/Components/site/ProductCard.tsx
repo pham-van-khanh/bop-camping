@@ -91,7 +91,7 @@ export default function ProductCard({
                         />
                     )}
                     <div
-                        className="absolute inset-0"
+                        className="absolute inset-0 outdoor:hidden"
                         style={{
                             background:
                                 'radial-gradient(120px 90px at 78% 22%, rgba(255,255,255,.35), transparent 60%)',

@@ -34,42 +34,16 @@ export const autumn: SeasonTheme = {
     surfaces: {
         page: 'linear-gradient(180deg,#f4d2a6 0%,#f6e2c6 20%,#f7eedf 52%,#f1e7d5 100%)',
         pageColor: '#f4ead9',
-        pageTop: '#f4d2a6',
-        header: 'rgba(251,243,230,.85)',
-        headerMenu: 'rgba(251,243,230,.97)',
         footer: 'rgba(236,220,193,.7)',
-        stripe: 'linear-gradient(90deg,#7a3a14,#c4651f,#e3a13a,#5e7a2e,#7a3a14)',
         ctaBg: 'linear-gradient(120deg,#3A2817,#6b3a19 55%,#A84A17)',
         ctaText: '#f5dcbc',
         cardHoverShadow: '0 22px 40px -20px rgba(122,58,20,.5)',
         selection: '#f3d39a',
         selectionText: '#2a1d10',
     },
-    heading: {
-        weight: 800,
-        tracking: 'normal',
-    },
-    hero: {
-        eyebrow: 'Mùa thu · trekking rừng núi',
-        titleLead: 'Lên núi, vào rừng,',
-        titleAccent: 'chạm vào mùa thu.',
-        subtitle:
-            'Sương sớm trên đỉnh đồi, lá vàng dưới chân, lều dựng giữa rừng thông. Đồ trekking bền chắc cho những cung đường dài, thuê theo ngày, hoàn cọc khi trả.',
-        ctaPrimary: 'Xem đồ trekking',
-        ctaHref: '/thiet-bi',
-        tone: 'light',
-        scrim: 'linear-gradient(90deg,rgba(42,22,8,.72) 0%,rgba(42,22,8,.42) 40%,rgba(42,22,8,0) 68%),linear-gradient(180deg,rgba(42,22,8,0) 60%,rgba(42,22,8,.45) 100%)',
-        scrimMobile:
-            'linear-gradient(180deg,rgba(42,22,8,.6) 0%,rgba(42,22,8,.35) 55%,rgba(42,22,8,.1) 80%)',
-        accentColor: '#FFC069',
-        glass: 'rgba(255,240,220,.14)',
-        glassBorder: 'rgba(255,224,180,.5)',
-    },
-    particles: {
-        kind: 'leaf',
-        count: 16,
-        colors: ['#c4651f', '#e3a13a', '#a84a17', '#d9822b', '#8a3d1c'],
-    },
+    heading: { weight: 800 },
+    // Ảnh: hồ trong rừng thông lúc hoàng hôn, có bếp lửa.
+    hero: { focusX: 90, veil: 1 },
     picks: {
         title: 'Đồ trekking cho cung đường rừng núi',
         intro: 'Đêm trên núi se lạnh, ngày đi bộ dài: balo tốt, túi ngủ đủ ấm và đèn đội đầu là ba món không thể thiếu.',

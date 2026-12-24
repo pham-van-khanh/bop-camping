@@ -19,7 +19,7 @@ export default function HomeCategoryLinks({
     return (
         <section
             aria-labelledby="home-categories-title"
-            className="mx-auto max-w-[1400px] px-5 pb-2 pt-10"
+            className="mx-auto max-w-wrap px-gutter pb-2 pt-10"
         >
             <div className="mb-2 font-mono text-[12px] tracking-[0.1em] text-campfire">
                 CHỌN THEO NHU CẦU
@@ -27,7 +27,7 @@ export default function HomeCategoryLinks({
             <h2
                 id="home-categories-title"
                 className="mb-3 font-extrabold tracking-tight text-ink"
-                style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                style={{ fontSize: 'var(--h2-size, clamp(24px,3vw,32px))' }}
             >
                 Thuê theo danh mục
             </h2>

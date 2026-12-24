@@ -37,6 +37,9 @@ export const ddmm = (s: string) => {
     return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 };
 
+/** dd/mm/yyyy */
+export const ddmmyyyy = (s: string) => `${ddmm(s)}/${fromISO(s).getFullYear()}`;
+
 /** Số ngày thuê (bao gồm cả ngày nhận và trả) */
 export const dayCount = (startISO: string, endISO: string) => {
     const a = fromISO(startISO).getTime();

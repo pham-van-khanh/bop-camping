@@ -182,12 +182,14 @@ class SeasonThemeService
      * `?preview_season=<id>` — admin "Xem trước" mở trang chủ ở tab mới. Chỉ có tác dụng
      * khi người xem là admin (khách thường gõ tham số này thì bị bỏ qua), không lưu gì.
      * Xem được cả giao diện đang tắt — để thử trước khi bật.
+     * Máy dev (APP_ENV=local): không cần đăng nhập, để duyệt nhanh cả 4 mùa.
      */
     public function previewFor(Request $request): ?string
     {
         $id = $request->query('preview_season');
 
-        return is_string($id) && in_array($id, self::THEMES, true) && $request->user()?->is_admin
+        return is_string($id) && in_array($id, self::THEMES, true)
+            && (app()->isLocal() || $request->user()?->is_admin)
             ? $id
             : null;
     }
@@ -250,6 +252,8 @@ class SeasonThemeService
             'motion' => $s['motion'],
             'show_picks' => $s['show_picks'],
             'fonts' => $fonts,
+            // Trang chủ 4 mùa dùng font riêng của thiết kế, cùng một font cho mọi mùa.
+            'home_font' => $fonts === [] ? null : $this->fontPayload(config('theme_fonts.home')),
         ];
     }
 }

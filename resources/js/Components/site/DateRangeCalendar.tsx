@@ -5,6 +5,9 @@ import { useState, type CSSProperties } from 'react';
 
 const DOWS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
+/** Nền các ngày nằm trong khoảng; trang chủ 4 mùa đổi theo bảng màu outdoor.css. */
+const RANGE_BG = 'var(--range-bg, #dbe6c4)';
+
 function weeksOf(year: number, month: number) {
     const lead = (new Date(year, month, 1).getDay() + 6) % 7; // bắt đầu từ Thứ 2
     const days = new Date(year, month + 1, 0).getDate();
@@ -184,7 +187,7 @@ export default function DateRangeCalendar({
                                         };
                                     else if (inRange)
                                         style = {
-                                            background: '#dbe6c4',
+                                            background: RANGE_BG,
                                             color: 'rgb(var(--c-deep))',
                                         };
                                     return (
@@ -219,7 +222,7 @@ export default function DateRangeCalendar({
                     <span className="inline-flex items-center gap-1.5">
                         <span
                             className="h-[11px] w-[11px] rounded-[4px]"
-                            style={{ background: '#dbe6c4' }}
+                            style={{ background: RANGE_BG }}
                         />
                         Trong khoảng
                     </span>

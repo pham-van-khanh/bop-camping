@@ -36,16 +36,19 @@ export type ComboCardData = {
 export default function ComboCard({
     c,
     index = 0,
+    eager = false,
 }: {
     c: ComboCardData;
     index?: number;
+    /** Thẻ nằm ở màn hình đầu → hiện ngay, không chờ hiệu ứng cuộn tới. */
+    eager?: boolean;
 }) {
     const soldOut = c.available === 0;
 
     return (
         <motion.div
             data-butterfly-perch
-            initial={{ opacity: 0, y: 18 }}
+            initial={eager ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{
@@ -85,7 +88,7 @@ export default function ComboCard({
                         />
                     )}
                     <div
-                        className="absolute inset-0"
+                        className="absolute inset-0 outdoor:hidden"
                         style={{
                             background:
                                 'radial-gradient(120px 90px at 78% 22%, rgba(255,255,255,.3), transparent 60%)',
@@ -94,7 +97,7 @@ export default function ComboCard({
 
                     {/* Badge tiết kiệm — điểm bán chính của combo (US-05) */}
                     {c.savings_amount > 0 && (
-                        <span className="absolute left-3 top-3 rounded-pill bg-campfire px-2.5 py-1 font-mono text-[11px] font-bold text-white">
+                        <span className="absolute left-3 top-3 rounded-pill bg-campfire px-2.5 py-1 font-mono text-[11px] font-bold text-white outdoor:left-3.5 outdoor:top-3.5 outdoor:bg-[#fff5dc] outdoor:px-[11px] outdoor:py-[5px] outdoor:font-sans outdoor:text-[12.5px] outdoor:text-campfire">
                             Tiết kiệm {c.savings_percent}%
                         </span>
                     )}
@@ -128,13 +131,7 @@ export default function ComboCard({
                         </p>
                     )}
                     {c.suitable_for && (
-                        <span
-                            className="mt-1.5 self-start rounded-pill px-2.5 py-1 text-[11.5px] font-semibold"
-                            style={{
-                                background: '#e7eed5',
-                                color: 'rgb(var(--c-deep))',
-                            }}
-                        >
+                        <span className="mt-1.5 self-start rounded-pill bg-[#e7eed5] px-2.5 py-1 text-[11.5px] font-semibold text-deep outdoor:bg-soft">
                             Hợp cho {c.suitable_for} người
                         </span>
                     )}

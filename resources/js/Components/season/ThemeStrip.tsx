@@ -3,19 +3,18 @@ import { useSeason } from '@/seasons/SeasonProvider';
 import { MouseEvent } from 'react';
 
 /**
- * Dải chọn giao diện ở đáy banner trang chủ — bố cục `.tabs` của bản demo
- * (docs/seasonal-theme/design/index.html): mỗi ô là chấm cảnh tròn + tên + dòng mô tả,
- * ô đang chọn nền thẻ trắng. Màn ≤600px chỉ còn chấm tròn.
+ * Danh sách giao diện cho khách chọn, nằm trên ảnh đầu trang chủ — bố cục `.tabs` của bản
+ * demo (docs/seasonal-theme/design/index.html): mỗi ô là chấm cảnh tròn + tên + dòng mô tả,
+ * ô đang chọn nền thẻ trắng.
  *
  * Chỉ liệt kê giao diện admin đang bật; không render gì khi admin không cho khách đổi.
- * Dùng chung cho banner 4 mùa (SeasonalHero) và banner ảnh "Mặc định" (DefaultHero).
  *
- * `tone`: 'light' = nằm trên nền tối (chữ trắng) · 'dark' = nằm trên nền sáng.
+ * Mặc định là dải ngang ở đáy banner ảnh "Mặc định" (DefaultHero), màn ≤600px chỉ còn chấm
+ * tròn. `column` = xếp dọc, luôn đủ chữ — trong menu của ảnh đầu trang 4 mùa (HeroThemeMenu).
  */
-export default function ThemeStrip({ tone }: { tone: 'light' | 'dark' }) {
+export default function ThemeStrip({ column = false }: { column?: boolean }) {
     const { active, config, setChoice } = useSeason();
     if (!config.allow_guest_switch) return null;
-    const light = tone === 'light';
 
     const pick = (id: ThemeId) => (e: MouseEvent<HTMLButtonElement>) => {
         const r = e.currentTarget.getBoundingClientRect();
@@ -32,27 +31,17 @@ export default function ThemeStrip({ tone }: { tone: 'light' | 'dark' }) {
         <div
             role="radiogroup"
             aria-label="Đổi giao diện"
-            className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[18px] p-1.5"
+            className={`inline-flex max-w-full gap-1 rounded-[18px] p-1.5 ${column ? 'flex-col' : 'overflow-x-auto'}`}
             style={{
-                background: light
-                    ? 'rgba(12,10,16,.58)'
-                    : 'rgba(255,255,255,.8)',
-                border: `1px solid ${light ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.85)'}`,
+                background: column
+                    ? 'rgba(12,10,16,.86)'
+                    : 'rgba(12,10,16,.58)',
+                border: '1px solid rgba(255,255,255,.22)',
             }}
         >
             {config.enabled_themes.map((id) => {
                 const meta = themeMeta(id);
                 const on = id === active;
-                const nameColor = on
-                    ? 'rgb(var(--c-ink))'
-                    : light
-                      ? '#fff'
-                      : 'rgb(var(--c-ink))';
-                const tagColor = on
-                    ? 'rgb(var(--c-muted))'
-                    : light
-                      ? 'rgba(255,255,255,.72)'
-                      : 'rgb(var(--c-moss))';
                 return (
                     <button
                         key={id}
@@ -61,7 +50,7 @@ export default function ThemeStrip({ tone }: { tone: 'light' | 'dark' }) {
                         aria-checked={on}
                         aria-label={meta.name}
                         onClick={pick(id)}
-                        className="flex min-h-[46px] flex-none items-center gap-[9px] rounded-[13px] p-[7px] text-left min-[601px]:pr-3.5"
+                        className={`flex min-h-[46px] flex-none items-center gap-[9px] rounded-[13px] p-[7px] text-left ${column ? 'pr-3.5' : 'min-[601px]:pr-3.5'}`}
                         style={
                             on
                                 ? {
@@ -81,16 +70,26 @@ export default function ThemeStrip({ tone }: { tone: 'light' | 'dark' }) {
                                     'inset 0 0 0 2px rgba(255,255,255,.7)',
                             }}
                         />
-                        <span className="hidden min-[601px]:block">
+                        <span
+                            className={
+                                column ? 'block' : 'hidden min-[601px]:block'
+                            }
+                        >
                             <b
-                                className="block text-[14px]"
-                                style={{ color: nameColor }}
+                                className="block whitespace-nowrap text-[14px]"
+                                style={{
+                                    color: on ? 'rgb(var(--c-ink))' : '#fff',
+                                }}
                             >
                                 {meta.name}
                             </b>
                             <small
-                                className="block text-[12px]"
-                                style={{ color: tagColor }}
+                                className="block whitespace-nowrap text-[12px]"
+                                style={{
+                                    color: on
+                                        ? 'rgb(var(--c-muted))'
+                                        : 'rgba(255,255,255,.72)',
+                                }}
                             >
                                 {meta.tagline}
                             </small>
