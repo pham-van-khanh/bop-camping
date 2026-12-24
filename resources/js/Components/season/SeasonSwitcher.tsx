@@ -1,8 +1,9 @@
 import SeasonIcon from '@/Components/season/SeasonIcon';
+import { useDismiss } from '@/lib/useDismiss';
 import { themeMeta, type ThemeId } from '@/seasons';
 import { useSeason } from '@/seasons/SeasonProvider';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MouseEvent, useEffect, useRef, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
 
 /**
  * Nút đổi giao diện nổi ở góc TRÁI-dưới (góc phải đã có Zalo + Góp ý), trên mọi trang
@@ -15,20 +16,7 @@ export default function SeasonSwitcher() {
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        if (!open) return;
-        const onDown = (e: PointerEvent) => {
-            if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-        };
-        const onKey = (e: KeyboardEvent) =>
-            e.key === 'Escape' && setOpen(false);
-        document.addEventListener('pointerdown', onDown);
-        window.addEventListener('keydown', onKey);
-        return () => {
-            document.removeEventListener('pointerdown', onDown);
-            window.removeEventListener('keydown', onKey);
-        };
-    }, [open]);
+    useDismiss(open, rootRef, () => setOpen(false));
 
     const pick =
         (next: ThemeId | null) => (e: MouseEvent<HTMLButtonElement>) => {

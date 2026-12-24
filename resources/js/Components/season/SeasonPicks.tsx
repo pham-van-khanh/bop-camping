@@ -14,13 +14,16 @@ export default function SeasonPicks() {
 
     return (
         <section
-            className="mx-auto max-w-[1400px] px-5 pt-12"
+            className="mx-auto max-w-wrap px-gutter pt-12"
             aria-labelledby="season-picks-title"
         >
             <h2
                 id="season-picks-title"
                 className="season-display mb-1.5 text-ink"
-                style={{ fontSize: 'clamp(26px,3vw,34px)', lineHeight: 1.12 }}
+                style={{
+                    fontSize: 'var(--h2-size, clamp(26px,3vw,34px))',
+                    lineHeight: 1.12,
+                }}
             >
                 Gợi ý mùa này
             </h2>

@@ -41,6 +41,8 @@ export interface ThemeConfig {
     motion: { enabled: boolean; mobile: boolean };
     show_picks: boolean;
     fonts: Partial<Record<SeasonId, ThemeFont>>;
+    /** Font trang chủ của 4 mùa (config/theme_fonts.php → home); null = chỉ có "Mặc định". */
+    home_font: ThemeFont | null;
 }
 
 /**
@@ -92,17 +94,9 @@ export interface SeasonSurfaces {
     page: string;
     /** Màu nền dự phòng của trang (cuộn quá đà trên iOS...). */
     pageColor: string;
-    /** Màu đầu dải nền trang — tô đường cong đáy banner để nối liền với phần dưới. */
-    pageTop: string;
-    /** Nền header (kính mờ — nên có alpha). */
-    header: string;
-    /** Nền menu mobile đổ xuống. */
-    headerMenu: string;
     /** Nền footer. */
     footer: string;
-    /** Dải trang trí 3px trên đỉnh header. */
-    stripe: string;
-    /** Nền khối CTA cuối trang chủ. */
+    /** Nền khối nhấn. */
     ctaBg: string;
     /** Chữ phụ trong khối CTA. */
     ctaText: string;
@@ -120,37 +114,17 @@ export interface SeasonSurfaces {
 export interface SeasonHeading {
     /** Độ đậm tiêu đề. */
     weight: number;
-    /** letter-spacing tiêu đề hero. */
-    tracking: string;
 }
 
-export interface SeasonHeroCopy {
-    eyebrow: string;
-    titleLead: string;
-    titleAccent: string;
-    subtitle: string;
-    ctaPrimary: string;
-    ctaHref: string;
-    /** Tông chữ trên cảnh: 'dark' = chữ đậm trên nền sáng, 'light' = chữ trắng trên nền tối. */
-    tone: 'light' | 'dark';
-    /** Lớp phủ giúp chữ đọc được (CSS background). */
-    scrim: string;
-    /** Lớp phủ trên màn hẹp (≤600px): chữ nằm trên cảnh nên phủ từ trên xuống. */
-    scrimMobile: string;
-    /** Màu của dòng chữ nhấn. */
-    accentColor: string;
-    /** Nền nút CTA phụ (chọn ngày). */
-    glass: string;
-    glassBorder: string;
-}
-
-export type ParticleKind = 'petal' | 'sparkle' | 'leaf' | 'snow';
-
-export interface SeasonParticles {
-    kind: ParticleKind;
-    /** Số hạt trên desktop (mobile tự giảm một nửa). */
-    count: number;
-    colors: string[];
+/**
+ * Ảnh đầu trang chủ của mùa (Home V2 — docs/home-v2/README.md). Ảnh nằm theo quy ước tên ở
+ * public/images/hero (xem heroPhoto trong index.ts); hiệu ứng ở Components/season/heroEffects.ts.
+ */
+export interface SeasonHero {
+    /** Căn ngang ảnh (%) khi khung hẹp hơn 3:1 — giữ lều và đồ trại trong khung. */
+    focusX: number;
+    /** Độ đậm lớp phủ sau chữ: 1 = chuẩn, ảnh sáng thì cao hơn (outdoor.css nhân vào). */
+    veil: number;
 }
 
 /** Icon nét mảnh của khối "Gợi ý mùa này" (bộ IC trong bản demo). */
@@ -189,8 +163,7 @@ export interface SeasonTheme {
     palette: SeasonPalette;
     surfaces: SeasonSurfaces;
     heading: SeasonHeading;
-    hero: SeasonHeroCopy;
-    particles: SeasonParticles;
+    hero: SeasonHero;
     picks: SeasonPicks;
     cta: { title: string; text: string; button: string };
 }

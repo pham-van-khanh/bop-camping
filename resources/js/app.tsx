@@ -1,6 +1,8 @@
 import '../css/app.css';
 // Biến CSS của 4 mùa (sinh từ resources/js/seasons — npm run seasons:css).
 import '../css/seasons.generated.css';
+// Trang chủ 4 mùa "Outdoor Premium" — phải nạp SAU để đè lên màu của mùa.
+import '../css/outdoor.css';
 import './bootstrap';
 
 import { initAnalytics } from '@/lib/analytics';

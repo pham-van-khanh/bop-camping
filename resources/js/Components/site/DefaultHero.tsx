@@ -36,11 +36,7 @@ export default function DefaultHero({
         <HeroSlideshow
             slides={slides}
             aside={aside}
-            controlsTop={
-                config.allow_guest_switch ? (
-                    <ThemeStrip tone="light" />
-                ) : undefined
-            }
+            controlsTop={config.allow_guest_switch ? <ThemeStrip /> : undefined}
         >
             <motion.div
                 initial={{ opacity: 0, y: 22 }}

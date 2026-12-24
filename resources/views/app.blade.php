@@ -5,13 +5,19 @@
     // đúng font ngay lần vẽ đầu (SPEC §5.3 bước 5). Giao diện "Mặc định" = không gắn gì.
     $theme = $page['props']['theme'] ?? null;
     $themeSeason = $theme && ($theme['active'] ?? 'default') !== 'default' ? $theme['active'] : null;
-    $themeFont = $themeSeason ? ($theme['fonts'][$themeSeason] ?? null) : null;
+    // Trang chủ của 4 mùa = Home V2 (docs/home-v2/README.md): bảng màu data-look="outdoor"
+    // (resources/css/outdoor.css), font riêng, ảnh đầu trang theo mùa.
+    $isHome = ($page['component'] ?? '') === 'Welcome';
+    $isSeasonHome = $isHome && $themeSeason;
+    $themeFont = $themeSeason
+        ? (($isHome ? ($theme['home_font'] ?? null) : null) ?? $theme['fonts'][$themeSeason] ?? null)
+        : null;
     $themeFontVars = $themeFont
         ? '--font-display:'.$themeFont['display'].';--font-accent:'.$themeFont['accent']
             .';--font-accent-style:'.$themeFont['accent_style'].';--font-accent-weight:'.$themeFont['accent_weight']
         : null;
 @endphp
-<html lang="vi" @if ($themeSeason) data-season="{{ $themeSeason }}" @endif @if ($themeFontVars) style="{{ $themeFontVars }}" @endif>
+<html lang="vi" @if ($themeSeason) data-season="{{ $themeSeason }}" @endif @if ($isSeasonHome) data-look="outdoor" @endif @if ($themeFontVars) style="{{ $themeFontVars }}" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
@@ -50,7 +56,7 @@
         @php
             $isAdminArea = request()->is('admin', 'admin/*');
         @endphp
-        <meta name="theme-color" content="{{ $isAdminArea ? '#ffffff' : '#557A2B' }}">
+        <meta name="theme-color" content="{{ $isAdminArea ? '#ffffff' : ($themeSeason ? '#1F4838' : '#557A2B') }}">
         @if ($isAdminArea)
             <link rel="manifest" href="/admin-manifest.json">
             <meta name="mobile-web-app-capable" content="yes">
@@ -72,8 +78,13 @@
              Href = slide ĐẦU TIÊN thật sự hiện (banner hero admin quản lý), chỉ rơi về
              ảnh mặc định của HeroSlideshow khi chưa có banner (bopcamping-b4c3). Trước
              đây ghi cứng .webp trong khi banner seed là .jpg → tải 2 ảnh, preload phí. --}}
-        {{-- Slideshow chỉ có ở giao diện "Mặc định" — 4 mùa dùng cảnh SVG, preload ảnh là phí. --}}
-        @if (($page['component'] ?? '') === 'Welcome' && ! $themeSeason)
+        {{-- Slideshow chỉ có ở giao diện "Mặc định". 4 mùa có MỘT ảnh đầu trang theo mùa
+             (SeasonalHero); `media` phải khớp HERO_PHONE_MEDIA trong resources/js/seasons/index.ts
+             — lệch là tải cả hai bản. --}}
+        @if ($isSeasonHome)
+            <link rel="preload" as="image" type="image/webp" href="/images/hero/{{ $themeSeason }}-mobile.webp" media="(max-width: 639.98px)" fetchpriority="high">
+            <link rel="preload" as="image" type="image/webp" href="/images/hero/{{ $themeSeason }}.webp" media="(min-width: 640px)" fetchpriority="high">
+        @elseif ($isHome)
             <link rel="preload" as="image" href="{{ data_get($page, 'props.hero_banners.0.src') ?: '/images/album/beach-night-tent.webp' }}" fetchpriority="high">
         @endif
 
@@ -194,7 +205,24 @@
         <!-- Scripts -->
         @routes
         @viteReactRefresh
+        {{-- Trang chủ 4 mùa: ảnh đầu trang là thứ lớn nhất khách chờ thấy (LCP) nên phải về trước.
+             Mặc định gần 20 file JS được nạp trước ngang hàng với ảnh, lại nằm trong header HTTP
+             "Link" nên còn xếp hàng TRƯỚC ảnh — trên 4G chậm ảnh hiện rất muộn (số đo:
+             docs/home-v2/README.md). Ở đây JS hạ xuống ưu tiên thấp; flush() để middleware
+             AddLinkHeadersForPreloadedAssets không gửi header đó nữa. --}}
+        @if ($isSeasonHome)
+            @php
+                \Illuminate\Support\Facades\Vite::usePreloadTagAttributes(
+                    fn ($src, $url) => str_ends_with($url, '.css') ? [] : ['fetchpriority' => 'low'],
+                );
+            @endphp
+        @endif
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
+        @if ($isSeasonHome)
+            @php
+                \Illuminate\Support\Facades\Vite::flush();
+            @endphp
+        @endif
         {{-- SSR (bopcamping-zvrx) — thay cho @inertiaHead. Gọi SSR một lần ở đây rồi đặt
              đúng hai biến mà @inertia bên dưới kiểm, để nó dùng lại kết quả thay vì gọi
              lần nữa. Head do <Head> của React sinh ra BỎ thẻ <title>: title đã in ở đầu

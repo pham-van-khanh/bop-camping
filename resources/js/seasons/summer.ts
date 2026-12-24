@@ -34,42 +34,16 @@ export const summer: SeasonTheme = {
     surfaces: {
         page: 'linear-gradient(180deg,#8fd8ee 0%,#c4ecf6 16%,#e8f8fa 40%,#fbf7ea 74%,#f7edd5 100%)',
         pageColor: '#f4f6ee',
-        pageTop: '#8fd8ee',
-        header: 'rgba(240,251,253,.85)',
-        headerMenu: 'rgba(240,251,253,.97)',
         footer: 'rgba(247,237,213,.75)',
-        stripe: 'linear-gradient(90deg,#0a7aa0,#3cc8d8,#ffd34d,#ff8a5c,#0a7aa0)',
         ctaBg: 'linear-gradient(120deg,#0B3B5C,#0A7AA0 60%,#22a9c4)',
         ctaText: '#d3f3f8',
         cardHoverShadow: '0 22px 40px -20px rgba(10,122,160,.5)',
         selection: '#ffe8a3',
         selectionText: '#0c2231',
     },
-    heading: {
-        weight: 800,
-        tracking: 'normal',
-    },
-    hero: {
-        eyebrow: 'Mùa hè · cắm trại biển',
-        titleLead: 'Nắng, gió, biển xanh,',
-        titleAccent: 'hè này đi đâu cũng được!',
-        subtitle:
-            'Dựng lều sát mép sóng, nướng BBQ lúc hoàng hôn, ngủ dưới trời sao. Đủ đồ cho cả nhóm, thuê theo ngày, trả tiền khi nhận.',
-        ctaPrimary: 'Xem đồ đi biển',
-        ctaHref: '/thiet-bi',
-        tone: 'dark',
-        scrim: 'linear-gradient(90deg,rgba(240,251,253,.82) 0%,rgba(240,251,253,.5) 40%,rgba(240,251,253,0) 66%)',
-        scrimMobile:
-            'linear-gradient(180deg,rgba(240,251,253,.8) 0%,rgba(240,251,253,.55) 55%,rgba(240,251,253,0) 80%)',
-        accentColor: '#E0602A',
-        glass: 'rgba(255,255,255,.66)',
-        glassBorder: 'rgba(10,122,160,.28)',
-    },
-    particles: {
-        kind: 'sparkle',
-        count: 18,
-        colors: ['#ffffff', '#fff3b0', '#c8f4fa'],
-    },
+    heading: { weight: 800 },
+    // Ảnh: bãi biển nắng — nền sáng nên lớp phủ đậm hơn để chữ trắng vẫn rõ.
+    hero: { focusX: 91, veil: 1.35 },
     picks: {
         title: 'Cắm trại biển, BBQ và trời sao',
         intro: 'Ưu tiên lều thoáng chống nắng, bếp nướng cho buổi tối và đèn trại để chơi tới khuya.',

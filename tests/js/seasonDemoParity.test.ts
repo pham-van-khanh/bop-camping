@@ -4,6 +4,9 @@
  * SPEC: "Khi tài liệu này và bản demo khác nhau, theo bản demo." Test đọc thẳng object `S`
  * trong file demo nên chỉ cần sửa demo (hoặc file mùa) lệch nhau là test đỏ — không có
  * bảng giá trị thứ hai chép tay ở đây.
+ *
+ * KHÔNG so banner, hạt rơi, header và dải màu: từ 12/2026 các phần đó theo thiết kế Home V2
+ * (docs/home-v2/README.md) — kiểm ở SeasonalHero.test.tsx và outdoorTokens.test.ts.
  */
 import { SEASON_ORDER, SEASONS } from '@/seasons';
 import { readFileSync } from 'node:fs';
@@ -17,8 +20,6 @@ type DemoSeason = {
     dot: string;
     p: Record<string, string>;
     s: Record<string, string>;
-    h: Record<string, string>;
-    pt: { kind: string; count: number; colors: string[] };
     pk: { title: string; intro: string; items: [string, string, string][] };
     cta: [string, string, string];
 };
@@ -87,34 +88,13 @@ describe('cấu hình mùa khớp bản demo đã duyệt', () => {
             }
         });
 
-        it('bề mặt: nền trang, header, footer, dải màu, CTA, bóng thẻ', () => {
+        it('bề mặt: nền trang, footer, CTA, bóng thẻ', () => {
             expect(t.surfaces.page).toBe(d.s['page-bg']);
             expect(t.surfaces.pageColor).toBe(d.s.page);
-            expect(t.surfaces.pageTop).toBe(d.s['page-top']);
-            expect(t.surfaces.header).toBe(d.s.header);
             expect(t.surfaces.footer).toBe(d.s.footer);
-            expect(t.surfaces.stripe).toBe(d.s.stripe);
             expect(t.surfaces.ctaBg).toBe(d.s.cta);
             expect(t.surfaces.ctaText).toBe(d.s['cta-t']);
             expect(t.surfaces.cardHoverShadow).toBe(d.s.hover);
-        });
-
-        it('banner: tông chữ, chữ theo mùa, lớp phủ, màu nhấn, kính', () => {
-            expect(t.hero.tone).toBe(d.h.tone);
-            expect(t.hero.eyebrow).toBe(d.h.eyebrow);
-            expect(t.hero.titleLead).toBe(d.h.lead);
-            expect(t.hero.titleAccent).toBe(d.h.acc);
-            expect(t.hero.subtitle).toBe(d.h.sub);
-            expect(t.hero.ctaPrimary).toBe(d.h.cta);
-            expect(t.hero.accentColor).toBe(d.h.accColor);
-            expect(t.hero.glass).toBe(d.h.glass);
-            expect(t.hero.glassBorder).toBe(d.h.glassB);
-            expect(t.hero.scrim).toBe(d.h.scrim);
-            expect(t.hero.scrimMobile).toBe(d.h.scrimM);
-        });
-
-        it('hạt rơi', () => {
-            expect(t.particles).toEqual(d.pt);
         });
 
         it('khối "Gợi ý mùa này"', () => {

@@ -1,5 +1,6 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
+import plugin from 'tailwindcss/plugin';
 
 /** Màu đọc từ CSS variable dạng "R G B" để vẫn dùng được `bg-grass/40`. */
 const tok = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
@@ -47,6 +48,9 @@ export default {
                 skyTop: '#a9d8f0',
                 skyMid: '#dceff3',
             },
+            // Khung nội dung: rộng 1400px như cũ, riêng trang chủ 4 mùa 1200px (outdoor.css).
+            maxWidth: { wrap: 'var(--wrap)' },
+            spacing: { gutter: 'var(--gutter)' },
             borderRadius: {
                 card: '16px',
                 control: '12px',
@@ -61,5 +65,11 @@ export default {
         },
     },
 
-    plugins: [forms],
+    plugins: [
+        forms,
+        // `outdoor:` — chỉ áp ở trang chủ của 4 mùa (docs/home-v2/README.md), dùng như `dark:`.
+        plugin(({ addVariant }) =>
+            addVariant('outdoor', 'html[data-look="outdoor"] &'),
+        ),
+    ],
 };

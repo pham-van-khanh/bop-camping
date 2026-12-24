@@ -1,9 +1,9 @@
 import SelectInput from '@/Components/admin/SelectInput';
 import AdminLayout from '@/Layouts/AdminLayout';
 import {
+    HOME_SLOGAN,
     KEEP_COPY,
     SEASON_ORDER,
-    SEASONS,
     THEME_ORDER,
     themeMeta,
     type SeasonId,
@@ -101,14 +101,6 @@ export default function AdminDesign() {
             },
         });
     };
-
-    const accentText = (season: SeasonId) =>
-        data.banner_text === 'season'
-            ? SEASONS[season].hero
-            : {
-                  titleLead: KEEP_COPY.titleLead,
-                  titleAccent: data.banner_accent_text,
-              };
 
     const off = !data.enabled;
 
@@ -234,7 +226,7 @@ export default function AdminDesign() {
                         <div className={off ? 'opacity-55' : ''}>
                             <Toggle
                                 label="Cho khách tự đổi giao diện trên site"
-                                hint="Hiện dải chọn ở đáy banner trang chủ. Lựa chọn của khách lưu trên máy họ."
+                                hint="Hiện nút chọn giao diện trên ảnh đầu trang chủ. Lựa chọn của khách lưu trên máy họ."
                                 checked={data.allow_guest_switch}
                                 onChange={(v) =>
                                     setData('allow_guest_switch', v)
@@ -252,14 +244,19 @@ export default function AdminDesign() {
                         </div>
                     </Section>
 
-                    <Section title="Chữ banner">
+                    <Section title="Chữ trang chủ">
+                        <p className="text-[13px] text-moss">
+                            Khẩu hiệu trên ảnh đầu trang của 4 mùa cố định theo
+                            thiết kế: “{HOME_SLOGAN.lead} {HOME_SLOGAN.accent}”
+                        </p>
                         <div>
+                            <Label>Khối mời đặt đồ ở cuối trang chủ</Label>
                             <Radio
                                 name="banner_text"
                                 checked={data.banner_text === 'keep'}
                                 onChange={() => setData('banner_text', 'keep')}
                                 label="Giữ nguyên chữ hiện có"
-                                hint="Mọi giao diện dùng chữ gốc của site; chỉ màu, font, cảnh đổi theo mùa."
+                                hint="Mọi giao diện dùng chữ gốc của site."
                             />
                             <Radio
                                 name="banner_text"
@@ -268,7 +265,7 @@ export default function AdminDesign() {
                                     setData('banner_text', 'season')
                                 }
                                 label="Theo mùa"
-                                hint="Mỗi mùa một câu tiêu đề và lời giới thiệu riêng. Giao diện Mặc định vẫn giữ chữ gốc."
+                                hint="Mỗi mùa một câu riêng. Giao diện Mặc định vẫn giữ chữ gốc."
                             />
                         </div>
                         <div>
@@ -276,7 +273,7 @@ export default function AdminDesign() {
                                 htmlFor="banner_accent_text"
                                 className="mb-1.5 block text-[13px] font-semibold text-pine"
                             >
-                                Phần chữ nhấn của tiêu đề
+                                Phần chữ nhấn của tiêu đề (giao diện Mặc định)
                             </label>
                             <div className="flex items-baseline gap-2">
                                 <span className="whitespace-nowrap text-[14px] text-moss">
@@ -296,15 +293,18 @@ export default function AdminDesign() {
                                 />
                             </div>
                             <Hint>
-                                Dòng chữ màu nổi bật của tiêu đề (tối đa 60 ký
-                                tự). Dùng cho giao diện Mặc định và khi “Giữ
-                                nguyên chữ”.
+                                Dòng chữ màu nổi bật trên banner của giao diện
+                                Mặc định (tối đa 60 ký tự).
                             </Hint>
                             <FieldError msg={err.banner_accent_text} />
                         </div>
                     </Section>
 
                     <Section title="Font tiêu đề">
+                        <p className="text-[13px] text-moss">
+                            Dùng cho các trang ngoài trang chủ. Trang chủ của 4
+                            mùa luôn dùng font Lora theo thiết kế.
+                        </p>
                         <div className="flex flex-wrap gap-x-6">
                             <Radio
                                 name="font_mode"
@@ -328,7 +328,6 @@ export default function AdminDesign() {
                                     options.find(
                                         (f) => f.key === data.fonts[season],
                                     ) ?? options[0];
-                                const copy = accentText(season);
                                 return (
                                     <div
                                         key={season}
@@ -360,20 +359,8 @@ export default function AdminDesign() {
                                                     fontWeight: 800,
                                                 }}
                                             >
-                                                {copy.titleLead}{' '}
-                                                <span
-                                                    style={{
-                                                        fontFamily: font.accent,
-                                                        fontStyle:
-                                                            font.accent_style,
-                                                        fontWeight:
-                                                            font.accent_weight,
-                                                        color: SEASONS[season]
-                                                            .palette.grass,
-                                                    }}
-                                                >
-                                                    {copy.titleAccent}
-                                                </span>
+                                                {KEEP_COPY.titleLead}{' '}
+                                                {data.banner_accent_text}
                                             </p>
                                         )}
                                         <div className="sm:col-span-3">
@@ -390,7 +377,7 @@ export default function AdminDesign() {
                     <Section title="Hiệu ứng & nội dung">
                         <Toggle
                             label="Hiệu ứng chuyển động"
-                            hint="Cảnh banner chuyển động và hạt rơi (hoa, lá, tuyết). Khách bật “giảm chuyển động” trên máy thì luôn tắt."
+                            hint="Trên ảnh đầu trang chủ: sương và cánh đào (xuân), gợn sáng trên biển (hè), đom đóm và ánh lửa (thu), ánh lửa và sương (đông). Khách có nút tắt; máy bật “giảm chuyển động” thì luôn tắt."
                             checked={data.motion.enabled}
                             onChange={(v) =>
                                 setData('motion', {

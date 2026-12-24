@@ -1,0 +1,113 @@
+/*
+ * Home V2 "Outdoor Premium" (docs/home-v2/README.md) — kem · xanh rừng · đất nung.
+ *
+ *  - html[data-look='outdoor']: cả trang chủ khi đang ở một trong 4 mùa. app.blade.php in sẵn,
+ *    SeasonProvider giữ đúng khi chuyển trang. Trong class Tailwind dùng tiền tố `outdoor:`.
+ *  - .outdoor: riêng thanh header ở các trang còn lại của 4 mùa, để header không đổi màu khi
+ *    khách đi từ trang chủ sang trang khác.
+ *
+ * Giao diện "Mặc định" không có cả hai nên không dính gì tới file này. Màu đo từ
+ * docs/home-v2/reference/Desktop.jpg; độ tương phản khoá bằng tests/js/outdoorTokens.test.ts.
+ */
+html[data-season][data-look='outdoor'],
+html[data-season] .outdoor {
+    --c-grass: 174 70 35; /* đất nung — nút chính, giá, link */
+    --c-grass-light: 207 122 79;
+    --c-pine: 31 72 56; /* xanh rừng — nút giỏ thuê, khối nhấn */
+    --c-moss: 95 107 101;
+    --c-ink: 24 56 43;
+    --c-campfire: 154 61 28;
+    --c-card: 255 255 255;
+    --c-card-border: 232 229 218;
+    --c-soft: 244 241 230;
+    --c-soft2: 248 246 238;
+    --c-muted: 98 106 101;
+    --c-muted2: 102 110 105;
+    --c-deep: 31 72 56;
+    --c-line: 220 217 204;
+    --c-line2: 207 203 187;
+    --c-body: 67 80 74;
+    --c-tint: 248 230 216;
+    --c-edge: 232 229 218;
+    --page-bg: #fbfaf5;
+    --page-color: #fbfaf5;
+    --footer-bg: #f4f1e6;
+    --cta-bg: linear-gradient(120deg, #12291f, #1f4838 58%, #2c5f4a);
+    --cta-text: #dce7df;
+    --range-bg: #f8e6d8;
+    --shadow-card-hover: 0 22px 40px -24px rgba(24, 56, 43, 0.45);
+    --selection-bg: #ffe3b5;
+    --selection-text: #18382b;
+    --display-weight: 700;
+}
+
+html[data-season][data-look='outdoor'] {
+    --wrap: 1240px; /* nội dung 1200px + lề hai bên */
+    --h2-size: clamp(26px, 3.4vw, 36px);
+}
+@media (max-width: 639.98px) {
+    html[data-season][data-look='outdoor'] {
+        --gutter: 16px;
+    }
+}
+
+/* Bản thiết kế không dùng chữ đơn cách: nhãn, giá, số liệu đều là font thân bài. */
+html[data-season][data-look='outdoor'] .font-mono {
+    font-family: inherit;
+}
+/* Lora cần siết chữ như bản thiết kế; tracking-tight của Tailwind còn hở. */
+html[data-season][data-look='outdoor'] h2 {
+    letter-spacing: -0.035em;
+}
+
+/* Thanh cuộn gốc của site màu xanh trời, lạc tông trên nền kem. */
+html[data-season][data-look='outdoor']::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--c-line2));
+}
+
+/* Dòng nghiêng của khẩu hiệu trên ảnh. */
+.hero-accent {
+    font-family: var(--font-accent);
+    font-style: var(--font-accent-style);
+    font-weight: var(--font-accent-weight);
+    color: #ffdda9;
+}
+/* h1 của trang chủ trông như dòng giới thiệu → trả về kiểu chữ thân bài. */
+html[data-season] .hero-lead {
+    font: inherit;
+}
+
+/*
+ * Lớp phủ tối để chữ trắng trên ảnh đọc được. --veil = độ đậm theo mùa (seasons/<mùa>.ts →
+ * hero.veil): ảnh mùa hè sáng nên phủ đậm hơn.
+ * Điện thoại: chữ ở trên cùng → phủ từ trên xuống, chừa lều và bàn ghế phía dưới.
+ */
+.hero-veil {
+    background: linear-gradient(
+        180deg,
+        rgb(5 26 20 / calc(0.7 * var(--veil, 1))) 0%,
+        rgb(5 26 20 / calc(0.6 * var(--veil, 1))) 27%,
+        rgb(5 26 20 / calc(0.42 * var(--veil, 1))) 42%,
+        rgb(5 26 20 / 0) 62%
+    );
+}
+/*
+ * Từ 640px: chữ ở bên trái → phủ từ trái sang. Mốc tính từ mép khối chữ (--left) chứ không
+ * theo % bề ngang, để màn nào chữ cũng nằm trọn trong vùng tối.
+ */
+@media (min-width: 640px) {
+    .hero-veil {
+        --left: max(0px, 50% - 600px);
+        background: linear-gradient(
+            90deg,
+            rgb(5 26 20 / calc(0.66 * var(--veil, 1))) 0%,
+            rgb(5 26 20 / calc(0.52 * var(--veil, 1))) calc(var(--left) + 260px),
+            rgb(5 26 20 / calc(0.36 * var(--veil, 1))) calc(var(--left) + 480px),
+            rgb(5 26 20 / 0) calc(var(--left) + 880px)
+        );
+    }
+}
+/* Viền tối mờ quanh chữ: giữ độ đọc ở chỗ ảnh sáng (cát, mặt nước) mà không phải phủ thêm. */
+.hero-text {
+    text-shadow: 0 1px 14px rgb(5 26 20 / 0.6);
+}

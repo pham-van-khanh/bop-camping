@@ -161,6 +161,21 @@ class SeasonThemeResolutionTest extends TestCase
     }
 
     /** @test */
+    public function may_dev_xem_truoc_tung_mua_khong_can_dang_nhap(): void
+    {
+        $guestRequest = Request::create('/', 'GET', ['preview_season' => 'summer']);
+
+        $this->app['env'] = 'local';
+        $this->assertSame('summer', $this->resolveAt('2026-12-07', $guestRequest));
+
+        // Staging/production: khách vẫn không tự đổi được bằng tham số này.
+        foreach (['staging', 'production'] as $env) {
+            $this->app['env'] = $env;
+            $this->assertSame('winter', $this->resolveAt('2026-12-07', $guestRequest), $env);
+        }
+    }
+
+    /** @test */
     public function du_lieu_hong_trong_db_khong_lam_vo_trang(): void
     {
         $this->configure([
@@ -212,12 +227,12 @@ class SeasonThemeResolutionTest extends TestCase
     }
 
     /** @test */
-    public function trang_chu_in_san_mua_va_dung_mot_the_font(): void
+    public function trang_khach_in_san_mua_va_dung_mot_the_font(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-09-10 09:00', 'Asia/Ho_Chi_Minh'));
         $this->configure(['fonts' => ['autumn' => 'alegreya']]);
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/thiet-bi')->assertOk()->getContent();
 
         $this->assertStringContainsString('data-season="autumn"', $html);
         $this->assertSame(['alegreya:800,700i'], $this->seasonFontLinks($html));
@@ -227,20 +242,45 @@ class SeasonThemeResolutionTest extends TestCase
         $this->assertStringContainsString('--font-display:&quot;Alegreya&quot;', $html);
     }
 
+    /**
+     * Trang chủ 4 mùa = Home V2 (docs/home-v2): bảng màu data-look="outdoor" + font Lora cho
+     * mọi mùa, không theo font admin chọn. Các trang khác và giao diện "Mặc định" không dính.
+     *
+     * @test
+     */
+    public function trang_chu_4_mua_dung_bang_mau_va_font_cua_home_v2(): void
+    {
+        foreach (SeasonThemeService::SEASONS as $season) {
+            $this->configure(['mode' => 'fixed', 'fixed_theme' => $season, 'fonts' => ['autumn' => 'alegreya']]);
+
+            $home = $this->get('/')->assertOk()->getContent();
+            $this->assertMatchesRegularExpression('#<html[^>]* data-season="'.$season.'"[^>]* data-look="outdoor"#', $home);
+            $this->assertSame(['lora:700,400i'], $this->seasonFontLinks($home), $season);
+            $this->assertStringContainsString('--font-display:&quot;Lora&quot;', $home);
+
+            $this->assertStringNotContainsString('data-look=', $this->get('/thiet-bi')->getContent());
+        }
+
+        $this->configure(['mode' => 'fixed', 'fixed_theme' => 'default']);
+        $this->assertStringNotContainsString('data-look=', $this->get('/')->getContent());
+    }
+
     /** @test */
     public function font_giu_nguyen_hoac_giao_dien_mac_dinh_thi_khong_tai_font_mua_nao(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-09-10 09:00', 'Asia/Ho_Chi_Minh'));
 
         $this->configure(['font_mode' => 'keep']);
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/thiet-bi')->getContent();
         $this->assertStringContainsString('data-season="autumn"', $html);
         $this->assertSame([], $this->seasonFontLinks($html));
 
         $this->configure(['mode' => 'fixed', 'fixed_theme' => 'default']);
-        $html = $this->get('/')->getContent();
-        $this->assertStringNotContainsString('data-season=', $html);
-        $this->assertSame([], $this->seasonFontLinks($html));
+        foreach (['/', '/thiet-bi'] as $url) {
+            $html = $this->get($url)->getContent();
+            $this->assertStringNotContainsString('data-season=', $html);
+            $this->assertSame([], $this->seasonFontLinks($html), $url);
+        }
     }
 
     /** @test */
@@ -257,6 +297,14 @@ class SeasonThemeResolutionTest extends TestCase
             ->where('theme.preview', false)
             ->has('theme.fonts', 2)
             ->where('theme.fonts.autumn.key', 'bitter')
+            ->where('theme.home_font.key', 'lora-home')
+        );
+
+        // Không mùa nào hiện được → không gửi font nào.
+        $this->configure(['enabled_themes' => ['default']]);
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->has('theme.fonts', 0)
+            ->where('theme.home_font', null)
         );
     }
 

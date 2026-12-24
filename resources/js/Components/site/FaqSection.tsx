@@ -14,7 +14,7 @@ export default function FaqSection({ faqs }: { faqs: FaqItem[] }) {
     return (
         <section
             id="faq"
-            className="mx-auto max-w-[820px] scroll-mt-24 px-5 pb-5 pt-[54px]"
+            className="mx-auto max-w-[820px] scroll-mt-24 px-gutter pb-5 pt-[54px]"
         >
             <motion.div
                 initial={{ opacity: 0, y: 18 }}
@@ -28,7 +28,7 @@ export default function FaqSection({ faqs }: { faqs: FaqItem[] }) {
                 </div>
                 <h2
                     className="font-extrabold tracking-tight text-ink"
-                    style={{ fontSize: 'clamp(24px,3vw,32px)' }}
+                    style={{ fontSize: 'var(--h2-size, clamp(24px,3vw,32px))' }}
                 >
                     Câu hỏi thường gặp
                 </h2>

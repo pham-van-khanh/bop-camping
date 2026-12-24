@@ -52,8 +52,7 @@ export function SeoTitle() {
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {
     const { auth, impersonating, theme } = usePage<PageProps>().props;
-    // Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures.
-    const pageComponent = usePage().component;
+    const isHome = usePage().component === 'Welcome';
     const [count, setCount] = useState(0);
 
     useEffect(() => {
@@ -68,13 +67,14 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 
     return (
         // SeasonProvider: giao diện theo mùa cho khu khách (chỉ đổi hiển thị, không đụng dữ liệu).
-        <SeasonProvider config={theme}>
+        <SeasonProvider config={theme} home={isHome}>
             <SeoTitle />
             {impersonating && <ImpersonationBar name={impersonating.name} />}
             <Header cartCount={count} userName={auth.user?.name} />
             {children}
             <Footer />
-            <DefaultThemeCreatures butterflies={pageComponent === 'Welcome'} />
+            {/* Bướm chỉ bay ở trang chủ (bopcamping-168g) — xem SiteCreatures. */}
+            <DefaultThemeCreatures butterflies={isHome} />
             <Toast />
             <LoginModal />
             <ZaloFloatButton />
@@ -85,8 +85,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 }
 
 /**
- * Chim/bướm/đom đóm chỉ bay ở giao diện "Mặc định". 4 mùa đã có hạt rơi riêng (hoa, lấp
- * lánh, lá, tuyết) như bản demo — chủ shop chọn tắt chim/bướm ở 4 mùa (08/12/2026).
+ * Chim/bướm/đom đóm chỉ bay ở giao diện "Mặc định". 4 mùa có hiệu ứng riêng trên ảnh đầu
+ * trang chủ — chủ shop chọn tắt chim/bướm ở 4 mùa (08/12/2026).
  */
 function DefaultThemeCreatures({ butterflies }: { butterflies: boolean }) {
     const { season } = useSeason();

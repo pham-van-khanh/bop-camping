@@ -30,6 +30,27 @@ export const SEASON_STORAGE_KEY = 'bop.season';
 /** Màu chính của giao diện gốc (:root trong app.css) — meta theme-color khi ở "Mặc định". */
 export const DEFAULT_THEME_COLOR = '#557A2B';
 
+/** Xanh rừng của header 4 mùa (outdoor.css) — meta theme-color; app.blade.php in sẵn. */
+export const SEASON_THEME_COLOR = '#1F4838';
+
+/** Khẩu hiệu trên ảnh đầu trang chủ — thiết kế Home V2 chốt MỘT câu cho cả 4 mùa. */
+export const HOME_SLOGAN = {
+    lead: 'Mang lều đi xa,',
+    accent: 'trọn vẹn như nhà.',
+} as const;
+
+/**
+ * Khung hẹp dùng ảnh cắt sẵn (nhẹ hơn ~3 lần). Phải khớp `media` của thẻ preload trong
+ * app.blade.php và mốc `sm` của Tailwind — lệch là trình duyệt tải cả hai bản.
+ */
+export const HERO_PHONE_MEDIA = '(max-width: 639.98px)';
+
+/** Ảnh đầu trang của một mùa: bản rộng 3:1 và bản cắt cho điện thoại. */
+export const heroPhoto = (id: SeasonId) => ({
+    wide: { src: `/images/hero/${id}.webp`, width: 2172, height: 724 },
+    phone: { src: `/images/hero/${id}-mobile.webp`, width: 800, height: 724 },
+});
+
 export function isSeasonId(v: unknown): v is SeasonId {
     return typeof v === 'string' && (SEASON_ORDER as string[]).includes(v);
 }
@@ -116,24 +137,18 @@ export function seasonVars(theme: SeasonTheme): string {
         string,
     ][];
     const s = theme.surfaces;
-    const h = theme.heading;
     return [
         ...palette.map(([k, v]) => `--c-${kebab(k)}:${hexToTriplet(v)}`),
         `--page-bg:${s.page}`,
         `--page-color:${s.pageColor}`,
-        `--page-top:${s.pageTop}`,
-        `--header-bg:${s.header}`,
-        `--header-menu-bg:${s.headerMenu}`,
         `--footer-bg:${s.footer}`,
-        `--season-stripe:${s.stripe}`,
         `--cta-bg:${s.ctaBg}`,
         `--cta-text:${s.ctaText}`,
         `--shadow-card-hover:${s.cardHoverShadow}`,
         `--selection-bg:${s.selection}`,
         `--selection-text:${s.selectionText}`,
         // Font family KHÔNG ở đây: admin chọn, server in lên <html style> (app.blade.php).
-        `--display-weight:${h.weight}`,
-        `--display-tracking:${h.tracking}`,
+        `--display-weight:${theme.heading.weight}`,
     ].join(';');
 }
 

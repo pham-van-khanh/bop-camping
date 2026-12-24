@@ -13,6 +13,7 @@ import {
     DEFAULT_THEME_COLOR,
     isThemeId,
     SEASON_STORAGE_KEY,
+    SEASON_THEME_COLOR,
     SEASONS,
 } from './index';
 import type {
@@ -35,6 +36,9 @@ import type {
  *
  * Cơ chế hiển thị: `data-season` trên <html> → biến CSS của mùa (seasons.generated.css)
  * → tailwind token (`bg-grass`...) đổi theo. 'default' = gỡ data-season → :root gốc.
+ *
+ * Trang chủ của 4 mùa là thiết kế Home V2 (docs/home-v2): thêm `data-look="outdoor"` → bảng
+ * màu kem · xanh rừng · đất nung (outdoor.css) và font riêng, đè lên màu + font của mùa.
  */
 
 /** Cấu hình dự phòng khi không có prop `theme` (vd test lẻ): giao diện gốc, không đổi được. */
@@ -49,6 +53,7 @@ export const FALLBACK_THEME_CONFIG: ThemeConfig = {
     motion: { enabled: true, mobile: true },
     show_picks: true,
     fonts: {},
+    home_font: null,
 };
 
 export interface SeasonOrigin {
@@ -118,10 +123,16 @@ function loadFont(href: string | null) {
     document.head.appendChild(link);
 }
 
-function applyToHtml(season: SeasonId | null, font: ThemeFont | undefined) {
+function applyToHtml(
+    season: SeasonId | null,
+    font: ThemeFont | undefined,
+    outdoor = false,
+) {
     const html = document.documentElement;
     if (season) html.dataset.season = season;
     else delete html.dataset.season;
+    if (outdoor) html.dataset.look = 'outdoor';
+    else delete html.dataset.look;
 
     if (season && font) {
         html.style.setProperty('--font-display', font.display);
@@ -140,7 +151,7 @@ function applyToHtml(season: SeasonId | null, font: ThemeFont | undefined) {
         .querySelector('meta[name="theme-color"]')
         ?.setAttribute(
             'content',
-            season ? SEASONS[season].palette.grass : DEFAULT_THEME_COLOR,
+            season ? SEASON_THEME_COLOR : DEFAULT_THEME_COLOR,
         );
 }
 
@@ -158,10 +169,13 @@ type ViewTransitionDoc = Document & {
 export function SeasonProvider({
     children,
     config = FALLBACK_THEME_CONFIG,
+    home = false,
     initialChoice,
 }: {
     children: ReactNode;
     config?: ThemeConfig | null;
+    /** Đang ở trang chủ → 4 mùa dùng bảng màu và font của Home V2. */
+    home?: boolean;
     /** Cho test: bỏ qua localStorage, dùng lựa chọn này. */
     initialChoice?: ThemeId | null;
 }) {
@@ -186,8 +200,11 @@ export function SeasonProvider({
     // Trước khi trình duyệt vẽ: gắn giao diện lên <html>. Chạy đồng bộ trong flushSync nên
     // view transition chụp "ảnh sau" đã mang đúng màu mới.
     useIsoLayoutEffect(() => {
-        applyToHtml(season, season ? cfg.fonts[season] : undefined);
-    }, [season, cfg]);
+        const font = season
+            ? ((home ? cfg.home_font : null) ?? cfg.fonts[season])
+            : undefined;
+        applyToHtml(season, font, home && season !== null);
+    }, [season, cfg, home]);
 
     // Rời khu khách (vd sang admin): trả <html> về giao diện gốc.
     useIsoLayoutEffect(() => () => applyToHtml(null, undefined), []);

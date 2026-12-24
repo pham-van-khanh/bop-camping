@@ -78,6 +78,15 @@ return [
             'accent_weight' => 700,
             'bunny' => 'lora:700,700i',
         ],
+        // Chỉ dùng cho trang chủ 4 mùa (khoá `home` bên dưới) — không nằm trong danh sách admin chọn.
+        'lora-home' => [
+            'label' => 'Lora (trang chủ)',
+            'display' => '"Lora", Georgia, serif',
+            'accent' => '"Lora", Georgia, serif',
+            'accent_style' => 'italic',
+            'accent_weight' => 400,
+            'bunny' => 'lora:700,400i',
+        ],
         'merri' => [
             'label' => 'Merriweather',
             'display' => '"Merriweather", '.$base,
@@ -104,5 +113,9 @@ return [
         'autumn' => ['options' => ['bitter', 'alegreya', 'rslab', 'base'], 'default' => 'bitter'],
         'winter' => ['options' => ['lora', 'merri', 'playfair', 'base'], 'default' => 'lora'],
     ],
+
+    // Trang chủ của 4 mùa (docs/home-v2/README.md): thiết kế chốt một font cho cả 4 mùa —
+    // Lora đậm + Lora nghiêng — nên KHÔNG theo font admin chọn ở trên. Các trang khác vẫn theo.
+    'home' => 'lora-home',
 
 ];

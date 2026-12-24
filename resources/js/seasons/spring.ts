@@ -34,42 +34,16 @@ export const spring: SeasonTheme = {
     surfaces: {
         page: 'linear-gradient(180deg,#e4f5ea 0%,#eff8ec 22%,#f8f9f1 52%,#fdf4f3 82%,#fcefef 100%)',
         pageColor: '#f6f8f0',
-        pageTop: '#e4f5ea',
-        header: 'rgba(250,253,246,.85)',
-        headerMenu: 'rgba(250,253,246,.97)',
         footer: 'rgba(233,245,228,.7)',
-        stripe: 'linear-gradient(90deg,#8cc56b,#f3a9c0,#fde29a,#8cc56b)',
         ctaBg: 'linear-gradient(120deg,#24452B,#2E6A31 55%,#3E7F3A)',
         ctaText: '#d9efcf',
         cardHoverShadow: '0 22px 40px -22px rgba(62,127,58,.45)',
         selection: '#f8d3df',
         selectionText: '#4a1d2c',
     },
-    heading: {
-        weight: 800,
-        tracking: 'normal',
-    },
-    hero: {
-        eyebrow: 'Mùa xuân · cắm trại đồng cỏ',
-        titleLead: 'Thiên nhiên thức giấc,',
-        titleAccent: 'mình đi trại thôi.',
-        subtitle:
-            'Gió mát, cỏ non, hoa dại nở khắp đồi. Thuê trọn bộ lều, thảm, ghế dã ngoại cho một ngày thư thả, tụi mình giao tận nơi, trả tiền khi nhận.',
-        ctaPrimary: 'Xem đồ picnic mùa xuân',
-        ctaHref: '/thiet-bi',
-        tone: 'dark',
-        scrim: 'linear-gradient(90deg,rgba(250,253,246,.86) 0%,rgba(250,253,246,.62) 38%,rgba(250,253,246,0) 66%)',
-        scrimMobile:
-            'linear-gradient(180deg,rgba(250,253,246,.8) 0%,rgba(250,253,246,.55) 55%,rgba(250,253,246,0) 80%)',
-        accentColor: '#C2507A',
-        glass: 'rgba(255,255,255,.62)',
-        glassBorder: 'rgba(62,127,58,.28)',
-    },
-    particles: {
-        kind: 'petal',
-        count: 22,
-        colors: ['#f7c6d4', '#f3a9c0', '#ffffff', '#fde2ea'],
-    },
+    heading: { weight: 800 },
+    // Ảnh: thung lũng hoa đào sớm mai.
+    hero: { focusX: 90, veil: 1.08 },
     picks: {
         title: 'Picnic nhẹ nhàng giữa đồng cỏ',
         intro: 'Thời tiết dễ chịu nhất năm: chỉ cần lều thoáng, bàn ghế gấp gọn và một bếp nhỏ pha trà.',
