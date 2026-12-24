@@ -340,6 +340,16 @@ export default function AdminSiteSettings() {
                             </span>{' '}
                             (phương thức thẻ HTML).
                         </p>
+                        {/* bopcamping-vqwr: mọi công cụ chờ khách đồng ý cookie mới chạy. */}
+                        <p className="mb-3 text-[12.5px] text-moss">
+                            Có mã GA4, Meta Pixel hoặc TikTok Pixel thì trang
+                            khách hiện banner xin phép cookie. Các công cụ này
+                            chỉ chạy với khách bấm{' '}
+                            <span className="font-semibold">Đồng ý</span>, nên
+                            số liệu và tệp khách quảng cáo sẽ nhỏ hơn thực tế.
+                            Bật thêm pixel quảng cáo thì khách đã đồng ý trước
+                            đó được hỏi lại.
+                        </p>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {field(
                                 'ga_measurement_id',

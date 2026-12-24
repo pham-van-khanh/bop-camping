@@ -26,6 +26,18 @@ class PrivacyPolicyCookieSectionTest extends TestCase
         return require database_path('migrations/2026_10_12_000001_add_cookie_section_to_privacy_policy.php');
     }
 
+    /** Migration sau: thêm phần banner đồng ý cookie vào mục 5 (bopcamping-vqwr). */
+    private function consentMigration(): Migration
+    {
+        return require database_path('migrations/2026_10_14_000001_add_cookie_consent_to_privacy_policy.php');
+    }
+
+    /** Chèn gạch "cookie bop_vid" vào GIỮA mục 5 — đã chạy trên production trước consentMigration. */
+    private function visitTrackingMigration(): Migration
+    {
+        return require database_path('migrations/2026_11_02_000002_add_visit_tracking_to_privacy_policy.php');
+    }
+
     private function privacyRow(string $content): StaticPage
     {
         return StaticPage::create([
@@ -55,9 +67,114 @@ class PrivacyPolicyCookieSectionTest extends TestCase
         $this->migration()->up();
 
         $content = (string) $page->refresh()->content;
-        // Khối nối vào = đúng mục 5 của nội dung mặc định: cài mới và production hiện như nhau.
-        $this->assertSame(self::PRODUCTION_HTML.$this->defaultSection(), $content);
+        $this->assertStringStartsWith(self::PRODUCTION_HTML.'<h2>5. '.self::HEADING.'</h2>', $content);
         $this->assertSame(1, substr_count($content, self::HEADING));
+    }
+
+    /**
+     * Chạy đủ hai migration = đúng mục 5 của nội dung mặc định: cài mới và production
+     * hiện như nhau.
+     *
+     * @test
+     */
+    public function both_migrations_make_production_match_the_fresh_default(): void
+    {
+        $page = $this->privacyRow(self::PRODUCTION_HTML);
+
+        $this->migration()->up();
+        $this->consentMigration()->up();
+
+        $this->assertSame(self::PRODUCTION_HTML.$this->defaultSection(), $page->refresh()->content);
+    }
+
+    /**
+     * Trên production, gạch bop_vid đã nằm giữa mục 5 trước khi migration này chạy: vẫn phải
+     * thêm được phần đồng ý cookie, và không đụng tới gạch đó.
+     *
+     * @test
+     */
+    public function consent_migration_works_after_visit_tracking_was_inserted(): void
+    {
+        $page = $this->privacyRow(self::PRODUCTION_HTML);
+        $this->migration()->up();
+        $this->visitTrackingMigration()->up();
+        $before = (string) $page->refresh()->content;
+        $this->assertStringContainsString('bop_vid', $before);
+
+        $this->consentMigration()->up();
+
+        $after = (string) $page->refresh()->content;
+        $this->assertStringContainsString('<li><strong>Lựa chọn cookie của bạn:</strong>', $after);
+        $this->assertStringContainsString('bạn bấm "Đồng ý" ở banner cookie', $after);
+        $this->assertStringContainsString('<ul><li>Bấm "Từ chối" ở banner cookie', $after);
+        $this->assertStringNotContainsString('chỉ khi shop bật, website mới tải', $after);
+        $this->assertSame(1, substr_count($after, 'bop_vid'));
+
+        $this->consentMigration()->up();
+        $this->assertSame($after, $page->refresh()->content);
+
+        $this->consentMigration()->down();
+        $this->assertSame($before, $page->refresh()->content);
+    }
+
+    /** Chỉ một trong các đoạn cần sửa bị sửa tay → không sửa dở dang, giữ nguyên cả trang. @test */
+    public function consent_migration_is_all_or_nothing(): void
+    {
+        $page = $this->privacyRow(self::PRODUCTION_HTML);
+        $this->migration()->up();
+        $edited = str_replace('Chặn hoặc xóa cookie trong cài đặt trình duyệt', 'Tự chặn cookie', (string) $page->refresh()->content);
+        $page->update(['content' => $edited]);
+
+        $this->consentMigration()->up();
+
+        $this->assertSame($edited, $page->refresh()->content);
+    }
+
+    /** @test */
+    public function consent_migration_is_idempotent(): void
+    {
+        $page = $this->privacyRow(self::PRODUCTION_HTML);
+        $this->migration()->up();
+
+        $this->consentMigration()->up();
+        $once = (string) $page->refresh()->content;
+        $this->consentMigration()->up();
+
+        $this->assertSame($once, $page->refresh()->content);
+    }
+
+    /** Chủ shop đã tự sửa mục 5 → không ghi đè, để sửa tay trong admin. @test */
+    public function consent_migration_leaves_a_hand_edited_section_alone(): void
+    {
+        $edited = self::PRODUCTION_HTML.'<h2>5. '.self::HEADING.'</h2><p>Chủ shop tự viết lại mục này.</p>';
+        $page = $this->privacyRow($edited);
+
+        $this->consentMigration()->up();
+
+        $this->assertSame($edited, $page->refresh()->content);
+    }
+
+    /** @test */
+    public function consent_migration_down_restores_the_previous_section(): void
+    {
+        $page = $this->privacyRow(self::PRODUCTION_HTML);
+        $this->migration()->up();
+        $before = (string) $page->refresh()->content;
+
+        $this->consentMigration()->up();
+        $this->consentMigration()->down();
+
+        $this->assertSame($before, $page->refresh()->content);
+    }
+
+    /** Mục 5 phải nói đúng cơ chế banner: chỉ tải khi Đồng ý, Từ chối vẫn thuê, chỗ đổi ý. @test */
+    public function default_section_explains_the_consent_banner(): void
+    {
+        $section = $this->defaultSection();
+
+        $this->assertStringContainsString('bạn bấm "Đồng ý" ở banner cookie', $section);
+        $this->assertStringContainsString('Bấm "Từ chối" thì bạn vẫn xem và thuê đồ bình thường', $section);
+        $this->assertStringContainsString('"Cài đặt cookie"', $section);
     }
 
     /** @test */

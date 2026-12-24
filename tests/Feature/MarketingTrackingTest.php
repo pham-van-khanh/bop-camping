@@ -63,18 +63,27 @@ class MarketingTrackingTest extends TestCase
         $this->assertStringNotContainsString('analytics.tiktok.com', $html);
     }
 
-    /** @test */
-    public function pixels_are_injected_on_shop_pages_when_ids_set(): void
+    /**
+     * Pixel KHÔNG in vào HTML nữa (bopcamping-vqwr): in thẳng thì cookie quảng cáo được đặt
+     * trước khi khách đồng ý. Mã đi qua prop `analytics`, lib/consent.ts nạp sau khi khách
+     * bấm "Đồng ý" (nạp/init/PageView/disablePushState kiểm ở tests/js/CookieConsent.test.tsx).
+     *
+     * @test
+     */
+    public function pixel_ids_wait_for_cookie_consent_instead_of_being_printed(): void
     {
         SiteSetting::current()->update(['meta_pixel_id' => self::META, 'tiktok_pixel_id' => self::TIKTOK]);
 
-        $html = $this->get('/')->getContent();
+        $res = $this->get('/');
+        $html = $res->getContent();
 
-        $this->assertStringContainsString('connect.facebook.net/en_US/fbevents.js', $html);
-        $this->assertStringContainsString('fbq(\'init\',"'.self::META.'")', $html);
-        $this->assertStringContainsString('fbq.disablePushState=true', $html);
-        $this->assertStringContainsString('facebook.com/tr?id='.self::META, $html);
-        $this->assertStringContainsString('ttq.load("'.self::TIKTOK.'")', $html);
+        $this->assertStringNotContainsString('fbevents.js', $html);
+        $this->assertStringNotContainsString('facebook.com/tr?id=', $html);
+        $this->assertStringNotContainsString('analytics.tiktok.com', $html);
+        $res->assertInertia(fn (Assert $page) => $page
+            ->where('analytics.meta_pixel_id', self::META)
+            ->where('analytics.tiktok_pixel_id', self::TIKTOK)
+        );
     }
 
     /** @test */

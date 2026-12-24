@@ -40,6 +40,14 @@ export interface SiteZalo {
     url: string | null;
 }
 
+/** Mã đo lường cho banner đồng ý cookie (bopcamping-vqwr) — chỉ nạp khi khách đồng ý. */
+export interface AnalyticsIds {
+    ga_id: string | null;
+    gtm_id: string | null;
+    meta_pixel_id: string | null;
+    tiktok_pixel_id: string | null;
+}
+
 export interface SiteInfo {
     hotline_primary: string | null;
     hotline_secondary: string | null;
@@ -71,6 +79,8 @@ export type PageProps<
     emailBonus: EmailBonus;
     durationTiers: { minDays: number; percent: number }[];
     site: SiteInfo;
+    /** null = shop chưa bật công cụ đo lường nào (hoặc trang nội bộ) → không có gì cần hỏi. */
+    analytics: AnalyticsIds | null;
     /**
      * SEO của trang (SeoService::page). Middleware luôn share `{ url }`; trang khách công
      * khai có thêm `title` (luôn mang brand) — SiteLayout dùng nó làm document.title.
