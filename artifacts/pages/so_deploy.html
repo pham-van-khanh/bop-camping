@@ -109,6 +109,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">SEO: chọn kho ở trang combo, chữ nói rõ là cho thuê, điện thoại gọn hơn</td>
+            <td class="desc">Phần code còn lại của đợt SEO audit 26/12. <b>Combo:</b> khách chọn kho, thấy mỗi kho còn mấy bộ và thiếu món nào; ngày và kho chọn ở danh sách được giữ khi mở từng món. <b>Google:</b> tiêu đề, mô tả, dữ liệu cấu trúc nói rõ là cho thuê theo ngày; trang 404 tiếng Việt; <code>/index.php/…</code> chuyển hướng 301. <b>Điện thoại:</b> thông báo cookie ngắn lại, nút Góp ý nổi chuyển xuống chân trang. <b>Quản trị:</b> thêm ô “Hãng” và mô tả ảnh. <b>Có 1 migration</b> thêm cột <code>products.brand</code> (cho phép trống); revert code thì cột vẫn còn, không ảnh hưởng gì. Revert: <code>git revert -m 1 240153f</code>.</td>
+            <td class="branch"><code>feature/seo-audit-code</code></td>
+            <td class="date">26/12/2026</td>
+            <td class="sha"><code>240153f</code></td>
+          </tr>
+          <tr>
             <td class="feature">SEO: link cũ chuyển hướng, ảnh trang combo nhẹ, tồn đúng từng kho</td>
             <td class="desc">Ba sửa lỗi từ đợt SEO audit 26/12. <b>Link:</b> đổi tên sản phẩm / combo / danh mục không còn đổi đường dẫn; 6 địa chỉ sản phẩm cũ chuyển hướng 301 (<code>config/legacy_slugs.php</code>). <b>Ảnh:</b> <code>/combos</code> và trang từng combo dùng ảnh WebP nhỏ thay vì file gốc. <b>Tồn kho:</b> thẻ sản phẩm hiện số của một kho thay vì cộng hai kho, nên khách sẽ thấy số <b>nhỏ hơn trước</b>; món kho đó không có thì ghi “Hết hàng”. Không có migration. Revert: <code>git revert -m 1 6f220c5</code>.</td>
             <td class="branch"><code>feature/seo-audit-fixes</code></td>
@@ -453,7 +460,7 @@
   </section>
 
   <footer>
-    <span>Cập nhật lần cuối: 24/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
+    <span>Cập nhật lần cuối: 26/12/2026. Đây là bản ghi tay — sửa file nguồn <code>artifacts/pages/so_deploy.html</code> trong repo rồi publish lại là trang này đổi theo, giữ nguyên link.</span>
     <span>Tra lại nếu nghi sổ lạc hậu: <code>git branch -r --merged origin/develop --no-merged origin/feat/scaffold-laravel</code></span>
   </footer>
 
