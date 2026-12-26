@@ -285,8 +285,8 @@ class ProductController extends Controller
 
         $this->cards->warmProducts($productModels);
 
-        $products = $productModels->map(function (Product $p) use ($hasRange, $availability, $bestAt) {
-            $shaped = $this->cards->product($p);
+        $products = $productModels->map(function (Product $p) use ($hasRange, $availability, $bestAt, $activeLocation) {
+            $shaped = $this->cards->product($p, $activeLocation);
             // null khi khách chưa chọn ngày — FE phân biệt "chưa lọc" với "hết hàng".
             $shaped['available'] = $hasRange ? ($availability[$p->id] ?? 0) : null;
             $shaped['in_range'] = $hasRange ? ($shaped['available'] >= 1) : null;
