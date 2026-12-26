@@ -40,7 +40,7 @@ export default function ComboCard({
 }: {
     c: ComboCardData;
     index?: number;
-    /** Thẻ nằm ở màn hình đầu → hiện ngay, không chờ hiệu ứng cuộn tới. */
+    /** Thẻ nằm ở màn hình đầu → hiện và tải ảnh ngay, không chờ cuộn tới. */
     eager?: boolean;
 }) {
     const soldOut = c.available === 0;
@@ -77,7 +77,7 @@ export default function ComboCard({
                             src={c.image}
                             srcSet={c.image_srcset ?? undefined}
                             sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-                            loading="lazy"
+                            loading={eager ? 'eager' : 'lazy'}
                             decoding="async"
                             /* Kích thước nội tại cho audit CLS — khung 240px cố định +
                                object-cover nên con số không đổi bố cục thật. */

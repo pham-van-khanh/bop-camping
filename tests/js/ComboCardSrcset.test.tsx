@@ -72,4 +72,16 @@ describe('ComboCard — srcset ảnh cover', () => {
 
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
+
+    /** Ảnh ở màn hình đầu mà lazy thì chính ảnh LCP lại bị hoãn (SEO audit 26/12/2026, M80). */
+    it('thẻ ở màn hình đầu (eager) thì tải ảnh ngay, không lazy', () => {
+        render(
+            <ComboCard
+                c={{ ...BASE, image: '/storage/combos/cover.jpg' }}
+                eager
+            />,
+        );
+
+        expect(screen.getByRole('img')).toHaveAttribute('loading', 'eager');
+    });
 });

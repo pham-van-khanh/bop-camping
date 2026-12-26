@@ -44,6 +44,7 @@ type ComboItemRow = {
     quantity: number;
     price_per_day: number;
     thumbnail: string | null;
+    thumbnail_srcset?: string | null;
 };
 
 type ComboData = {
@@ -60,7 +61,11 @@ type ComboData = {
     savings_amount: number;
     savings_percent: number;
     items: ComboItemRow[];
-    images: { url: string; type: 'image' | 'video' }[];
+    images: {
+        url: string;
+        srcset?: string | null;
+        type: 'image' | 'video';
+    }[];
     locations: CartLocation[];
     all_locations: boolean;
     early_return_pct?: number;
@@ -187,7 +192,7 @@ export default function ComboDetail({
     const unavailable = useMemo(() => new Set<string>(), []);
 
     const gallery: (
-        | { type: 'img'; src: string }
+        | { type: 'img'; src: string; srcset?: string | null }
         | { type: 'video'; src: string }
         | { type: 'grad'; bg: string }
     )[] = useMemo(() => {
@@ -195,7 +200,11 @@ export default function ComboDetail({
             return combo.images.map((img) =>
                 img.type === 'video'
                     ? { type: 'video' as const, src: img.url }
-                    : { type: 'img' as const, src: img.url },
+                    : {
+                          type: 'img' as const,
+                          src: img.url,
+                          srcset: img.srcset,
+                      },
             );
         }
         return [150, 35, 205, 330].map((a) => ({
@@ -357,6 +366,8 @@ export default function ComboDetail({
             {g.type === 'img' ? (
                 <img
                     src={g.src}
+                    srcSet={g.srcset ?? undefined}
+                    sizes="76px"
                     alt=""
                     className="h-full w-full object-cover"
                 />
@@ -403,6 +414,8 @@ export default function ComboDetail({
                         {it.thumbnail ? (
                             <img
                                 src={it.thumbnail}
+                                srcSet={it.thumbnail_srcset ?? undefined}
+                                sizes="44px"
                                 alt=""
                                 className="h-11 w-11 flex-none rounded-[9px] object-cover"
                             />
@@ -496,6 +509,8 @@ export default function ComboDetail({
                                 {activeSlide.type === 'img' && (
                                     <img
                                         src={activeSlide.src}
+                                        srcSet={activeSlide.srcset ?? undefined}
+                                        sizes="(min-width: 1024px) 668px, 100vw"
                                         alt={combo.name}
                                         onClick={() => setLightboxOpen(true)}
                                         className="absolute inset-0 h-full w-full cursor-zoom-in object-cover"
@@ -1283,6 +1298,8 @@ export default function ComboDetail({
                         {activeSlide.type === 'img' ? (
                             <img
                                 src={activeSlide.src}
+                                srcSet={activeSlide.srcset ?? undefined}
+                                sizes="100vw"
                                 alt={combo.name}
                                 onClick={(e) => e.stopPropagation()}
                                 className="max-h-[90vh] max-w-[92vw] rounded-[12px] object-contain"
