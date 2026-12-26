@@ -168,7 +168,7 @@ class ComboController extends Controller
                     // Chỉ khi combo có FAQ riêng — sinh từ đúng mảng đang hiện trên trang.
                     $this->seo->faqPage($combo->faqs ?? []),
                 ])),
-            ),
+            ) + $this->seo->preloadImage($shaped['images'][0] ?? null),
         ]);
     }
 
@@ -183,6 +183,8 @@ class ComboController extends Controller
         $data = $request->validate([
             'start' => ['required', 'date_format:Y-m-d'],
             'end' => ['required', 'date_format:Y-m-d', 'after_or_equal:start'],
+            // Có location_id → tính đúng kho khách chọn; không có → kho nhiều bộ nhất.
+            'location_id' => ['nullable', 'integer', 'exists:service_locations,id'],
         ]);
 
         /** @var Combo $combo */
@@ -191,22 +193,35 @@ class ComboController extends Controller
         $start = Carbon::parse($data['start']);
         $end = Carbon::parse($data['end']);
 
-        $available = $this->availability->comboAvailable($combo, $start, $end);
+        $byLocation = $this->availability->comboByLocations($combo, $start, $end);
+        $stores = $combo->openServiceLocations();
+        $location = $stores->firstWhere('id', (int) ($data['location_id'] ?? 0));
+        $available = empty($data['location_id'])
+            ? $this->availability->comboAvailable($combo, $start, $end)
+            : ($byLocation[(int) $data['location_id']] ?? 0);
 
         $insufficient = [];
+        $insufficientAt = null;
         $nextWindow = null;
         $substitutes = [];
 
         if ($available < 1) {
-            $rows = $this->availability->comboInsufficientItems($combo, $start, $end);
+            // Giải thích theo MỘT kho cụ thể: cộng tồn các kho lại thì có khi đủ món trong khi
+            // không kho nào đủ. Khách chưa chọn thì lấy kho thiếu ít món nhất.
+            [$at, $rows] = ($location ? collect([$location]) : $stores)
+                ->map(fn (ServiceLocation $l) => [$l, $this->availability->comboInsufficientItems($combo, $start, $end, 1, $l)])
+                ->sortBy(fn (array $pair) => count($pair[1]))
+                ->first() ?? [null, $this->availability->comboInsufficientItems($combo, $start, $end)];
+            $insufficientAt = $at?->name;
             $insufficient = array_map(fn (array $row) => [
                 'product_id' => $row['product']->id,
                 'name' => $row['product']->name,
                 'available' => $row['available'],
                 'required' => $row['required'],
+                'reason' => $row['reason'],
             ], $rows);
 
-            $nextWindow = $this->availability->nextComboWindow($combo, $start, $end);
+            $nextWindow = $this->availability->nextComboWindow($combo, $start, $end, location: $location);
 
             // Thay thế cùng danh mục với các món hết, còn hàng trong khoảng — v1 chỉ hiển thị
             // tham khảo, chưa cho swap trong combo (PRD 5.5).
@@ -218,7 +233,7 @@ class ComboController extends Controller
                 ->orderBy('price_per_day')
                 ->limit(6)
                 ->get()
-                ->filter(fn (Product $p) => $this->availability->isAvailable($p, $start, $end))
+                ->filter(fn (Product $p) => $this->availability->isAvailable($p, $start, $end, 1, $location))
                 ->take(4)
                 ->map(fn (Product $p) => [
                     'id' => $p->id,
@@ -233,7 +248,9 @@ class ComboController extends Controller
 
         return response()->json([
             'available' => $available,
+            'by_location' => (object) $byLocation,
             'insufficient' => $insufficient,
+            'insufficient_at' => $insufficientAt,
             'next_window' => $nextWindow,
             'substitutes' => $substitutes,
         ]);
@@ -422,6 +439,8 @@ class ComboController extends Controller
                 'name' => $l->name,
                 'slug' => $l->slug,
                 'served' => in_array($l->id, $servedIds, true),
+                // 0 = kho được gán combo nhưng đang thiếu hẳn món → không cho chọn.
+                'sets' => $combo->setsInStockAt($l->id),
             ])
             ->values()
             ->all();

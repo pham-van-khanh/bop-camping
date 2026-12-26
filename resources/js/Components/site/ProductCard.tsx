@@ -1,5 +1,6 @@
 import { LocationBadges } from '@/Components/site/LocationBadge';
 import { money } from '@/lib/format';
+import { rentalLink, type RentalContext } from '@/lib/rentalLink';
 import type { ProductResource } from '@/types/product';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -23,10 +24,16 @@ export default function ProductCard({
     p,
     compact = false,
     index = 0,
+    eager = false,
+    rental,
 }: {
     p: ProductResource;
     compact?: boolean;
     index?: number;
+    /** Thẻ nằm ở màn hình đầu → hiện và tải ảnh ngay, không chờ cuộn tới. */
+    eager?: boolean;
+    /** Ngày + kho khách đang chọn ở danh sách — mang sang trang chi tiết. */
+    rental?: RentalContext;
 }) {
     const bg = gradFor(p.category.slug);
     const locations = p.locations ?? [];
@@ -53,7 +60,7 @@ export default function ProductCard({
     return (
         <motion.div
             data-butterfly-perch
-            initial={{ opacity: 0, y: 18 }}
+            initial={eager ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{
@@ -63,7 +70,7 @@ export default function ProductCard({
             }}
         >
             <Link
-                href={`/thiet-bi/${p.slug}`}
+                {...rentalLink(`/thiet-bi/${p.slug}`, rental)}
                 aria-label={
                     soldOut
                         ? `${p.name} — hết hàng${hasRange ? ' trong khoảng ngày đã chọn' : ''}`
@@ -82,7 +89,7 @@ export default function ProductCard({
                             /* Thẻ rộng ~293px ở lưới desktop, gần full width trên mobile
                                → @2x cần ~586px, browser chọn bậc 800 (bopcamping-ix4n). */
                             sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-                            loading="lazy"
+                            loading={eager ? 'eager' : 'lazy'}
                             decoding="async"
                             /* Kích thước nội tại cho audit CLS — khung 240px cố định +
                                object-cover nên con số không đổi bố cục thật. */

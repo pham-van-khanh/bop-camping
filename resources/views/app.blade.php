@@ -88,6 +88,11 @@
             <link rel="preload" as="image" href="{{ data_get($page, 'props.hero_banners.0.src') ?: '/images/album/beach-night-tent.webp' }}" fetchpriority="high">
         @endif
 
+        {{-- Ảnh chính của trang sản phẩm/combo (SeoService::preloadImage). --}}
+        @if ($mainImage = $seo['preload_image'] ?? null)
+            <link rel="preload" as="image" href="{{ $mainImage['url'] }}" @if ($mainImage['srcset']) imagesrcset="{{ $mainImage['srcset'] }}" imagesizes="{{ $mainImage['sizes'] }}" @endif fetchpriority="high">
+        @endif
+
         {{-- Favicon --}}
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">

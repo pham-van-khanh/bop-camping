@@ -3,7 +3,7 @@ import RentalRangeBar from '@/Components/site/RentalRangeBar';
 import SiteLayout from '@/Layouts/SiteLayout';
 import type { ProductResource } from '@/types/product';
 import { router } from '@inertiajs/react';
-import { MouseEvent, ReactNode, useState } from 'react';
+import { MouseEvent, ReactNode, useEffect, useRef, useState } from 'react';
 
 type Sort = 'pop' | 'low' | 'high';
 
@@ -112,6 +112,18 @@ export default function Products({
     const cat = filters.cat ?? '';
     const viTri = filters.vi_tri ?? '';
 
+    // Điện thoại: hàng chip vuốt ngang nên chip đang chọn có thể nằm ngoài màn hình.
+    // Cuộn đúng hàng đó (không dùng scrollIntoView, nó kéo cả trang).
+    const categoryRow = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const row = categoryRow.current;
+        const chip = row?.querySelector<HTMLElement>('[aria-current="page"]');
+        if (row && chip) {
+            row.scrollLeft =
+                chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+        }
+    }, [cat]);
+
     return (
         <>
             <main className="mx-auto max-w-[1400px] px-5 pb-10 pt-5 sm:pt-[34px]">
@@ -123,7 +135,8 @@ export default function Products({
                         className="font-extrabold tracking-tight text-ink"
                         style={{ fontSize: 'clamp(26px,3.4vw,36px)' }}
                     >
-                        {category?.heading ?? 'Chọn đồ cho chuyến đi'}
+                        {category?.heading ??
+                            'Thuê thiết bị cắm trại theo ngày'}
                     </h1>
                     {category?.intro && (
                         <p className="mt-2 max-w-[760px] whitespace-pre-line text-[14.5px] leading-relaxed text-pine">
@@ -236,7 +249,10 @@ export default function Products({
                 </div>
 
                 {/* category chips */}
-                <div className={`mb-4 sm:mb-[22px] ${chipRow}`}>
+                <div
+                    ref={categoryRow}
+                    className={`relative mb-4 sm:mb-[22px] ${chipRow}`}
+                >
                     <a
                         href={chipHref('')}
                         onClick={chipClick('')}
@@ -249,6 +265,7 @@ export default function Products({
                             key={c.id}
                             href={chipHref(c.slug)}
                             onClick={chipClick(c.slug)}
+                            aria-current={cat === c.slug ? 'page' : undefined}
                             className={chipBtn(cat === c.slug)}
                         >
                             {c.name}
@@ -296,7 +313,18 @@ export default function Products({
                 ) : (
                     <div className="grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4">
                         {products.map((p, i) => (
-                            <ProductCard key={p.id} p={p} index={i} />
+                            <ProductCard
+                                key={p.id}
+                                p={p}
+                                index={i}
+                                // Hai hàng đầu trên điện thoại / một hàng trên máy tính.
+                                eager={i < 4}
+                                rental={{
+                                    start: filters.start,
+                                    end: filters.end,
+                                    location: viTri,
+                                }}
+                            />
                         ))}
                     </div>
                 )}

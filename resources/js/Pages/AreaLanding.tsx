@@ -29,7 +29,8 @@ interface Props {
     products: ProductResource[];
     combos: ComboCardData[];
     tents: ProductResource[];
-    tent_category: { name: string; url: string } | null;
+    /** url = lều ở kho này; page_url = trang danh mục lều đầy đủ. */
+    tent_category: { name: string; url: string; page_url: string } | null;
     faqs: ItemFaqRow[];
     posts: PostCardData[];
     spots: SpotCardData[];
@@ -66,6 +67,8 @@ export default function AreaLanding({
         Boolean,
     ) as string[];
     const listHref = `/thiet-bi?vi-tri=${location.slug}`;
+    // Bấm món ở trang này thì trang chi tiết chọn sẵn kho này.
+    const rental = { location: location.slug };
     const pickup = hourLabel(site?.pickup_hour);
     const ret = hourLabel(site?.return_hour);
 
@@ -211,9 +214,26 @@ export default function AreaLanding({
                             }}
                         >
                             {tents.map((p, i) => (
-                                <ProductCard key={p.id} p={p} index={i} />
+                                <ProductCard
+                                    key={p.id}
+                                    p={p}
+                                    index={i}
+                                    rental={rental}
+                                />
                             ))}
                         </div>
+                        {tent_category && (
+                            <p className="mt-3 text-[14px] text-moss">
+                                Xem đủ mẫu và giá ở trang{' '}
+                                <Link
+                                    href={tent_category.page_url}
+                                    className="font-semibold text-grass hover:text-pine"
+                                >
+                                    thuê {tent_category.name.toLowerCase()}
+                                </Link>
+                                .
+                            </p>
+                        )}
                     </section>
                 )}
 
@@ -233,7 +253,12 @@ export default function AreaLanding({
                             }}
                         >
                             {products.map((p, i) => (
-                                <ProductCard key={p.id} p={p} index={i} />
+                                <ProductCard
+                                    key={p.id}
+                                    p={p}
+                                    index={i}
+                                    rental={rental}
+                                />
                             ))}
                         </div>
                     </section>
@@ -255,7 +280,12 @@ export default function AreaLanding({
                             }}
                         >
                             {combos.map((c, i) => (
-                                <ComboCard key={c.id} c={c} index={i} />
+                                <ComboCard
+                                    key={c.id}
+                                    c={c}
+                                    index={i}
+                                    rental={rental}
+                                />
                             ))}
                         </div>
                     </section>

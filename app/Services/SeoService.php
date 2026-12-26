@@ -47,6 +47,24 @@ class SeoService
         return array_filter($seo, fn ($v) => $v !== null);
     }
 
+    /** Cỡ ảnh chính trang sản phẩm/combo — PHẢI khớp MAIN_IMAGE_SIZES trong resources/js/lib/mainImage.ts, lệch là tải hai ảnh. */
+    private const MAIN_IMAGE_SIZES = '(min-width: 1024px) 668px, 100vw';
+
+    /**
+     * Khai ảnh chính của trang để app.blade.php tải sớm (nó là thứ lớn nhất khách chờ thấy).
+     *
+     * @param  array{url: string, srcset: string|null, type: string}|null  $image  mục ĐẦU của gallery
+     * @return array{preload_image?: array{url: string, srcset: string|null, sizes: string}}
+     */
+    public function preloadImage(?array $image): array
+    {
+        if ($image === null || $image['type'] !== 'image') {
+            return [];
+        }
+
+        return ['preload_image' => ['url' => $image['url'], 'srcset' => $image['srcset'], 'sizes' => self::MAIN_IMAGE_SIZES]];
+    }
+
     /**
      * Biến nội dung HTML thành một dòng văn xuôi sạch cho meta description.
      *

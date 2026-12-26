@@ -124,6 +124,18 @@ class AvailabilityService
     }
 
     /**
+     * Số combo còn thuê được ở TỪNG kho đang bán combo — khách nhìn số này để chọn kho.
+     *
+     * @return array<int, int> [service_location_id => số bộ]
+     */
+    public function comboByLocations(Combo $combo, Carbon $start, Carbon $end): array
+    {
+        return $combo->openServiceLocations()
+            ->mapWithKeys(fn (ServiceLocation $loc) => [$loc->id => $this->comboAvailable($combo, $start, $end, $loc)])
+            ->all();
+    }
+
+    /**
      * Kiểm tra có đủ số combo cần thuê không (mirror isAvailable cho product).
      */
     public function isComboAvailable(Combo $combo, Carbon $start, Carbon $end, int $needed = 1, ?ServiceLocation $location = null): bool
@@ -134,8 +146,10 @@ class AvailabilityService
     /**
      * Case 4 — các món con làm combo hết trong khoảng [start, end]:
      * món có intdiv(available, qty) < needed, kèm số còn/số cần để hiển thị.
+     * reason: 'stock' = kho không có đủ món này nên đổi ngày cũng vô ích; 'booked' = đủ món
+     * nhưng đơn khác đang giữ.
      *
-     * @return array<int, array{product: Product, available: int, required: int}>
+     * @return array<int, array{product: Product, available: int, required: int, reason: 'stock'|'booked'}>
      */
     public function comboInsufficientItems(Combo $combo, Carbon $start, Carbon $end, int $needed = 1, ?ServiceLocation $location = null): array
     {
@@ -148,10 +162,13 @@ class AvailabilityService
             }
             $available = $this->availableQuantity($item->product, $start, $end, $location);
             if (intdiv($available, $item->quantity) < $needed) {
+                $required = $item->quantity * $needed;
+                $stock = $location === null ? (int) $item->product->quantity : $item->product->stockAt($location->id);
                 $insufficient[] = [
                     'product' => $item->product,
                     'available' => $available,
-                    'required' => $item->quantity * $needed,
+                    'required' => $required,
+                    'reason' => $stock < $required ? 'stock' : 'booked',
                 ];
             }
         }

@@ -22,4 +22,5 @@ export const EVENTS = {
     toast: 'bop:toast',
     openLogin: 'bop:open-login',
     openCookieSettings: 'bop:open-cookie-settings',
+    openFeedback: 'bop:open-feedback',
 } as const;

@@ -25,6 +25,8 @@ export type CartLine = {
     locations?: CartLocation[];
     // Cửa hàng khách CHỌN cho dòng này (per-store stock). null = chưa chọn → checkout tự gán.
     location_id?: number | null;
+    // Slug của chính cửa hàng đó — để so vị trí (locations chỉ có slug/name).
+    location_slug?: string | null;
     // Dòng combo (PRD combo): id trỏ vào combos, kèm danh sách món để mở rộng xem.
     kind?: 'product' | 'combo';
     comboItems?: { name: string; qty: number }[];
@@ -119,8 +121,14 @@ export function addLine(line: CartLine) {
             l.start === line.start &&
             l.end === line.end,
     );
-    if (i >= 0) lines[i].qty += line.qty;
-    else lines.push(line);
+    if (i >= 0) {
+        lines[i].qty += line.qty;
+        // Lần trước chưa chọn kho, lần này có chọn → dòng gộp phải theo kho mới chọn.
+        if (line.location_id != null) {
+            lines[i].location_id = line.location_id;
+            lines[i].location_slug = line.location_slug;
+        }
+    } else lines.push(line);
     save(lines);
     // Mọi đường thêm vào giỏ (trang SP, combo, gợi ý trong giỏ) đều đi qua đây → đo 1 chỗ.
     trackAddToCart(itemFromCartLine(line));
@@ -174,21 +182,29 @@ export function cartCount(lines = getCart()) {
 }
 
 /**
+ * Vị trí thật sự của dòng: khách đã chọn kho thì CHỈ còn kho đó. Trả [] khi kho đã chọn không
+ * còn phục vụ món này (admin đổi) — cùng nghĩa "không bán được ở đâu". undefined = dòng cũ.
+ */
+export function lineLocations(l: CartLine): CartLocation[] | undefined {
+    return l.location_slug
+        ? l.locations?.filter((x) => x.slug === l.location_slug)
+        : l.locations;
+}
+
+/**
  * Vị trí chung của giỏ = giao vị trí của TẤT CẢ dòng có ràng buộc vị trí.
  * Dòng không có locations (giỏ cũ) coi như "không ràng buộc" → bỏ qua khi giao.
  * Trả [] nghĩa là giỏ chưa có ràng buộc (trống hoặc toàn dòng cũ).
  */
 export function cartCommonLocations(lines = getCart()): CartLocation[] {
-    const constrained = lines.filter(
-        (l) => l.locations && l.locations.length > 0,
-    );
+    const constrained = lines
+        .map(lineLocations)
+        .filter((x): x is CartLocation[] => !!x && x.length > 0);
     if (constrained.length === 0) return [];
 
-    let common = constrained[0].locations as CartLocation[];
-    for (const l of constrained.slice(1)) {
-        const slugs = new Set(
-            (l.locations as CartLocation[]).map((x) => x.slug),
-        );
+    let common = constrained[0];
+    for (const locations of constrained.slice(1)) {
+        const slugs = new Set(locations.map((x) => x.slug));
         common = common.filter((c) => slugs.has(c.slug));
     }
     return common;
@@ -221,12 +237,10 @@ export function locationConflict(
  * kho nào, bopcamping-6qsm), hoặc ≥2 dòng ràng buộc nhưng không có vị trí chung.
  */
 export function cartHasLocationConflict(lines = getCart()): boolean {
-    if (lines.some((l) => l.locations && l.locations.length === 0)) return true;
+    const locations = lines.map(lineLocations);
+    if (locations.some((x) => x && x.length === 0)) return true;
+    if (locations.filter((x) => x && x.length > 0).length < 2) return false;
 
-    const constrained = lines.filter(
-        (l) => l.locations && l.locations.length > 0,
-    );
-    if (constrained.length < 2) return false;
     return cartCommonLocations(lines).length === 0;
 }
 

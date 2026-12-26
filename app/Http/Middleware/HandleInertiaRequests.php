@@ -201,8 +201,8 @@ class HandleInertiaRequests extends Middleware
             'morning_end_hour' => (int) $s->morning_end_hour,
             'afternoon_start_hour' => (int) $s->afternoon_start_hour,
             // slug: footer link sang trang khu vực /thue-do-cam-trai/{slug} (bopcamping-y05c).
-            'addresses' => ServiceLocation::open()->ordered()->get(['name', 'slug', 'area'])
-                ->map(fn (ServiceLocation $l) => ['name' => $l->name, 'slug' => $l->slug, 'area' => $l->area])
+            'addresses' => ServiceLocation::open()->ordered()->get(['name', 'slug', 'area', 'address'])
+                ->map(fn (ServiceLocation $l) => ['name' => $l->name, 'slug' => $l->slug, 'area' => $l->area, 'address' => $l->address])
                 ->values(),
         ];
     }

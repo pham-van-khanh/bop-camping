@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/site/Breadcrumbs';
 import { COMBO_GRAD } from '@/Components/site/ComboCard';
 import DateRangeCalendar from '@/Components/site/DateRangeCalendar';
 import ItemFaq, { type ItemFaqRow } from '@/Components/site/ItemFaq';
@@ -18,15 +19,18 @@ import { trackViewItem } from '@/lib/analytics';
 import { emit, EVENTS } from '@/lib/bus';
 import {
     addLine,
+    cartChosenStoreId,
     cartSuggestedRange,
     clearCart,
+    lineLocations,
     locationConflict,
     type CartLine,
     type CartLocation,
 } from '@/lib/cart';
 import { dayCount, ddmm, money, rangeText, toISO } from '@/lib/format';
+import { MAIN_IMAGE_SIZES } from '@/lib/mainImage';
 import { durationTierPercent, netFromGross } from '@/lib/pricing';
-import { queryDateRange } from '@/lib/queryDateRange';
+import { queryDateRange, queryLocationSlug } from '@/lib/queryDateRange';
 import {
     isHalfDaySession,
     type HalfSession,
@@ -76,12 +80,18 @@ type ComboData = {
 // Kết quả check tồn kho realtime từ /combos/{slug}/kha-dung (Case 4)
 type AvailabilityResult = {
     available: number;
+    /** Số bộ còn thuê được ở từng kho (id kho → số bộ). */
+    by_location?: Record<number, number>;
     insufficient: {
         product_id: number;
         name: string;
         available: number;
         required: number;
+        /** stock = kho không có đủ món này (đổi ngày cũng vậy); booked = đơn khác đang giữ. */
+        reason?: 'stock' | 'booked';
     }[];
+    /** Kho mà danh sách thiếu món ở trên đang nói tới. */
+    insufficient_at?: string | null;
     next_window: { start: string; end: string } | null;
     substitutes: {
         id: number;
@@ -92,8 +102,18 @@ type AvailabilityResult = {
     }[];
 };
 
-/** Cơ sở để hiện trên trang combo — `served=false` thì khoá lại (bopcamping-gmup). */
-type ComboStore = { id: number; name: string; slug: string; served: boolean };
+/**
+ * Cơ sở để hiện trên trang combo — `served=false` thì khoá lại (bopcamping-gmup).
+ * `sets` = số bộ ráp được từ tồn của kho, chưa xét ngày; 0 = kho đang thiếu hẳn món.
+ */
+type ComboStore = {
+    id: number;
+    name: string;
+    slug: string;
+    served: boolean;
+    sets?: number;
+};
+const storeCanSell = (s: ComboStore) => s.served && s.sets !== 0;
 
 interface Props {
     combo: ComboData;
@@ -181,6 +201,23 @@ export default function ComboDetail({
     const [qty, setQty] = useState(1);
     const [avail, setAvail] = useState<AvailabilityResult | null>(null);
     const [checking, setChecking] = useState(false);
+    // Kho khách chọn. null = chưa chọn → checkout tự gán kho còn nhiều bộ nhất.
+    const sellable = stores.filter(storeCanSell);
+    const [storeId, setStoreId] = useState<number | null>(
+        sellable.length === 1 ? sellable[0].id : null,
+    );
+    // Chọn sẵn: kho đang lọc ở danh sách, không có thì theo kho của giỏ (giỏ chỉ giữ một kho).
+    // Đọc sau khi vẽ xong để HTML server in ra không lệch với trình duyệt.
+    useEffect(() => {
+        const slug = queryLocationSlug();
+        const cartStore = cartChosenStoreId();
+        const wanted =
+            sellable.find((s) => s.slug === slug) ??
+            sellable.find((s) => s.id === cartStore);
+        if (wanted) setStoreId(wanted.id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [combo.id]);
+    const chosenStore = stores.find((s) => s.id === storeId) ?? null;
     const [conflict, setConflict] = useState<{
         pending: CartLine;
         cartLocations: CartLocation[];
@@ -221,7 +258,8 @@ export default function ComboDetail({
         }
         const seq = ++fetchSeq.current;
         setChecking(true);
-        fetch(`/combos/${combo.slug}/kha-dung?start=${start}&end=${end}`, {
+        const at = storeId != null ? `&location_id=${storeId}` : '';
+        fetch(`/combos/${combo.slug}/kha-dung?start=${start}&end=${end}${at}`, {
             headers: { Accept: 'application/json' },
         })
             .then((r) => (r.ok ? r.json() : null))
@@ -235,7 +273,7 @@ export default function ComboDetail({
             })
             .catch(() => seq === fetchSeq.current && setAvail(null))
             .finally(() => seq === fetchSeq.current && setChecking(false));
-    }, [start, end, combo.slug]);
+    }, [start, end, combo.slug, storeId]);
 
     const days = start && end ? dayCount(start, end) : 0;
     const canAdd =
@@ -278,6 +316,8 @@ export default function ComboDetail({
         start: start as string,
         end: end as string,
         locations: combo.locations,
+        location_id: chosenStore?.id ?? null,
+        location_slug: chosenStore?.slug ?? null,
         // Buổi chỉ gửi khi thuê đúng 1 ngày; nhiều ngày thì server cũng bỏ (bopcamping-w7gi).
         session: days === 1 ? session : null,
         early_return_pct: earlyPct,
@@ -296,7 +336,7 @@ export default function ComboDetail({
         if (!canAdd) return;
         const line = buildLine();
         const { conflict: hasConflict, cartLocations } = locationConflict(
-            combo.locations,
+            lineLocations(line),
         );
         if (hasConflict) {
             setConflict({ pending: line, cartLocations });
@@ -458,7 +498,7 @@ export default function ComboDetail({
         canAdd,
         needSession: rentMode === 'session' && halfSession === null,
         pricePerDay: combo.combo_price,
-        idleNote: `Combo ${combo.items.length} món · cọc ${money(combo.deposit)}`,
+        idleNote: `Cọc ${money(combo.deposit)}`,
         subtotal,
         readyNote:
             rentMode === 'session'
@@ -473,12 +513,13 @@ export default function ComboDetail({
     return (
         <>
             <main className="mx-auto max-w-[1400px] px-5 pb-12 pt-6">
-                <Link
-                    href="/combos"
-                    className="mb-2.5 inline-block py-2 text-[14px] font-semibold text-moss hover:text-grass"
-                >
-                    ← Tất cả combo
-                </Link>
+                <Breadcrumbs
+                    items={[
+                        { label: 'Trang chủ', href: '/' },
+                        { label: 'Combo', href: '/combos' },
+                        { label: combo.name },
+                    ]}
+                />
                 <div className="grid grid-cols-1 items-start gap-[34px] lg:grid-cols-[minmax(0,1fr)_440px]">
                     {/* gallery */}
                     <div>
@@ -510,7 +551,7 @@ export default function ComboDetail({
                                     <img
                                         src={activeSlide.src}
                                         srcSet={activeSlide.srcset ?? undefined}
-                                        sizes="(min-width: 1024px) 668px, 100vw"
+                                        sizes={MAIN_IMAGE_SIZES}
                                         alt={combo.name}
                                         onClick={() => setLightboxOpen(true)}
                                         className="absolute inset-0 h-full w-full cursor-zoom-in object-cover"
@@ -772,41 +813,74 @@ export default function ComboDetail({
                                     <span className="text-[14.5px] font-extrabold tracking-tight text-ink">
                                         Combo này có tại
                                     </span>
+                                    {sellable.length > 1 && (
+                                        <span className="text-[12px] text-moss">
+                                            · bấm chọn kho gần bạn
+                                        </span>
+                                    )}
                                 </div>
                                 <div className="flex flex-wrap gap-2.5">
-                                    {stores.map((st) => (
-                                        <div
-                                            key={st.id}
-                                            aria-disabled={!st.served}
-                                            className={`flex items-center gap-2 rounded-[12px] border px-3.5 py-2.5 text-left ${
-                                                st.served
-                                                    ? 'border-grass bg-[#eef5e1]'
-                                                    : 'border-cardBorder bg-[#f6f8f1] opacity-60'
-                                            }`}
-                                        >
-                                            <span
-                                                className={`grid h-[18px] w-[18px] place-items-center rounded-full border text-[10px] font-bold ${
-                                                    st.served
-                                                        ? 'border-grass bg-grass text-white'
-                                                        : 'border-[#c4cca8] text-transparent'
+                                    {stores.map((st) => {
+                                        const on = storeId === st.id;
+                                        // Chưa chọn ngày thì chưa có số theo kho.
+                                        const left =
+                                            avail?.by_location?.[st.id];
+                                        const off =
+                                            !storeCanSell(st) || left === 0;
+                                        const note = !st.served
+                                            ? 'không có'
+                                            : st.sets === 0
+                                              ? 'chưa đủ món'
+                                              : left === undefined
+                                                ? 'có combo này'
+                                                : left === 0
+                                                  ? 'Tạm hết'
+                                                  : `còn ${left} bộ`;
+
+                                        return (
+                                            <button
+                                                key={st.id}
+                                                type="button"
+                                                // Kho đang chọn mà hết thì vẫn bấm được để bỏ chọn.
+                                                disabled={off && !on}
+                                                aria-disabled={off}
+                                                aria-pressed={on}
+                                                onClick={() =>
+                                                    setStoreId(
+                                                        on ? null : st.id,
+                                                    )
+                                                }
+                                                className={`flex items-center gap-2 rounded-[12px] border px-3.5 py-2.5 text-left transition ${
+                                                    off
+                                                        ? 'border-cardBorder bg-[#f6f8f1] opacity-60'
+                                                        : on
+                                                          ? 'border-grass bg-[#eef5e1]'
+                                                          : 'border-cardBorder bg-white hover:border-grass'
                                                 }`}
                                             >
-                                                ✓
-                                            </span>
-                                            <span className="leading-tight">
-                                                <span className="block text-[13.5px] font-bold text-ink">
-                                                    {st.name}
-                                                </span>
                                                 <span
-                                                    className={`block text-[11.5px] font-semibold ${st.served ? 'text-moss' : 'text-campfire'}`}
+                                                    aria-hidden
+                                                    className={`grid h-[18px] w-[18px] place-items-center rounded-full border text-[10px] font-bold ${
+                                                        on
+                                                            ? 'border-grass bg-grass text-white'
+                                                            : 'border-[#c4cca8] text-transparent'
+                                                    }`}
                                                 >
-                                                    {st.served
-                                                        ? 'có combo này'
-                                                        : 'không có'}
+                                                    ✓
                                                 </span>
-                                            </span>
-                                        </div>
-                                    ))}
+                                                <span className="leading-tight">
+                                                    <span className="block text-[13.5px] font-bold text-ink">
+                                                        {st.name}
+                                                    </span>
+                                                    <span
+                                                        className={`block text-[11.5px] font-semibold ${off ? 'text-campfire' : 'text-moss'}`}
+                                                    >
+                                                        {note}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         )}
@@ -1052,6 +1126,9 @@ export default function ComboDetail({
                                         >
                                             Còn đủ {avail.available} bộ combo
                                             cho khoảng này
+                                            {chosenStore
+                                                ? ` ở kho ${chosenStore.name}`
+                                                : ''}
                                         </div>
                                     ) : soldOut && avail ? (
                                         /* Case 4 — combo hết một phần: món nào hết + gợi ý (PRD 5.5) */
@@ -1061,6 +1138,9 @@ export default function ComboDetail({
                                         >
                                             <div className="mb-1.5 font-bold text-[#b3493a]">
                                                 Combo tạm hết trong khoảng này
+                                                {avail.insufficient_at
+                                                    ? ` ở kho ${avail.insufficient_at}`
+                                                    : ''}
                                             </div>
                                             {avail.insufficient.map((it) => (
                                                 <div
@@ -1071,12 +1151,26 @@ export default function ComboDetail({
                                                     <span className="font-semibold">
                                                         {it.name}
                                                     </span>{' '}
-                                                    đã được thuê hết
-                                                    {start && end
-                                                        ? ` trong ${ddmm(start)}–${ddmm(end)}`
-                                                        : ''}{' '}
-                                                    (còn {it.available}, cần{' '}
-                                                    {it.required})
+                                                    {it.reason === 'stock' ? (
+                                                        <>
+                                                            — kho{' '}
+                                                            {
+                                                                avail.insufficient_at
+                                                            }{' '}
+                                                            chỉ có{' '}
+                                                            {it.available}, cần{' '}
+                                                            {it.required}
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            đã được thuê hết
+                                                            {start && end
+                                                                ? ` trong ${ddmm(start)}–${ddmm(end)}`
+                                                                : ''}{' '}
+                                                            (còn {it.available},
+                                                            cần {it.required})
+                                                        </>
+                                                    )}
                                                 </div>
                                             ))}
                                             {avail.next_window && (
@@ -1366,9 +1460,11 @@ export default function ComboDetail({
                             <span className="font-semibold text-pine">
                                 {combo.name}
                             </span>
-                            ” chỉ phục vụ tại{' '}
+                            ” đang chọn ở{' '}
                             <span className="font-semibold text-pine">
-                                {combo.locations.map((l) => l.name).join(' · ')}
+                                {(lineLocations(conflict.pending) ?? [])
+                                    .map((l) => l.name)
+                                    .join(' · ')}
                             </span>{' '}
                             nên không thể thêm cùng giỏ. Mỗi đơn chỉ thuê tại
                             một vị trí.

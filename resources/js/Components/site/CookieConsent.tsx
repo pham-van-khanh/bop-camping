@@ -88,14 +88,14 @@ export default function CookieConsent() {
             aria-labelledby="cookie-consent-title"
             aria-describedby="cookie-consent-desc"
             tabIndex={-1}
-            className="fixed inset-x-0 bottom-0 z-[90] border-t border-cardBorder bg-card px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3.5 shadow-toast outline-none sm:bottom-5 sm:left-5 sm:right-auto sm:w-[400px] sm:rounded-card sm:border sm:pb-3.5"
+            className="fixed inset-x-0 bottom-0 z-[90] border-t border-cardBorder bg-card px-5 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 shadow-toast outline-none sm:bottom-5 sm:left-5 sm:right-auto sm:w-[400px] sm:rounded-card sm:border sm:pb-3.5 sm:pt-3.5"
         >
             {/* Cấu trúc theo banner adidas (chủ shop chọn) nhưng viết đúng việc Bốp làm, và
                 câu chữ đổi theo công cụ đang bật: chỉ GA → "phân tích", có pixel/GTM → nói
                 rõ "quảng cáo". Không nêu tên nền tảng (chủ shop yêu cầu bỏ phần Google);
                 tên công cụ + danh sách cookie nằm ở Chính sách bảo mật. Tránh chữ "theo dõi
                 bạn" của bản gốc vì dễ làm khách lo. */}
-            <div className="flex items-center gap-2.5">
+            <div className="hidden items-center gap-2.5 sm:flex">
                 <CookieIcon />
                 <h2
                     id="cookie-consent-title"
@@ -104,9 +104,25 @@ export default function CookieConsent() {
                     Cookie giúp bạn có trải nghiệm tốt hơn trên Bốp Camping
                 </h2>
             </div>
+            {/* Điện thoại: câu ngắn — bản đầy đủ cao 1/3 màn hình, che giá và nút đặt. Vẫn đủ
+                ba ý bắt buộc: dùng để làm gì, từ chối cũng được, xem chi tiết ở đâu. */}
+            <p
+                data-testid="cookie-short"
+                className="mb-0 text-[13px] leading-[1.45] text-moss sm:hidden"
+            >
+                Bốp dùng cookie{' '}
+                {scope === 'ads' ? 'phân tích và quảng cáo' : 'phân tích'} để
+                cải thiện web. Từ chối vẫn thuê đồ bình thường.{' '}
+                <Link
+                    href="/chinh-sach-bao-mat"
+                    className="font-semibold text-grass underline underline-offset-2 hover:text-pine"
+                >
+                    Chi tiết
+                </Link>
+            </p>
             <p
                 id="cookie-consent-desc"
-                className="mb-0 mt-2 text-[13px] leading-[1.55] text-moss"
+                className="mb-0 mt-2 hidden text-[13px] leading-[1.55] text-moss sm:block"
             >
                 {scope === 'ads' ? (
                     <>
@@ -137,7 +153,7 @@ export default function CookieConsent() {
             </p>
             {/* Hai nút GIỐNG HỆT nhau (cỡ, màu, thứ tự đọc) — tô đậm riêng "Đồng ý" là
                 dark pattern mà hướng dẫn GDPR/CookieYes cấm: lựa chọn phải tự do. */}
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:mt-3">
                 <button
                     type="button"
                     onClick={() => decide(false)}

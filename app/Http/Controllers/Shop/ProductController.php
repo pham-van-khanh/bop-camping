@@ -448,11 +448,14 @@ class ProductController extends Controller
         $seoDesc = $this->seo->productDescription($p);
 
         $bannerCombo = $this->bannerCombo($p);
+        $shaped = $this->cards->product($p);
+        $accessories = $this->activeAccessories($p);
+        MediaVariantService::warm($accessories->pluck('thumbnail'));
 
         return Inertia::render('ProductDetail', [
             // specs/setup_content chỉ cần ở trang chi tiết — merge ngoài shape()
             // để card danh sách (shape dùng chung) không phải chở thêm payload.
-            'product' => array_merge($this->cards->product($p), [
+            'product' => array_merge($shaped, [
                 'specs' => $p->specs ?? [],
                 'setup_content' => $p->setup_content,
                 'brand' => $p->brand,
@@ -472,7 +475,7 @@ class ProductController extends Controller
             // Per-store: tồn theo từng cửa hàng phục vụ — trang SP hiện "Vinh: N / Hà Nội: M"
             'stock_by_location' => $stockByLocation,
             // Case 2 (US-03): "thường thuê cùng" — FE lọc còn hàng theo khoảng ngày (AC-9)
-            'accessories' => $this->activeAccessories($p)
+            'accessories' => $accessories
                 ->map(fn (Product $a) => [
                     'id' => $a->id,
                     'slug' => $a->slug,
@@ -480,7 +483,8 @@ class ProductController extends Controller
                     'price_per_day' => (int) $a->price_per_day,
                     'deposit' => (int) ($a->deposit ?? 0),
                     'quantity' => (int) $a->quantity,
-                    'thumbnail' => $a->thumbnail ? Storage::disk('media')->url($a->thumbnail) : null,
+                    'thumbnail' => $a->thumbnail ? MediaVariantService::payload($a->thumbnail)['url'] : null,
+                    'thumbnail_srcset' => $a->thumbnail ? MediaVariantService::payload($a->thumbnail)['srcset'] : null,
                     'category' => ['name' => $a->category->name, 'slug' => $a->category->slug],
                     'locations' => $this->cards->productLocations($a),
                 ])->values(),
@@ -512,11 +516,12 @@ class ProductController extends Controller
                     $this->seo->breadcrumb([
                         ['Trang chủ', url('/')],
                         ['Thuê đồ', url('/thiet-bi')],
+                        [$p->category->name, $p->category->publicUrl()],
                         [$p->name, url()->current()],
                     ]),
                     $this->seo->faqPage($p->faqs ?? []),
                 ])),
-            ],
+            ] + $this->seo->preloadImage($shaped['images'][0] ?? null),
         ]);
     }
 

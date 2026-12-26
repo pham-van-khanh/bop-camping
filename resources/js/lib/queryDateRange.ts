@@ -28,3 +28,10 @@ export function queryDateRange(): { start: string; end: string } | null {
 
     return { start, end };
 }
+
+/** Kho (slug) khách đã chọn ở trang danh sách — ?vi-tri=. Trang chi tiết tự đối chiếu với kho nó có. */
+export function queryLocationSlug(): string | null {
+    if (typeof window === 'undefined') return null;
+
+    return new URLSearchParams(window.location.search).get('vi-tri') || null;
+}

@@ -160,6 +160,13 @@ export default function Footer() {
                         >
                             Chính sách hủy / đổi / trả
                         </Link>
+                        <button
+                            type="button"
+                            onClick={() => emit(EVENTS.openFeedback)}
+                            className="text-left hover:text-grass"
+                        >
+                            Góp ý cho shop
+                        </button>
                         {/* Mở lại banner cookie để đổi ý (bopcamping-vqwr). Không dùng
                             công cụ phân tích nào thì không có gì để chỉnh. */}
                         {analytics && (
@@ -231,7 +238,9 @@ export default function Footer() {
                         {(site?.addresses ?? []).map((a) => (
                             <span key={a.name} className="block">
                                 {a.name}
-                                {a.area ? ` – ${a.area}` : ''}
+                                {(a.address ?? a.area)
+                                    ? ` – ${a.address ?? a.area}`
+                                    : ''}
                             </span>
                         ))}
                     </div>

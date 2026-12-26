@@ -54,6 +54,8 @@ vi.mock('@/Components/site/DateRangeCalendar', () => ({
 vi.mock('@/lib/cart', () => ({
     addLine: vi.fn(),
     clearCart: vi.fn(),
+    cartChosenStoreId: () => null,
+    lineLocations: () => [],
     cartSuggestedRange: () => ({ start: '2026-09-01', end: '2026-09-01' }), // ĐÚNG 1 NGÀY
     locationConflict: () => ({ conflict: false, cartLocations: [] }),
 }));

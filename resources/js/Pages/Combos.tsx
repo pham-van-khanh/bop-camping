@@ -40,11 +40,11 @@ export default function Combos({
                     className="mb-2 font-extrabold tracking-tight text-ink"
                     style={{ fontSize: 'clamp(24px,3vw,32px)' }}
                 >
-                    Combo tiết kiệm
+                    Combo thuê đồ cắm trại trọn bộ
                 </h1>
                 <p className="mb-5 max-w-[560px] text-moss">
                     Trọn bộ đồ camping gói sẵn theo nhu cầu — không phải nghĩ
-                    mình thiếu gì, cọc thấp hơn thuê lẻ từng món.
+                    mình thiếu gì, cọc thường thấp hơn thuê lẻ từng món.
                 </p>
 
                 {/* Thanh khoảng ngày dùng CHUNG với /thiet-bi — trạng thái còn/hết của mọi combo
@@ -96,6 +96,11 @@ export default function Combos({
                                 index={i}
                                 // Hàng đầu trên desktop là 4–5 thẻ; ảnh thẻ đầu là ảnh LCP.
                                 eager={i < 4}
+                                rental={{
+                                    start: filters.start,
+                                    end: filters.end,
+                                    location: filters.vi_tri,
+                                }}
                             />
                         ))}
                     </div>

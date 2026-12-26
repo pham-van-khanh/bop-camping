@@ -84,6 +84,11 @@ export default function SeasonalHero({
                                 {/* h1 là câu chứa từ khoá (lib/homeSeo.ts); khẩu hiệu ở trên chỉ
                                     là đoạn văn trang trí. */}
                                 <h1 className="hero-lead">{HOME_H1}</h1>
+                                {servedAreas && (
+                                    <p className="md:hidden">
+                                        Nhận đồ tại {servedAreas}
+                                    </p>
+                                )}
                                 <p className="hidden md:block">
                                     Giao tận nơi
                                     {servedAreas ? ` tại ${servedAreas}` : ''},

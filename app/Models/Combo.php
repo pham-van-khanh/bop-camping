@@ -142,11 +142,26 @@ class Combo extends Model
     }
 
     /** @return Collection<int, ServiceLocation> */
-    private function openServiceLocations()
+    public function openServiceLocations()
     {
         $this->loadMissing('serviceLocations');
 
-        return $this->serviceLocations->where('status', 'open');
+        return $this->serviceLocations->where('status', 'open')->sortBy('sort_order')->values();
+    }
+
+    /**
+     * Số bộ kho này ráp được từ tồn đang có, CHƯA xét ngày. 0 = kho thiếu hẳn món nào đó nên
+     * không ngày nào giao được combo từ đây.
+     */
+    public function setsInStockAt(int $serviceLocationId): int
+    {
+        $this->loadMissing('items.product.serviceLocations');
+
+        return (int) $this->items
+            ->map(fn (ComboItem $item) => $item->product && $item->quantity > 0
+                ? intdiv($item->product->stockAt($serviceLocationId), $item->quantity)
+                : 0)
+            ->min();
     }
 
     /**
