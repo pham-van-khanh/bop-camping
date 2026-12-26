@@ -82,12 +82,12 @@ class SeoOnPageTest extends TestCase
     }
 
     /** @test */
-    public function combo_without_subtitle_keeps_the_old_title(): void
+    public function combo_without_subtitle_leads_with_the_rental_phrase(): void
     {
         $this->combo();
 
         $this->get('/combos/relax')->assertInertia(fn ($p) => $p
-            ->where('seo.title', 'Relax — Thuê trọn bộ tại BỐP CAMPING')
+            ->where('seo.title', 'Thuê combo Relax trọn bộ | BỐP CAMPING')
             ->where('combo.subtitle', null)
         );
     }

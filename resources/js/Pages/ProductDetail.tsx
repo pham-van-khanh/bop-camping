@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/Components/site/Breadcrumbs';
 import { COMBO_GRAD } from '@/Components/site/ComboCard';
 import DateRangeCalendar from '@/Components/site/DateRangeCalendar';
 import ItemFaq from '@/Components/site/ItemFaq';
@@ -20,16 +21,19 @@ import { trackViewItem } from '@/lib/analytics';
 import { emit, EVENTS } from '@/lib/bus';
 import {
     addLine,
+    cartChosenStoreId,
     cartSuggestedRange,
     clearCart,
+    lineLocations,
     locationConflict,
     type CartLine,
     type CartLocation,
 } from '@/lib/cart';
 import { dayCount, ddmm, fromISO, money, rangeText, toISO } from '@/lib/format';
 import { gradFor } from '@/lib/grad';
+import { MAIN_IMAGE_SIZES } from '@/lib/mainImage';
 import { durationTierPercent, netFromGross } from '@/lib/pricing';
-import { queryDateRange } from '@/lib/queryDateRange';
+import { queryDateRange, queryLocationSlug } from '@/lib/queryDateRange';
 import {
     isHalfDaySession,
     type HalfSession,
@@ -42,13 +46,6 @@ import type { ProductResource } from '@/types/product';
 import { Link, usePage } from '@inertiajs/react';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
-/**
- * Khung ảnh chính: full width trên mobile, cột ~668px từ breakpoint lg (grid
- * lg:grid-cols-[minmax(0,1fr)_440px] trong max-w-[1400px], trừ padding + dải thumb).
- * Nói đúng cỡ thì browser mới chọn được bậc srcset hợp lý thay vì tải bậc to nhất.
- */
-const MAIN_IMAGE_SIZES = '(min-width: 1024px) 668px, 100vw';
-
 /** Phụ kiện "thường thuê cùng" (Case 2, US-03) — admin gán tay ở form sản phẩm. */
 type AccessoryItem = {
     id: number;
@@ -58,6 +55,7 @@ type AccessoryItem = {
     deposit: number;
     quantity: number;
     thumbnail: string | null;
+    thumbnail_srcset?: string | null;
     category: { name: string; slug: string };
     locations: CartLocation[];
 };
@@ -209,6 +207,19 @@ export default function ProductDetail({
         () => new Set(accessories.map((a) => a.id)),
     );
     const [accQty, setAccQty] = useState<Record<number, number>>({});
+
+    // Chọn sẵn: kho đang lọc ở danh sách, không có thì theo kho của giỏ (giỏ chỉ giữ một kho).
+    // Đọc sau khi vẽ xong để HTML server in ra không lệch với trình duyệt.
+    useEffect(() => {
+        const slug = queryLocationSlug();
+        const cartStore = cartChosenStoreId();
+        const open = stores.filter((s) => s.quantity > 0);
+        const wanted =
+            open.find((s) => s.slug === slug) ??
+            open.find((s) => s.id === cartStore);
+        if (wanted) setStoreId(wanted.id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [product.id]);
 
     // Store đang chọn mà hết sạch trong khoảng ngày → tự bỏ chọn để khách chọn cơ sở khác.
     useEffect(() => {
@@ -427,6 +438,7 @@ export default function ProductDetail({
         end: end as string,
         locations,
         location_id: storeId, // per-store: cửa hàng khách chọn (null = checkout tự gán)
+        location_slug: stores.find((s) => s.id === storeId)?.slug ?? null,
         early_return_pct: product.early_return_discount_pct ?? 0, // ưu đãi trả sớm trong ngày (adr_pricing_models)
         // Buổi khách chọn — chỉ áp khi thuê ĐÚNG 1 NGÀY (spec 2026-07-26); nhiều ngày = null.
         session: start && end && start === end ? session : null,
@@ -446,8 +458,9 @@ export default function ProductDetail({
         if (!canAdd || !start || !end) return;
         const line = buildLine();
         // Giỏ chỉ giữ 1 vị trí: nếu món mới khác vị trí với giỏ → hỏi trước khi thay.
-        const { conflict: hasConflict, cartLocations } =
-            locationConflict(locations);
+        const { conflict: hasConflict, cartLocations } = locationConflict(
+            lineLocations(line),
+        );
         if (hasConflict) {
             setConflict({ pending: [line], cartLocations });
             return;
@@ -680,12 +693,17 @@ export default function ProductDetail({
     return (
         <>
             <main className="mx-auto max-w-[1400px] px-5 pb-12 pt-6">
-                <Link
-                    href="/thiet-bi"
-                    className="mb-2.5 inline-block py-2 text-[14px] font-semibold text-moss hover:text-grass"
-                >
-                    ← Quay lại danh sách
-                </Link>
+                <Breadcrumbs
+                    items={[
+                        { label: 'Trang chủ', href: '/' },
+                        { label: 'Thuê đồ', href: '/thiet-bi' },
+                        {
+                            label: product.category.name,
+                            href: `/thiet-bi?cat=${product.category.slug}`,
+                        },
+                        { label: product.name },
+                    ]}
+                />
                 {/* grid-cols-1 = minmax(0,1fr): chặn hàng thumbs ngang kéo giãn track làm tràn trang mobile */}
                 <div className="grid grid-cols-1 items-start gap-[34px] lg:grid-cols-[minmax(0,1fr)_440px]">
                     {/* gallery: thumbnails cột dọc trái (desktop) + ảnh chính (1.1) */}
@@ -837,6 +855,11 @@ export default function ProductDetail({
                                     ? `Hết hàng${stockAt}`
                                     : `${lowStock ? 'Sắp hết · còn' : 'Còn'} ${shownStock.quantity} bộ${stockAt}`}
                             </span>
+                            {product.brand && (
+                                <span className="rounded-pill border border-[#dbe4cb] bg-[#f3f7ec] px-3 py-1 text-[12px] font-semibold text-pine">
+                                    Hãng: {product.brand}
+                                </span>
+                            )}
                             {locations.length > 0 && (
                                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-[#dbe4cb] bg-[#f3f7ec] px-3 py-1 text-[12px] font-semibold text-pine">
                                     <svg
@@ -870,14 +893,14 @@ export default function ProductDetail({
                         </div>
                         <div className="mb-5 flex flex-wrap gap-2.5">
                             <div
-                                className="min-w-[140px] flex-1 rounded-[13px] px-4 py-3.5"
+                                className="min-w-[140px] flex-1 rounded-[13px] px-3 py-3.5 sm:px-4"
                                 style={{ background: 'rgb(var(--c-soft))' }}
                             >
                                 <div className="mb-1 text-[12px] text-moss">
                                     Giá thuê
                                 </div>
                                 <div>
-                                    <span className="font-mono text-[22px] font-bold text-grass">
+                                    <span className="font-mono text-[19px] font-bold text-grass sm:text-[22px]">
                                         {money(product.price_per_day)}
                                     </span>
                                     <span className="text-[13px] text-muted">
@@ -891,11 +914,11 @@ export default function ProductDetail({
                             >
                                 <div
                                     className="mb-1 text-[12px]"
-                                    style={{ color: '#9a7a4a' }}
+                                    style={{ color: '#7d6238' }}
                                 >
                                     Tiền cọc (hoàn lại)
                                 </div>
-                                <div className="font-mono text-[22px] font-bold text-campfire">
+                                <div className="font-mono text-[19px] font-bold text-campfire sm:text-[22px]">
                                     {money(product.deposit)}
                                 </div>
                             </div>
@@ -1482,6 +1505,11 @@ export default function ProductDetail({
                                                                 src={
                                                                     a.thumbnail
                                                                 }
+                                                                srcSet={
+                                                                    a.thumbnail_srcset ??
+                                                                    undefined
+                                                                }
+                                                                sizes="40px"
                                                                 alt={a.name}
                                                                 className="h-10 w-10 flex-none rounded-[9px] object-cover"
                                                             />
@@ -1805,7 +1833,11 @@ export default function ProductDetail({
                                     {' '}
                                     chỉ phục vụ tại{' '}
                                     <span className="font-semibold text-pine">
-                                        {(conflict.pending[0].locations ?? [])
+                                        {(
+                                            lineLocations(
+                                                conflict.pending[0],
+                                            ) ?? []
+                                        )
                                             .map((l) => l.name)
                                             .join(' · ')}
                                     </span>{' '}

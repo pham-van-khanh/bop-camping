@@ -31,6 +31,7 @@ type Product = {
     id: number;
     name: string;
     slug: string;
+    brand: string | null;
     description: string | null;
     specs: SpecRow[];
     faqs?: ItemFaqRow[];
@@ -55,6 +56,8 @@ type Product = {
 
 type ProductFormData = {
     name: string;
+    // Hãng sản xuất (Naturehike...) — trống thì trang không ghi hãng.
+    brand: string;
     category_id: number | '';
     description: string;
     specs: SpecRow[];
@@ -113,6 +116,7 @@ export default function AdminProductForm({
         product
             ? {
                   name: product.name,
+                  brand: product.brand ?? '',
                   category_id: product.category?.id ?? '',
                   description: product.description ?? '',
                   specs: product.specs ?? [],
@@ -133,6 +137,7 @@ export default function AdminProductForm({
               }
             : {
                   name: '',
+                  brand: '',
                   category_id: categories[0]?.id ?? '',
                   description: '',
                   specs: [],
@@ -344,6 +349,37 @@ export default function AdminProductForm({
                                     {form.errors.name && (
                                         <p className="mt-1 text-[12px] text-[#b3493a]">
                                             {form.errors.name}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="brand"
+                                        className="mb-1.5 block text-[13px] font-semibold text-pine"
+                                    >
+                                        Hãng
+                                    </label>
+                                    <input
+                                        id="brand"
+                                        type="text"
+                                        maxLength={60}
+                                        value={form.data.brand}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'brand',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="w-full rounded-[10px] border border-cardBorder px-3.5 py-2.5 text-[13.5px] outline-none transition focus:border-grass"
+                                        placeholder="Naturehike"
+                                    />
+                                    <p className="mt-1 text-[11.5px] text-moss">
+                                        Hãng in trên đồ. Chưa chắc thì để trống,
+                                        đừng ghi tên shop.
+                                    </p>
+                                    {form.errors.brand && (
+                                        <p className="mt-1 text-[12px] text-[#b3493a]">
+                                            {form.errors.brand}
                                         </p>
                                     )}
                                 </div>

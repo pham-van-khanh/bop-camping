@@ -141,6 +141,13 @@ describe('ảnh và chữ', () => {
         },
     );
 
+    it('điện thoại cũng thấy nơi phục vụ ngay ở màn hình đầu', () => {
+        show();
+        expect(
+            screen.getByText('Nhận đồ tại Vinh và Hà Nội').className,
+        ).toContain('md:hidden');
+    });
+
     it('nói rõ nơi phục vụ thật và dẫn sang danh sách thiết bị', () => {
         show();
         expect(

@@ -145,7 +145,7 @@ class ProductController extends Controller
             ])->values(),
             'system_reviews' => (clone $systemQuery)->latest()->limit(10)->get()->map(fn (Review $r) => [
                 'id' => $r->id,
-                'reviewer_name' => $r->reviewer_name,
+                'reviewer_name' => $r->publicName(),
                 'rating' => $r->rating,
                 'content' => $r->content,
                 'meta' => 'Tháng '.$r->created_at->format('n, Y'),
@@ -232,7 +232,8 @@ class ProductController extends Controller
             ARRAY_FILTER_USE_BOTH
         ));
 
-        return $meaningful === ['cat'] ? $activeCategory->publicUrl() : $base;
+        // ?cat= kèm ?vi-tri= vẫn là đúng danh mục đó, chỉ ít món hơn → dồn về trang danh mục.
+        return array_diff($meaningful, ['cat', 'vi-tri']) === [] ? $activeCategory->publicUrl() : $base;
     }
 
     /** GET /thiet-bi — danh sách sản phẩm, hỗ trợ filter ?cat=, ?q=, ?sort= */
@@ -300,10 +301,16 @@ class ProductController extends Controller
             // Món đặt được lên trước, giữ thứ tự phụ theo ?sort= — sort của PHP 8 là stable.
             // ⚠️ Chỉ đúng vì listing chưa phân trang (get()); thêm phân trang thì phải đẩy xuống SQL.
             $products = $products->sortByDesc(fn (array $p) => $p['in_range'] ? 1 : 0)->values();
+        } else {
+            // Chưa chọn ngày: món kho (đang xem) không có cái nào thì xuống cuối.
+            $products = $products->sortByDesc(fn (array $p) => $p['quantity'] > 0 ? 1 : 0)->values();
         }
 
-        $categoryModels = Category::orderBy('name')->get();
-        $categories = $categoryModels->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug]);
+        $categoryModels = Category::withExists(['products as has_active' => fn ($q) => $q->active()])
+            ->orderBy('name')->get();
+        // Danh mục trống không làm chip lọc (trừ chính danh mục đang mở, để khách biết mình ở đâu).
+        $categories = $categoryModels->filter(fn (Category $c) => $c->has_active || $c->slug === $cat)
+            ->values()->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug]);
 
         // SEO: title/desc theo bộ lọc danh mục + breadcrumb (Trang chủ → Thuê đồ [→ danh mục]).
         $activeCategory = $cat ? $categoryModels->firstWhere('slug', $cat) : null;
@@ -329,6 +336,9 @@ class ProductController extends Controller
             url: $this->canonicalFor($request, $activeCategory),
             jsonld: $this->seo->breadcrumb($crumbs),
         );
+        if ($activeCategory && ! $activeCategory->has_active) {
+            $seoProp = $this->seo->noindex($seoProp);
+        }
 
         return Inertia::render('Products', [
             'seo' => $seoProp,
@@ -435,19 +445,20 @@ class ProductController extends Controller
         // Sản phẩm chưa có ảnh thì rơi về bìa thương hiệu 1200x630 — đúng tỉ lệ bóc link,
         // hơn là một tấm ảnh album bị mạng xã hội tự cắt (bopcamping-marf).
         $seoImage = $p->thumbnail ? url(Storage::disk('media')->url($p->thumbnail)) : url('/images/og-cover.jpg');
-        // Qua SeoService::plainText, KHÔNG tự strip_tags: gỡ thẻ trần làm hai khối dính
-        // chữ và để lọt \r\n vào content="…" (bopcamping-1xja).
-        $seoDesc = $this->seo->plainText($p->description, 155)
-            ?: 'Cho thuê '.$p->name.' theo ngày tại BỐP CAMPING.';
+        $seoDesc = $this->seo->productDescription($p);
 
         $bannerCombo = $this->bannerCombo($p);
+        $shaped = $this->cards->product($p);
+        $accessories = $this->activeAccessories($p);
+        MediaVariantService::warm($accessories->pluck('thumbnail'));
 
         return Inertia::render('ProductDetail', [
             // specs/setup_content chỉ cần ở trang chi tiết — merge ngoài shape()
             // để card danh sách (shape dùng chung) không phải chở thêm payload.
-            'product' => array_merge($this->cards->product($p), [
+            'product' => array_merge($shaped, [
                 'specs' => $p->specs ?? [],
                 'setup_content' => $p->setup_content,
+                'brand' => $p->brand,
                 // FAQ riêng của sản phẩm — cùng mảng này sinh FAQPage ở 'seo.jsonld' bên dưới.
                 'faqs' => $p->faqs ?? [],
                 // Tắt = chỉ có ô chọn ngày, không có lựa chọn ngày/buổi (bopcamping-0gd4).
@@ -464,7 +475,7 @@ class ProductController extends Controller
             // Per-store: tồn theo từng cửa hàng phục vụ — trang SP hiện "Vinh: N / Hà Nội: M"
             'stock_by_location' => $stockByLocation,
             // Case 2 (US-03): "thường thuê cùng" — FE lọc còn hàng theo khoảng ngày (AC-9)
-            'accessories' => $this->activeAccessories($p)
+            'accessories' => $accessories
                 ->map(fn (Product $a) => [
                     'id' => $a->id,
                     'slug' => $a->slug,
@@ -472,7 +483,8 @@ class ProductController extends Controller
                     'price_per_day' => (int) $a->price_per_day,
                     'deposit' => (int) ($a->deposit ?? 0),
                     'quantity' => (int) $a->quantity,
-                    'thumbnail' => $a->thumbnail ? Storage::disk('media')->url($a->thumbnail) : null,
+                    'thumbnail' => $a->thumbnail ? MediaVariantService::payload($a->thumbnail)['url'] : null,
+                    'thumbnail_srcset' => $a->thumbnail ? MediaVariantService::payload($a->thumbnail)['srcset'] : null,
                     'category' => ['name' => $a->category->name, 'slug' => $a->category->slug],
                     'locations' => $this->cards->productLocations($a),
                 ])->values(),
@@ -492,7 +504,7 @@ class ProductController extends Controller
             'can_review' => $user !== null && $user->reviewableOrderItemId($p->id) !== null,
             // SEO riêng cho sản phẩm — share đẹp + Product schema (giá/tồn/sao) + breadcrumb.
             'seo' => [
-                'title' => $p->name.' — Thuê tại BỐP CAMPING',
+                'title' => $this->seo->withBrand($this->seo->rentName($p->name)),
                 'description' => $seoDesc,
                 'image' => $seoImage,
                 'url' => url()->current(),
@@ -504,11 +516,12 @@ class ProductController extends Controller
                     $this->seo->breadcrumb([
                         ['Trang chủ', url('/')],
                         ['Thuê đồ', url('/thiet-bi')],
+                        [$p->category->name, $p->category->publicUrl()],
                         [$p->name, url()->current()],
                     ]),
                     $this->seo->faqPage($p->faqs ?? []),
                 ])),
-            ],
+            ] + $this->seo->preloadImage($shaped['images'][0] ?? null),
         ]);
     }
 
@@ -621,16 +634,12 @@ class ProductController extends Controller
             'description' => $desc,
             'image' => $image,
             'category' => $p->category?->name,
-            'brand' => ['@type' => 'Brand', 'name' => 'BỐP CAMPING'],
-            'offers' => [
-                '@type' => 'Offer',
-                'price' => (int) $p->price_per_day,
-                'priceCurrency' => 'VND',
-                'availability' => $p->quantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                'url' => url()->current(),
-                'description' => 'Giá thuê theo ngày',
-            ],
+            'offers' => $this->seo->rentalOffer((int) $p->price_per_day, $p->quantity > 0, url()->current(), 'Giá thuê theo ngày'),
         ];
+        // Shop CHO THUÊ chứ không sản xuất: chỉ khai hãng khi admin đã điền đúng hãng.
+        if (filled($p->brand)) {
+            $data['brand'] = ['@type' => 'Brand', 'name' => $p->brand];
+        }
 
         return $data + $this->seo->reviewMarkup($reviewCount, $reviewAvg, $approvedReviews);
     }
@@ -645,7 +654,7 @@ class ProductController extends Controller
         return $approved
             ->map(fn (Review $r) => [
                 'id' => $r->id,
-                'reviewer_name' => $r->reviewer_name,
+                'reviewer_name' => $r->publicName(),
                 'rating' => $r->rating,
                 'content' => $r->content,
                 'meta' => trim(($r->orderItem ? $r->orderItem->days.' ngày · ' : '').'Tháng '.$r->created_at->format('n, Y')),

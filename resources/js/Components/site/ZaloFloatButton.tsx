@@ -19,7 +19,7 @@ function ZaloMark({ size = 48 }: { size?: number }) {
 
 /**
  * Nút Zalo nổi, nằm ngay TRÊN nút Góp ý (FeedbackWidget: bottom-5 + h-12 = chiếm 20→68px,
- * nút này ở 80→128px nên hở 12px).
+ * nút này ở 80→128px nên hở 12px). Điện thoại không có nút Góp ý nổi nên nút này xuống 20px.
  *
  * Mở thẳng Zalo cá nhân số 0373655008 (bopcamping-ygsu, trước đó là OA) — một đích
  * duy nhất nên không có panel chọn tài khoản. OA và các số khác nằm ở footer.
@@ -38,7 +38,7 @@ export default function ZaloFloatButton() {
             aria-label="Liên hệ Zalo"
             data-track-placement="float"
             title="Nhắn Zalo cho BỐP CAMPING"
-            className="fixed bottom-[calc(80px+var(--float-offset,0px))] right-5 z-[80] grid h-12 w-12 place-items-center rounded-[14px] outline-none transition [filter:drop-shadow(0_4px_10px_rgba(0,0,0,.3))] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#0068FF] focus-visible:ring-offset-2"
+            className="fixed bottom-[calc(20px+var(--float-offset,0px))] right-5 z-[80] grid h-12 w-12 place-items-center rounded-[14px] outline-none transition [filter:drop-shadow(0_4px_10px_rgba(0,0,0,.3))] hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#0068FF] focus-visible:ring-offset-2 sm:bottom-[calc(80px+var(--float-offset,0px))]"
         >
             <ZaloMark />
         </a>

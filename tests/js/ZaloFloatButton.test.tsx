@@ -53,7 +53,7 @@ describe('nút Zalo nổi', () => {
         // cùng một độ dời nên khoảng hở giữa hai nút giữ nguyên.
         const link = screen.getByRole('link', { name: 'Liên hệ Zalo' });
         expect(link.className).toContain(
-            'bottom-[calc(80px+var(--float-offset,0px))]',
+            'sm:bottom-[calc(80px+var(--float-offset,0px))]',
         );
         expect(link.className).toContain('fixed');
     });

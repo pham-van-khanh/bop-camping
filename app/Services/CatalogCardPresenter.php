@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Combo;
+use App\Models\ComboItem;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\ServiceLocation;
@@ -205,11 +206,14 @@ class CatalogCardPresenter
             'slug' => $c->slug,
             'subtitle' => $c->subtitle,
             'combo_price' => (int) $c->combo_price,
+            'deposit' => (int) ($c->deposit ?? 0),
             'sum_individual' => $c->sumIndividualPrice(),
             'savings_amount' => $c->savingsAmount(),
             'savings_percent' => $c->savingsPercent(),
             'suitable_for' => $c->suitable_for,
             'items_count' => $c->items->count(),
+            'items' => $c->items->filter(fn (ComboItem $i) => $i->product !== null)
+                ->map(fn (ComboItem $i) => ['name' => $i->product->name, 'quantity' => $i->quantity])->values()->all(),
             'image' => $cover['url'] ?? null,
             'image_srcset' => $cover['srcset'] ?? null,
             'locations' => $locations,

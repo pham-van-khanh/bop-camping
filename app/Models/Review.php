@@ -52,6 +52,19 @@ class Review extends Model
         return $this->hasMany(ReviewImage::class)->orderBy('sort_order');
     }
 
+    /**
+     * Tên hiện ra ngoài (trang khách + dữ liệu có cấu trúc). Tài khoản cũ có khi mang số điện
+     * thoại hoặc email ở ô tên — thứ đó là thông tin liên hệ, không phải tên, nên không in ra.
+     * Admin vẫn xem `reviewer_name` gốc để duyệt.
+     */
+    public function publicName(): string
+    {
+        $name = trim((string) $this->reviewer_name);
+        $looksLikeContact = preg_match('/\d(?:[\s.\-()]*\d){7,}/', $name) === 1 || str_contains($name, '@');
+
+        return $name === '' || $looksLikeContact ? 'Khách thuê' : $name;
+    }
+
     public function scopeApproved(Builder $query): Builder
     {
         return $query->where('status', 'approved');

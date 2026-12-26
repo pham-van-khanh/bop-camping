@@ -65,7 +65,12 @@ export interface SiteInfo {
     pickup_hour?: number;
     return_hour?: number;
     /** slug = URL trang khu vực /thue-do-cam-trai/{slug} (bopcamping-y05c). */
-    addresses: { name: string; slug: string; area: string | null }[];
+    addresses: {
+        name: string;
+        slug: string;
+        area: string | null;
+        address?: string | null;
+    }[];
 }
 
 export type PageProps<

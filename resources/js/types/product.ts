@@ -43,6 +43,8 @@ export interface ProductResource {
     /** FAQ riêng của sản phẩm — chỉ có ở trang chi tiết. */
     faqs?: { question: string; answer: string }[];
     setup_content?: string | null;
+    /** Hãng sản xuất, admin nhập — chỉ có ở trang chi tiết. */
+    brand?: string | null;
     // Per-store stock: tồn theo từng cửa hàng phục vụ (trang chi tiết)
     stock_by_location?: {
         id: number;

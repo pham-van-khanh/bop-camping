@@ -125,6 +125,8 @@ class SitemapTest extends TestCase
         $stamp = now()->subDays(30)->startOfSecond();
         $product = $this->makeProduct('Lều 2 người', 'leu-2-nguoi');
         $product->forceFill(['updated_at' => $stamp])->saveQuietly();
+        // Trang danh mục còn đổi khi admin sửa chính danh mục (mô tả, FAQ).
+        $product->category->forceFill(['updated_at' => $stamp])->saveQuietly();
 
         $xml = simplexml_load_string($this->get('/sitemap.xml')->getContent());
 

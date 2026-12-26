@@ -42,6 +42,8 @@ vi.mock('@/lib/cart', () => ({
     addLine: vi.fn(),
     clearCart: vi.fn(),
     cartSuggestedRange: () => null,
+    cartChosenStoreId: () => null,
+    lineLocations: () => [],
     locationConflict: () => ({ conflict: false, cartLocations: [] }),
 }));
 vi.mock('@/lib/bus', () => ({

@@ -28,6 +28,10 @@ export default function PickupReturnNote({
                 <span className="font-semibold text-ink">{pickup}h</span>, trả
                 trước <span className="font-semibold text-ink">{ret}h</span>.
                 Ngoài khung giờ vui lòng liên hệ để sắp xếp.
+                <span className="mt-0.5 block">
+                    Tính cả ngày nhận và ngày trả: nhận thứ Bảy, trả Chủ nhật là
+                    2 ngày.
+                </span>
             </span>
         </p>
     );

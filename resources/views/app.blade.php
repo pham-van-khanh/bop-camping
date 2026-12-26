@@ -88,6 +88,11 @@
             <link rel="preload" as="image" href="{{ data_get($page, 'props.hero_banners.0.src') ?: '/images/album/beach-night-tent.webp' }}" fetchpriority="high">
         @endif
 
+        {{-- Ảnh chính của trang sản phẩm/combo (SeoService::preloadImage). --}}
+        @if ($mainImage = $seo['preload_image'] ?? null)
+            <link rel="preload" as="image" href="{{ $mainImage['url'] }}" @if ($mainImage['srcset']) imagesrcset="{{ $mainImage['srcset'] }}" imagesizes="{{ $mainImage['sizes'] }}" @endif fetchpriority="high">
+        @endif
+
         {{-- Favicon --}}
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -163,7 +168,13 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap" rel="stylesheet" />
+        {{-- KHÔNG chặn vẽ trang (cùng cách với font theo mùa bên dưới): để rel="stylesheet" thì
+             máy khách trắng màn hình chờ máy chủ font, đo được 0,7–0,85 giây trên 4G chậm. --}}
+        @php
+            $baseFontHref = 'https://fonts.bunny.net/css?family=be-vietnam-pro:400,500,600,700,800|space-mono:400,700&display=swap';
+        @endphp
+        <link rel="preload" as="style" href="{{ $baseFontHref }}" onload="this.onload=null;this.rel='stylesheet'" />
+        <noscript><link rel="stylesheet" href="{{ $baseFontHref }}" /></noscript>
         {{-- Font tiêu đề của giao diện đang hiển thị — ĐÚNG 1 thẻ, không tải font mùa khác
              (SPEC §3.5). Font gốc hoặc giao diện "Mặc định" → không in gì. Khách đổi mùa trên
              site thì SeasonProvider tải font mùa mới bằng JS.

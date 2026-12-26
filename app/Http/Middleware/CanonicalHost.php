@@ -28,15 +28,22 @@ class CanonicalHost
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // /index.php/thiet-bi cũng ra đúng trang /thiet-bi: mỗi trang có thêm một bản sao tự
+        // nhận là bản chính. Bỏ đoạn đó trước khi xét host để chỉ mất MỘT lần chuyển hướng.
+        $uri = $request->getRequestUri();
+        $cleanUri = '/'.ltrim((string) preg_replace('#^/index\.php(?=[/?]|$)#', '', $uri), '/');
+
         $canonical = parse_url((string) config('app.url'), PHP_URL_HOST);
 
         // Không cấu hình APP_URL tử tế (vd 'http://localhost' lúc dev) thì đứng yên —
         // ép sai host còn tệ hơn không ép.
         if (! $canonical || $canonical === 'localhost' || ! $request->isMethodSafe()) {
-            return $next($request);
+            return $request->isMethodSafe() && $cleanUri !== $uri
+                ? redirect()->away($request->getSchemeAndHttpHost().$cleanUri, 301)
+                : $next($request);
         }
 
-        if (strcasecmp($request->getHost(), $canonical) === 0) {
+        if (strcasecmp($request->getHost(), $canonical) === 0 && $cleanUri === $uri) {
             return $next($request);
         }
 
@@ -44,6 +51,6 @@ class CanonicalHost
         $target = $request->getSchemeAndHttpHost();
         $target = str_ireplace('://'.$request->getHost(), '://'.$canonical, $target);
 
-        return redirect()->away($target.$request->getRequestUri(), 301);
+        return redirect()->away($target.$cleanUri, 301);
     }
 }

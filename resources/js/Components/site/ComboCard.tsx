@@ -3,6 +3,7 @@ import {
     type CardLocation,
 } from '@/Components/site/LocationBadge';
 import { money } from '@/lib/format';
+import { rentalLink, type RentalContext } from '@/lib/rentalLink';
 import { Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 
@@ -25,6 +26,9 @@ export type ComboCardData = {
     /** srcset đi kèm ảnh cover — biến thể WebP 400/800/1600px (bopcamping-hjde). */
     image_srcset?: string | null;
     items_count?: number;
+    /** Món trong bộ + cọc cả bộ: khách so các combo mà không phải mở từng cái. */
+    items?: { name: string | null; quantity: number }[];
+    deposit?: number;
     /** null/undefined = chưa chọn ngày; số = còn bao nhiêu bộ trong khoảng đã chọn. */
     available?: number | null;
     // Cơ sở bán combo (bopcamping-daet) — combo có kho RIÊNG, không suy ra từ món con.
@@ -37,13 +41,20 @@ export default function ComboCard({
     c,
     index = 0,
     eager = false,
+    rental,
 }: {
     c: ComboCardData;
     index?: number;
     /** Thẻ nằm ở màn hình đầu → hiện và tải ảnh ngay, không chờ cuộn tới. */
     eager?: boolean;
+    /** Ngày + kho khách đang chọn ở danh sách — mang sang trang chi tiết. */
+    rental?: RentalContext;
 }) {
     const soldOut = c.available === 0;
+    const items = (c.items ?? [])
+        .filter((i) => i.name)
+        .map((i) => (i.quantity > 1 ? `${i.quantity} ${i.name}` : i.name))
+        .join(', ');
 
     return (
         <motion.div
@@ -58,7 +69,7 @@ export default function ComboCard({
             }}
         >
             <Link
-                href={`/combos/${c.slug}`}
+                {...rentalLink(`/combos/${c.slug}`, rental)}
                 aria-label={
                     soldOut
                         ? `${c.name} — hết hàng trong khoảng ngày đã chọn`
@@ -135,6 +146,11 @@ export default function ComboCard({
                             Hợp cho {c.suitable_for} người
                         </span>
                     )}
+                    {items && (
+                        <p className="mt-2 line-clamp-3 text-[12.5px] leading-[1.45] text-moss">
+                            Gồm {items}
+                        </p>
+                    )}
                     {/* Cho xuống dòng như ProductCard (bopcamping-5nrb): thẻ hẹp (lưới 2 cột trên
                         mobile) thì "Xem bộ →" rơi xuống hàng dưới thay vì tràn ra ngoài rồi bị
                         `overflow-hidden` của thẻ cắt mất. */}
@@ -153,6 +169,11 @@ export default function ComboCard({
                             {c.savings_amount > 0 && (
                                 <div className="font-mono text-[12px] text-[#ff4747] line-through">
                                     {money(c.sum_individual)}
+                                </div>
+                            )}
+                            {!!c.deposit && (
+                                <div className="whitespace-nowrap font-mono text-[11px] text-campfire">
+                                    cọc {money(c.deposit)}
                                 </div>
                             )}
                         </div>

@@ -1,8 +1,11 @@
+import { EVENTS, on } from '@/lib/bus';
 import { useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Widget góp ý (Epic 2): nút nổi góc phải-dưới mọi trang khách → modal form.
+ * Điện thoại không có nút nổi (nó che tên lều, mô tả combo) — mở bằng "Góp ý cho shop" ở
+ * chân trang, qua EVENTS.openFeedback.
  * Cần ít nhất SĐT hoặc email để admin phản hồi (validate cả server).
  */
 export default function FeedbackWidget() {
@@ -10,6 +13,8 @@ export default function FeedbackWidget() {
     const [sent, setSent] = useState(false);
 
     const form = useForm({ name: '', phone: '', email: '', content: '' });
+
+    useEffect(() => on(EVENTS.openFeedback, () => setOpen(true)), []);
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -35,12 +40,12 @@ export default function FeedbackWidget() {
 
     return (
         <>
-            {/* Nút nổi — góc phải dưới, không che nội dung mobile */}
+            {/* Nút nổi — góc phải dưới, chỉ từ sm trở lên */}
             <button
                 onClick={() => setOpen(true)}
                 aria-label="Gửi góp ý"
                 title="Gửi góp ý cho BỐP CAMPING"
-                className="fixed bottom-[calc(20px+var(--float-offset,0px))] right-5 z-[80] flex h-12 items-center gap-2 rounded-pill bg-pine px-4 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-grass"
+                className="fixed bottom-[calc(20px+var(--float-offset,0px))] right-5 z-[80] hidden h-12 items-center gap-2 rounded-pill bg-pine px-4 text-[13.5px] font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-grass sm:flex"
             >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path
@@ -56,7 +61,7 @@ export default function FeedbackWidget() {
                         strokeLinecap="round"
                     />
                 </svg>
-                <span className="hidden sm:inline">Góp ý</span>
+                <span>Góp ý</span>
             </button>
 
             {open && (

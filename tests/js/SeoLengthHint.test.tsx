@@ -17,15 +17,15 @@ import { describe, expect, it } from 'vitest';
  */
 
 describe('ghép title giống server', () => {
-    it('sản phẩm: "<tên> — Thuê tại BỐP CAMPING"', () => {
+    it('sản phẩm: "Thuê <tên> | BỐP CAMPING"', () => {
         expect(productTitle('Lều 2 người ')).toBe(
-            'Lều 2 người — Thuê tại BỐP CAMPING',
+            'Thuê Lều 2 người | BỐP CAMPING',
         );
     });
 
-    it('combo: "<tên> — Thuê trọn bộ tại BỐP CAMPING"', () => {
+    it('combo: "Thuê combo <tên> trọn bộ | BỐP CAMPING"', () => {
         expect(comboTitle('Combo Gia Đình')).toBe(
-            'Combo Gia Đình — Thuê trọn bộ tại BỐP CAMPING',
+            'Thuê Combo Gia Đình trọn bộ | BỐP CAMPING',
         );
     });
 
@@ -34,7 +34,7 @@ describe('ghép title giống server', () => {
             'Combo cắm trại gia đình 4 người — Relax | BỐP CAMPING',
         );
         expect(comboTitle('Relax', '  ')).toBe(
-            'Relax — Thuê trọn bộ tại BỐP CAMPING',
+            'Thuê combo Relax trọn bộ | BỐP CAMPING',
         );
     });
 

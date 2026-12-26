@@ -6,7 +6,6 @@ use App\Ssr\PublicPagesGateway;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Ssr\Gateway;
 
@@ -26,8 +25,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Vite::prefetch(concurrency: 3);
-
         /**
          * Cookie "nhớ đăng nhập" 60 ngày (bopcamping-bqsv).
          *
