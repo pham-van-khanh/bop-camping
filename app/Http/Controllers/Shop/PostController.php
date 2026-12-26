@@ -8,6 +8,7 @@ use App\Models\Post;
 use App\Models\Product;
 use App\Services\CatalogCardPresenter;
 use App\Services\MediaVariantService;
+use App\Services\RelatedPosts;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -31,7 +32,7 @@ class PostController extends Controller
      */
     public const FALLBACK_IMAGE = '/images/cam-nang/cover-default.jpg';
 
-    public function __construct(private SeoService $seo, private CatalogCardPresenter $cards) {}
+    public function __construct(private SeoService $seo, private CatalogCardPresenter $cards, private RelatedPosts $relatedPosts) {}
 
     public function index(Request $request): Response
     {
@@ -69,10 +70,7 @@ class PostController extends Controller
 
         $products = $post->products()->active()->orderBy('name')->get();
         $combos = $post->combos()->active()->with('images')->orderBy('name')->get();
-        $related = Post::published()->latestPublished()
-            ->whereKeyNot($post->id)
-            ->limit(3)
-            ->get();
+        $related = $this->relatedPosts->for($post);
 
         MediaVariantService::warm(collect([$post->cover_path])
             ->concat($products->pluck('thumbnail'))

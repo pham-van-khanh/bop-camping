@@ -35,6 +35,12 @@ class Category extends Model
         return url('/thiet-bi').'?'.http_build_query($query);
     }
 
+    /** Danh mục lều — mặt hàng khách tìm nhiều nhất, có mục riêng ở trang khu vực. */
+    public function scopeTents(Builder $query): Builder
+    {
+        return $query->where('slug', 'like', 'leu-%');
+    }
+
     /** Danh mục có ít nhất một sản phẩm đang bán — danh mục rỗng là thin content, không link tới. */
     public function scopeWithActiveProducts(Builder $query): Builder
     {

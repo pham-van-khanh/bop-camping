@@ -114,7 +114,7 @@ class SeoTest extends TestCase
     public function local_business_becomes_per_branch_once_address_is_filled(): void
     {
         SiteSetting::current()->update(['hotline_primary' => '0976544370']);
-        ServiceLocation::where('name', 'Vinh')->update(['address' => '12 Lê Duẩn']);
+        ServiceLocation::where('name', 'Vinh')->update(['address' => '12 Lê Duẩn', 'seo_place' => 'Vinh, Nghệ An']);
         ServiceLocation::firstOrCreate(['name' => 'Hà Nội'], ['area' => 'Nội thành', 'status' => 'open', 'sort_order' => 2]);
 
         $html = $this->get('/')->getContent();

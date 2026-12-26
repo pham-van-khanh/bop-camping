@@ -60,9 +60,11 @@ class LocalLandingController extends Controller
         }
 
         $productQuery = Product::active()->servedAt($location->id);
-        $productCount = (clone $productQuery)->count();
+        // Chỉ đếm món kho này đang CÓ: "10 món sẵn kho" mà một món tồn 0 là nói sai.
+        $productCount = Product::active()->inStockAt($location->id)->count();
         $productModels = (clone $productQuery)
             ->with('category', 'images', 'serviceLocations')
+            ->inStockFirst($location->id)
             ->orderBy('name')
             ->limit(8)
             ->get();
@@ -288,18 +290,17 @@ class LocalLandingController extends Controller
      * Lều (danh mục leu-cam-trai hoặc slug bắt đầu bằng "leu-") đang cho thuê ở cơ sở. Danh
      * mục trả về là danh mục lều nhiều món nhất ở đây, làm đích của link "xem tất cả lều".
      *
-     * @return array{products: Collection<int, Product>, category: array{name: string, url: string}|null}
+     * @return array{products: Collection<int, Product>, category: array{name: string, url: string, page_url: string}|null}
      */
     private function tentsAt(ServiceLocation $location): array
     {
-        $tentCategories = Category::where(fn (Builder $q) => $q->where('slug', 'leu-cam-trai')->orWhere('slug', 'like', 'leu-%'))
-            ->get(['id', 'name', 'slug']);
+        $tentCategories = Category::tents()->get(['id', 'name', 'slug']);
         if ($tentCategories->isEmpty()) {
             return ['products' => collect(), 'category' => null];
         }
 
         $query = Product::active()->servedAt($location->id)->whereIn('category_id', $tentCategories->pluck('id'));
-        $products = (clone $query)->with('category', 'images', 'serviceLocations')->orderBy('name')->limit(4)->get();
+        $products = (clone $query)->with('category', 'images', 'serviceLocations')->inStockFirst($location->id)->orderBy('name')->limit(4)->get();
         if ($products->isEmpty()) {
             return ['products' => $products, 'category' => null];
         }
@@ -311,13 +312,19 @@ class LocalLandingController extends Controller
 
         return [
             'products' => $products,
-            'category' => ['name' => $top->name, 'url' => $top->publicUrl($location->slug)],
+            'category' => [
+                'name' => $top->name,
+                'url' => $top->publicUrl($location->slug),
+                // Bản không lọc kho = trang danh mục được Google lập chỉ mục.
+                'page_url' => $top->publicUrl(),
+            ],
         ];
     }
 
     /**
-     * Tối đa 3 bài Cẩm nang ĐÃ ĐĂNG nhắc tới nơi này (tiêu đề/nội dung chứa tên địa danh hoặc
-     * link tới trang khu vực), mới nhất trước; chưa đủ 3 thì bù bằng bài mới nhất còn lại.
+     * Tối đa 3 bài Cẩm nang ĐÃ ĐĂNG về nơi này: bài có địa danh ngay trong TIÊU ĐỀ đứng trước
+     * (bài viết riêng cho nơi đó), rồi tới bài chỉ nhắc trong nội dung, mới nhất trước; chưa đủ
+     * 3 thì bù bằng bài mới nhất còn lại.
      *
      * @return Collection<int, Post>
      */
@@ -326,19 +333,22 @@ class LocalLandingController extends Controller
         $needles = array_merge($location->seoPlaceParts(), [$location->name, '/thue-do-cam-trai/'.$location->slug]);
         $needles = collect($needles)->map(fn (string $n) => trim($n))->filter()->unique()->values();
 
-        $matched = Post::published()
-            ->where(function (Builder $q) use ($needles) {
-                foreach ($needles as $n) {
-                    $like = '%'.addcslashes($n, '%_\\').'%';
-                    $q->orWhere('title', 'like', $like)->orWhere('content', 'like', $like);
-                }
-            })
-            ->latestPublished()->limit(3)->get();
+        $mentions = fn (string $column) => function (Builder $q) use ($needles, $column) {
+            foreach ($needles as $n) {
+                $q->orWhere($column, 'like', '%'.addcslashes($n, '%_\\').'%');
+            }
+        };
 
-        if ($matched->count() < 3) {
-            $fill = Post::published()->whereNotIn('id', $matched->pluck('id'))
-                ->latestPublished()->limit(3 - $matched->count())->get();
-            $matched = $matched->concat($fill);
+        $matched = collect();
+        foreach ([$mentions('title'), $mentions('content'), null] as $filter) {
+            if ($matched->count() < 3) {
+                // KHÔNG dùng when($filter, …): when() tự gọi Closure truyền làm điều kiện.
+                $query = Post::published()->whereNotIn('id', $matched->pluck('id'));
+                if ($filter !== null) {
+                    $query->where($filter);
+                }
+                $matched = $matched->concat($query->latestPublished()->limit(3 - $matched->count())->get());
+            }
         }
         MediaVariantService::warm($matched->pluck('cover_path'));
 
@@ -346,10 +356,11 @@ class LocalLandingController extends Controller
     }
 
     /**
-     * Danh mục có hàng ở cơ sở, nhiều món nhất trước — dùng cho intro, description và chip
+     * Danh mục có hàng ở cơ sở: lều trước (thứ khách tìm nhiều nhất), rồi tới danh mục nhiều
+     * món — dùng cho intro, description và chip
      * lọc. MỘT truy vấn gom nhóm, không lặp query theo danh mục.
      *
-     * @return Collection<int, array{name: string, slug: string, count: int}>
+     * @return Collection<int, array{name: string, slug: string, count: int, tent: bool}>
      */
     private function categoriesAt(ServiceLocation $location): Collection
     {
@@ -358,9 +369,11 @@ class LocalLandingController extends Controller
             ->groupBy('category_id')
             ->pluck('n', 'category_id');
 
+        $tentIds = Category::tents()->pluck('id');
+
         return Category::whereIn('id', $counts->keys())->get(['id', 'name', 'slug'])
-            ->map(fn (Category $c) => ['name' => $c->name, 'slug' => $c->slug, 'count' => (int) $counts[$c->id]])
-            ->sortBy([['count', 'desc'], ['name', 'asc']])
+            ->map(fn (Category $c) => ['name' => $c->name, 'slug' => $c->slug, 'count' => (int) $counts[$c->id], 'tent' => $tentIds->contains($c->id)])
+            ->sortBy([['tent', 'desc'], ['count', 'desc'], ['name', 'asc']])
             ->values();
     }
 
@@ -404,14 +417,23 @@ class LocalLandingController extends Controller
             return $fromIntro;
         }
 
-        $what = $categories->isNotEmpty()
-            ? Str::lower($categories->take(3)->pluck('name')->implode(', '))
-            : 'lều, tăng bạt, bàn ghế, bếp nướng';
-        $where = $location->name.($location->area ? ' ('.$location->area.')' : '');
-
-        return 'Thuê '.$what.' tại '.$where.' theo ngày'
-            .($productCount > 0 ? ': '.$productCount.' món sẵn kho' : '')
+        $place = $location->seoPlace();
+        $tail = ' theo ngày'.($productCount > 0 ? ': '.$productCount.' món sẵn kho' : '')
             .'. Tự đến lấy hoặc nhận tại điểm hẹn, cọc linh hoạt, trả tiền khi nhận (COD).';
+
+        // Quá 160 ký tự thì bớt khu giao hàng, rồi bớt danh mục — giữ trọn câu cuối.
+        $options = [[3, $place.($location->area ? ' ('.$location->area.')' : '')], [3, $place], [2, $place], [1, $place]];
+        foreach ($options as [$limit, $where]) {
+            $what = $categories->isNotEmpty()
+                ? Str::lower($categories->take($limit)->pluck('name')->implode(', '))
+                : 'lều, tăng bạt, bàn ghế, bếp nướng';
+            $text = 'Thuê '.$what.' tại '.$where.$tail;
+            if (mb_strlen($text) <= 160) {
+                return $text;
+            }
+        }
+
+        return $text;
     }
 
     /** Title trang điểm: "Cắm trại ở <tên>, <tỉnh> — mùa đẹp & đồ cần mang | BRAND" (~60 ký tự). */

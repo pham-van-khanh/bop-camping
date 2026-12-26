@@ -3,8 +3,13 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\Combo;
+use App\Models\ComboItem;
+use App\Models\Product;
 use App\Models\Review;
 use App\Models\ServiceLocation;
+use App\Models\SiteSetting;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -73,7 +78,69 @@ class SeoService
         // Mọi loại khoảng trắng (\r \n \t, cả no-break space) gộp thành một dấu cách.
         $text = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
 
-        return Str::limit($text, $limit) ?: null;
+        return $this->limitWords($text, $limit) ?: null;
+    }
+
+    /** Cắt ở ranh giới từ: "...chống mư..." trên kết quả Google trông như trang bị lỗi. */
+    private function limitWords(string $text, int $limit): string
+    {
+        if (mb_strlen($text) <= $limit) {
+            return $text;
+        }
+
+        $cut = mb_substr($text, 0, $limit);
+        // Ký tự kế tiếp không phải dấu cách = đang đứng giữa một từ → bỏ phần dở dang.
+        if (mb_substr($text, $limit, 1) !== ' ' && ($space = mb_strrpos($cut, ' ')) !== false) {
+            $cut = mb_substr($cut, 0, $space);
+        }
+
+        return rtrim($cut, ' ,.;:–—-').'...';
+    }
+
+    /**
+     * Meta description của trang sản phẩm: câu đầu trả lời đúng điều người tìm cần (thuê gì,
+     * bao nhiêu một ngày, lấy ở đâu), rồi mới tới mô tả admin viết. Giá và kho lấy từ dữ liệu.
+     */
+    public function productDescription(Product $p): string
+    {
+        $lead = $this->rentName($p->name).' giá '.$this->vnd((int) $p->price_per_day).'/ngày'
+            .$this->atPlaces($p->serviceLocations->where('status', 'open')->sortBy('sort_order')->pluck('name')).'.';
+
+        return (string) $this->plainText($lead.' '.($p->description ?: 'Cọc linh hoạt, trả tiền khi nhận (COD).'));
+    }
+
+    /** Meta description của trang combo — thêm số người và các món có trong bộ. */
+    public function comboDescription(Combo $c): string
+    {
+        $items = $c->items->filter(fn (ComboItem $i) => $i->product !== null)
+            ->map(fn (ComboItem $i) => $i->quantity.' '.$i->product->name)->implode(', ');
+        $lead = $this->rentComboName($c->name).($c->suitable_for ? ' cho '.$c->suitable_for.' người' : '').', '
+            .$this->vnd((int) $c->combo_price).'/ngày'.$this->atPlaces(collect($c->openLocations())->pluck('name')).'.';
+
+        return (string) $this->plainText($lead.($items !== '' ? ' Gồm '.$items.'.' : '').' '.$c->description);
+    }
+
+    /** "Thuê <tên>", không lặp khi tên đã mở đầu bằng "Thuê"/"Cho thuê". */
+    public function rentName(string $name): string
+    {
+        return preg_match('/^(cho )?thuê\b/iu', trim($name)) === 1 ? trim($name) : 'Thuê '.trim($name);
+    }
+
+    /** "Thuê combo <tên>" — tên đã mở đầu bằng "Combo" thì không chèn thêm chữ combo. */
+    public function rentComboName(string $name): string
+    {
+        return preg_match('/^((cho )?thuê|combo)\b/iu', trim($name)) === 1 ? $this->rentName($name) : 'Thuê combo '.trim($name);
+    }
+
+    public function vnd(int $amount): string
+    {
+        return number_format($amount, 0, ',', '.').'đ';
+    }
+
+    /** @param  Collection<int, string>  $names */
+    private function atPlaces(Collection $names): string
+    {
+        return $names->isEmpty() ? '' : ' tại '.$names->join(', ', ' và ');
     }
 
     /**
@@ -176,17 +243,24 @@ class SeoService
     {
         $areas = ServiceLocation::open()
             ->pluck('name')->filter()->unique()->values()->all();
+        $setting = SiteSetting::current();
 
         return [
             array_filter([
                 '@context' => 'https://schema.org',
                 '@type' => 'Organization',
+                ...$this->organizationRef(),
                 'name' => self::BRAND,
                 'url' => url('/'),
                 'logo' => url('/images/logo.png'),
                 'image' => url('/images/album/forest-camp-aerial.jpg'),
                 'description' => 'Cho thuê '.$this->categoryPhrase().' theo ngày. Cọc linh hoạt, trả tiền khi nhận (COD).',
                 'areaServed' => $areas ?: null,
+                'telephone' => $this->internationalPhone($setting->hotline_primary),
+                // Kênh chính thức — để Google nối website với đúng trang Facebook/Zalo của shop.
+                'sameAs' => array_values(array_filter([
+                    $setting->facebook_url, $setting->tiktok_url, SiteSetting::ZALO_OA_URL,
+                ])),
             ], fn ($v) => $v !== null),
             [
                 '@context' => 'https://schema.org',
@@ -199,6 +273,87 @@ class SeoService
                     'query-input' => 'required name=search_term_string',
                 ],
             ],
+        ];
+    }
+
+    /**
+     * Mã định danh chung của shop: khối khác (cơ sở, bên cho thuê, nhà xuất bản) trỏ về đây
+     * thay vì khai lại một tổ chức mới cùng tên.
+     *
+     * @return array{'@id': string}
+     */
+    public function organizationRef(): array
+    {
+        return ['@id' => url('/').'#organization'];
+    }
+
+    /** "0373 655 008" → "+84373655008". Số lạ (tổng đài, đã có mã nước) thì giữ nguyên chữ số. */
+    private function internationalPhone(?string $phone): ?string
+    {
+        if (blank($phone)) {
+            return null;
+        }
+        $digits = preg_replace('/\D+/', '', $phone);
+
+        return match (true) {
+            str_starts_with(trim($phone), '+') => '+'.$digits,
+            str_starts_with($digits, '0') => '+84'.substr($digits, 1),
+            default => $digits,
+        };
+    }
+
+    /**
+     * Giờ mở cửa dạng máy đọc được, suy từ câu admin nhập ("8:00 - 21:00 hàng ngày").
+     * Chỉ khai khi câu có ĐÚNG MỘT khung giờ và nói rõ là mọi ngày — còn lại trả null,
+     * thà thiếu còn hơn báo sai giờ cho Google.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function openingHours(?string $text): ?array
+    {
+        $time = '(\d{1,2})(?:\s*[:hg]\s*(\d{2})?)?';
+        $found = preg_match_all('/'.$time.'\s*(?:-|–|—|đến|tới)\s*'.$time.'/iu', (string) $text, $m, PREG_SET_ORDER);
+        $everyDay = preg_match('/h[àằ]ng ngày|mỗi ngày|cả tuần|7\s*\/\s*7|7 ngày/iu', (string) $text) === 1;
+        if ($found !== 1 || ! $everyDay) {
+            return null;
+        }
+
+        [$from, $to] = [(int) $m[0][1], (int) $m[0][3]];
+        if ($from >= $to || $to > 24) {
+            return null;
+        }
+
+        return [
+            '@type' => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            'opens' => sprintf('%02d:%02d', $from, (int) ($m[0][2] ?? 0)),
+            'closes' => sprintf('%02d:%02d', $to, (int) ($m[0][4] ?? 0)),
+        ];
+    }
+
+    /**
+     * Khối `offers` dùng chung cho sản phẩm và combo. Không khai gì thì schema.org hiểu là
+     * BÁN, nên nói rõ: cho thuê (LeaseOut), giá tính theo ngày, bên cho thuê là shop.
+     *
+     * @return array<string, mixed>
+     */
+    public function rentalOffer(int $pricePerDay, bool $inStock, string $url, string $description): array
+    {
+        return [
+            '@type' => 'Offer',
+            'businessFunction' => 'http://purl.org/goodrelations/v1#LeaseOut',
+            'price' => $pricePerDay,
+            'priceCurrency' => 'VND',
+            'priceSpecification' => [
+                '@type' => 'UnitPriceSpecification',
+                'price' => $pricePerDay,
+                'priceCurrency' => 'VND',
+                'unitCode' => 'DAY',
+            ],
+            'availability' => 'https://schema.org/'.($inStock ? 'InStock' : 'OutOfStock'),
+            'url' => $url,
+            'description' => $description,
+            'seller' => $this->organizationRef(),
         ];
     }
 
@@ -236,9 +391,10 @@ class SeoService
                 'description' => 'Cho thuê thiết bị cắm trại theo ngày — lều, tăng bạt, bàn ghế, bếp nướng, nệm hơi.',
                 'url' => url('/'),
                 'image' => url('/images/album/forest-camp-aerial.jpg'),
-                'telephone' => $telephone,
+                'telephone' => $this->internationalPhone($telephone),
                 'areaServed' => $locations->pluck('name')->all() ?: ['Vinh', 'Hà Nội'],
-                'openingHours' => $workingHours,
+                'openingHoursSpecification' => $this->openingHours($workingHours),
+                'parentOrganization' => $this->organizationRef(),
                 'priceRange' => '$$',
             ], fn ($v) => $v !== null)];
         }
@@ -264,6 +420,10 @@ class SeoService
     public function localBusinessFor(ServiceLocation $l, string $telephone, ?string $workingHours): array
     {
         $pageUrl = url('/thue-do-cam-trai/'.$l->slug);
+        // Địa danh "Vinh, Nghệ An" → thành phố + tỉnh; chỉ có "Nghệ An" thì đó là tỉnh.
+        // `area` là khu giao hàng admin gõ tự do ("TP Vinh, Cửa Lò") nên thuộc areaServed.
+        $place = $l->seoPlaceParts();
+        $served = array_map('trim', explode(',', (string) $l->area));
 
         return array_filter([
             '@context' => 'https://schema.org',
@@ -273,17 +433,18 @@ class SeoService
             'description' => 'Cho thuê thiết bị cắm trại theo ngày — lều, tăng bạt, bàn ghế, bếp nướng, nệm hơi.',
             'url' => $pageUrl,
             'image' => url('/images/album/forest-camp-aerial.jpg'),
-            'telephone' => $telephone,
+            'telephone' => $this->internationalPhone($telephone),
+            'parentOrganization' => $this->organizationRef(),
             'address' => filled($l->address) ? array_filter([
                 '@type' => 'PostalAddress',
                 'streetAddress' => $l->address,
-                'addressLocality' => $l->name,
-                'addressRegion' => $l->area,
+                'addressLocality' => count($place) > 1 ? $place[0] : null,
+                'addressRegion' => end($place) ?: $l->name,
                 'addressCountry' => 'VN',
             ], fn ($v) => filled($v)) : null,
             'hasMap' => $l->map_url ?: null,
-            'areaServed' => [$l->name],
-            'openingHours' => $workingHours,
+            'areaServed' => array_values(array_unique(array_filter([$l->name, ...$served]))),
+            'openingHoursSpecification' => $this->openingHours($workingHours),
             'priceRange' => '$$',
         ], fn ($v) => $v !== null);
     }
@@ -370,11 +531,14 @@ class SeoService
             return self::BRAND;
         }
 
+        return $this->containsBrand($title) ? $title : $title.' | '.self::BRAND;
+    }
+
+    private function containsBrand(string $text): bool
+    {
         $norm = fn (string $s) => Str::lower(Str::ascii($s));
 
-        return Str::contains($norm($title), $norm(self::BRAND))
-            ? $title
-            : $title.' | '.self::BRAND;
+        return Str::contains($norm($text), $norm(self::BRAND));
     }
 
     /**
@@ -442,7 +606,7 @@ class SeoService
 
         $items = collect($reviews)->take($limit)->map(fn ($r) => array_filter([
             '@type' => 'Review',
-            'author' => ['@type' => 'Person', 'name' => $r->reviewer_name ?: 'Khách thuê'],
+            'author' => ['@type' => 'Person', 'name' => $r->publicName()],
             'datePublished' => $r->created_at?->toDateString(),
             'reviewBody' => $this->plainText($r->content, 500),
             'reviewRating' => [
@@ -486,6 +650,7 @@ class SeoService
     ): array {
         $publisher = [
             '@type' => 'Organization',
+            ...$this->organizationRef(),
             'name' => self::BRAND,
             'url' => url('/'),
             'logo' => ['@type' => 'ImageObject', 'url' => url('/images/logo.png')],
@@ -499,9 +664,10 @@ class SeoService
             'image' => $image ? [Str::startsWith($image, ['http://', 'https://']) ? $image : url($image)] : null,
             'datePublished' => $published?->format(DATE_ATOM),
             'dateModified' => ($modified ?? $published)?->format(DATE_ATOM),
-            'author' => filled($authorName)
+            // "Đội ngũ BỐP CAMPING" là cả nhóm, không phải một người.
+            'author' => filled($authorName) && ! $this->containsBrand($authorName)
                 ? ['@type' => 'Person', 'name' => trim($authorName)]
-                : ['@type' => 'Organization', 'name' => self::BRAND, 'url' => url('/')],
+                : ['@type' => 'Organization', ...$this->organizationRef(), 'name' => trim((string) $authorName) ?: self::BRAND, 'url' => url('/')],
             'publisher' => $publisher,
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
             'inLanguage' => 'vi-VN',

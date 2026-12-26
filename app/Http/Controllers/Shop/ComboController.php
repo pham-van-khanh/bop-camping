@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Concerns\ParsesRentalRange;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Combo;
 use App\Models\ComboImage;
 use App\Models\ComboItem;
@@ -19,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -87,11 +89,7 @@ class ComboController extends Controller
             // này trùng hệt trang chủ (bopcamping-u3u3).
             'seo' => $this->seo->page(
                 'Combo thuê đồ cắm trại trọn bộ',
-                // Danh mục lấy từ DB, KHÔNG gõ tay: thêm/đổi tên danh mục trong admin thì
-                // câu này tự theo. Đã bỏ đoạn "giao nhận tận nơi tại Vinh & Hà Nội" — địa
-                // điểm là dữ liệu admin quản lý, hardcode vào đây là sai ngay khi mở cơ sở
-                // mới (đã đo: mở Đà Nẵng thì description vẫn ghi Vinh & Hà Nội).
-                'Combo '.$this->seo->categoryPhrase().' gói sẵn theo nhu cầu. Thuê trọn bộ rẻ hơn thuê lẻ, cọc linh hoạt, trả tiền khi nhận (COD).',
+                $this->listDescription($comboModels),
                 jsonld: [
                     $this->seo->breadcrumb([
                         ['Trang chủ', url('/')],
@@ -136,15 +134,13 @@ class ComboController extends Controller
         // Một lần query cho cả carousel lẫn JSON-LD `review` (markup = đúng thứ đang hiện).
         $approvedReviews = $combo->approvedReviews()->with(['images', 'orderItem'])->limit(20)->get();
 
-        // Qua SeoService::plainText — xem ghi chú ở ProductController (bopcamping-1xja).
-        $seoDesc = $this->seo->plainText($combo->description, 155)
-            ?: 'Thuê trọn bộ '.($combo->subtitle ?: $combo->name).' — tiết kiệm '.$combo->savingsPercent().'% so với thuê lẻ tại BỐP CAMPING.';
+        $seoDesc = $this->seo->comboDescription($combo);
 
         // Tên combo là tên thương hiệu ("Relax"), không khớp truy vấn nào. Có phụ đề thì
-        // đưa phụ đề (chứa từ khoá) lên ĐẦU title; chưa có thì giữ cách ghép cũ.
+        // đưa phụ đề (chứa từ khoá) lên ĐẦU title; chưa có thì mở đầu bằng "Thuê combo".
         $seoTitle = $combo->subtitle
             ? $combo->subtitle.' — '.$combo->name.' | BỐP CAMPING'
-            : $combo->name.' — Thuê trọn bộ tại BỐP CAMPING';
+            : $this->seo->rentComboName($combo->name).' trọn bộ | BỐP CAMPING';
 
         // Combo chưa có ảnh thì rơi về bìa thương hiệu 1200x630 (bopcamping-marf).
         // Dùng file GỐC như trang sản phẩm: không phải app chat nào cũng bóc được ảnh WebP.
@@ -331,29 +327,11 @@ class ComboController extends Controller
             'sku' => 'COMBO-'.$combo->slug,
             'category' => 'Combo thuê đồ cắm trại',
             'brand' => ['@type' => 'Brand', 'name' => SeoService::BRAND],
-            'offers' => [
-                '@type' => 'Offer',
-                'price' => (int) $combo->combo_price,
-                'priceCurrency' => 'VND',
-                // Trang này không tra tồn theo ngày (khách chưa chọn ngày ở đây) nên khai
-                // InStock khi combo còn bán — đừng bịa OutOfStock lúc chưa biết.
-                'availability' => 'https://schema.org/InStock',
-                'url' => url()->current(),
-                'description' => 'Giá thuê trọn bộ theo ngày',
-                'seller' => ['@type' => 'Organization', 'name' => SeoService::BRAND],
-            ],
-            // `hasPart` = combo GỒM những món này. Trước dùng `isSimilarTo` là sai nghĩa
-            // (nó có nghĩa "sản phẩm tương tự"), tức là đang nói với Google rằng combo
-            // giống mấy món đó chứ không phải chứa chúng.
-            'hasPart' => collect($shaped['items'] ?? [])
-                ->filter(fn (array $it) => ! empty($it['name']))
-                ->map(fn (array $it) => array_filter([
-                    '@type' => 'Product',
-                    'name' => $it['name'],
-                    'url' => ! empty($it['slug']) ? url('/thiet-bi/'.$it['slug']) : null,
-                ]))
-                ->values()
-                ->all(),
+            // Trang này không tra tồn theo ngày (khách chưa chọn ngày ở đây) nên khai InStock
+            // khi combo còn bán — đừng bịa OutOfStock lúc chưa biết.
+            'offers' => $this->seo->rentalOffer((int) $combo->combo_price, true, url()->current(), 'Giá thuê trọn bộ theo ngày'),
+            // Danh sách món nằm ở chữ trên trang và trong `description`. KHÔNG dùng `hasPart`
+            // (chỉ dành cho tác phẩm) hay `isSimilarTo` (nghĩa là "sản phẩm tương tự").
         ];
 
         // Mức tiết kiệm là lợi thế bán hàng chính của combo — khai ra để Google đọc được.
@@ -401,7 +379,7 @@ class ComboController extends Controller
         return $approved
             ->map(fn (Review $r) => [
                 'id' => $r->id,
-                'reviewer_name' => $r->reviewer_name,
+                'reviewer_name' => $r->publicName(),
                 'rating' => $r->rating,
                 'content' => $r->content,
                 'meta' => trim(($r->orderItem ? $r->orderItem->days.' ngày · ' : '').'Tháng '.$r->created_at->format('n, Y')),
@@ -410,6 +388,26 @@ class ComboController extends Controller
                     'url' => Storage::disk('media')->url($m->path),
                 ])->values(),
             ])->values()->all();
+    }
+
+    /**
+     * Meta description của /combos. Chỉ kể loại đồ CÓ THẬT trong các combo (loại nằm trong
+     * nhiều combo nhất đứng trước): lấy danh mục toàn shop thì từng hứa nệm hơi trong khi
+     * không combo nào có.
+     *
+     * @param  EloquentCollection<int, Combo>  $combos
+     */
+    private function listDescription(EloquentCollection $combos): string
+    {
+        $perCombo = $combos->flatMap(fn (Combo $c) => $c->items->pluck('product.category_id')->filter()->unique());
+        $rank = $perCombo->countBy()->sortDesc();
+        $names = Category::whereKey($rank->keys())->pluck('name', 'id');
+        $what = Str::lower($rank->keys()->map(fn (int $id) => $names[$id] ?? null)->filter()->take(3)->implode(', '));
+        $from = $combos->min('combo_price');
+
+        return 'Thuê combo đồ cắm trại trọn bộ'.($what !== '' ? ': '.$what : '').'.'
+            .($from ? ' Giá từ '.$this->seo->vnd((int) $from).'/ngày.' : '')
+            .' Cọc linh hoạt, trả tiền khi nhận (COD).';
     }
 
     private function storesFor(Combo $combo): array

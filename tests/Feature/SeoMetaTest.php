@@ -161,8 +161,8 @@ class SeoMetaTest extends TestCase
     }
 
     /**
-     * Combo SEO "mạnh" (bopcamping-gyg8): /combos có ItemList; chi tiết combo dùng
-     * hasPart cho món bên trong và KHÔNG bịa aggregateRating.
+     * Combo SEO "mạnh" (bopcamping-gyg8): /combos có ItemList; chi tiết combo
+     * kể món bên trong bằng chữ trên trang, và KHÔNG bịa aggregateRating.
      *
      * @test
      */
@@ -186,9 +186,9 @@ class SeoMetaTest extends TestCase
         $list->assertSee('Combo Rich SEO', false);
 
         $detail = $this->get('/combos/'.$combo->slug);
-        // hasPart = combo GỒM món này. isSimilarTo là sai nghĩa ("sản phẩm tương tự"),
-        // khoá lại để không ai đổi ngược.
-        $detail->assertSee('"hasPart"', false);
+        // schema.org không cho Product dùng hasPart, còn isSimilarTo là sai nghĩa ("sản phẩm
+        // tương tự") — khoá lại để không ai thêm ngược.
+        $detail->assertDontSee('"hasPart"', false);
         $detail->assertDontSee('"isSimilarTo"', false);
         $detail->assertSee('Lều đôi Rich', false);
         $detail->assertSee('"sku"', false);

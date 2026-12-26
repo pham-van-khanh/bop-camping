@@ -3,8 +3,8 @@
  *
  * Các hàm `*Title` dưới đây CHỈ để xem trước — chúng lặp lại đúng cách server ghép
  * <title>, không phải nơi quyết định title. Nguồn thật:
- *   - sản phẩm: ProductController::show  → "<tên> — Thuê tại BỐP CAMPING"
- *   - combo:    ComboController::show    → "<tên> — Thuê trọn bộ tại BỐP CAMPING"
+ *   - sản phẩm: ProductController::show  → "Thuê <tên> | BỐP CAMPING"
+ *   - combo:    ComboController::show    → "Thuê combo <tên> trọn bộ | BỐP CAMPING"
  *   - trang tĩnh: SeoService::withBrand  → nối " | BỐP CAMPING" khi tiêu đề chưa có brand
  * Đổi cách ghép ở PHP thì sửa cả ở đây (có test tests/js/SeoLengthHint.test.tsx).
  */
@@ -28,16 +28,25 @@ function normalize(s: string): string {
         .toLowerCase();
 }
 
+/** "Thuê <tên>", không lặp khi tên đã mở đầu bằng "Thuê"/"Cho thuê" — khớp SeoService::rentName. */
+function rentName(name: string): string {
+    const n = name.trim();
+    return /^(cho )?thuê(\s|$)/iu.test(n) ? n : `Thuê ${n}`;
+}
+
 export function productTitle(name: string): string {
-    return `${name.trim()} — Thuê tại ${SEO_BRAND}`;
+    return staticPageTitle(rentName(name));
 }
 
 /** Có phụ đề thì phụ đề (chứa từ khoá) đứng đầu — khớp ComboController::show. */
 export function comboTitle(name: string, subtitle = ''): string {
     const sub = subtitle.trim();
-    return sub
-        ? `${sub} — ${name.trim()} | ${SEO_BRAND}`
-        : `${name.trim()} — Thuê trọn bộ tại ${SEO_BRAND}`;
+    if (sub) return `${sub} — ${name.trim()} | ${SEO_BRAND}`;
+    const n = name.trim();
+    const lead = /^((cho )?thuê|combo)(\s|$)/iu.test(n)
+        ? rentName(n)
+        : `Thuê combo ${n}`;
+    return `${lead} trọn bộ | ${SEO_BRAND}`;
 }
 
 /**

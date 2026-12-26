@@ -25,7 +25,7 @@ class SeoTitleFormatTest extends TestCase
         Product::factory()->create(['slug' => 'leu-2', 'name' => 'Lều 2 người']);
 
         $this->get('/thiet-bi/leu-2')->assertInertia(fn (Assert $p) => $p
-            ->where('seo.title', 'Lều 2 người — Thuê tại BỐP CAMPING')
+            ->where('seo.title', 'Thuê Lều 2 người | BỐP CAMPING')
             ->etc());
     }
 
@@ -36,7 +36,7 @@ class SeoTitleFormatTest extends TestCase
         $combo->items()->create(['product_id' => Product::factory()->create()->id, 'quantity' => 1]);
 
         $this->get('/combos/combo-gd')->assertInertia(fn (Assert $p) => $p
-            ->where('seo.title', 'Combo Gia Đình — Thuê trọn bộ tại BỐP CAMPING')
+            ->where('seo.title', 'Thuê Combo Gia Đình trọn bộ | BỐP CAMPING')
             ->etc());
     }
 }

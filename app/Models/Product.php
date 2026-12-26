@@ -21,6 +21,7 @@ class Product extends Model
         'name',
         'name_normalized',
         'slug',
+        'brand',
         'description',
         'specs',
         'faqs',
@@ -170,6 +171,23 @@ class Product extends Model
     public function scopeServedAt(Builder $query, int $serviceLocationId): Builder
     {
         return $query->whereHas('serviceLocations', fn (Builder $q) => $q->where('service_locations.id', $serviceLocationId));
+    }
+
+    /** Món cơ sở này đang có ít nhất một cái (tồn khai báo, chưa xét ngày). */
+    public function scopeInStockAt(Builder $query, int $serviceLocationId): Builder
+    {
+        return $query->whereHas('serviceLocations', fn (Builder $q) => $q
+            ->where('service_locations.id', $serviceLocationId)
+            ->where('product_service_location.quantity', '>', 0));
+    }
+
+    /** Món cơ sở này đang có xếp trước món tồn 0. */
+    public function scopeInStockFirst(Builder $query, int $serviceLocationId): Builder
+    {
+        return $query->withExists(['serviceLocations as in_stock_here' => fn (Builder $q) => $q
+            ->where('service_locations.id', $serviceLocationId)
+            ->where('product_service_location.quantity', '>', 0)])
+            ->orderByDesc('in_stock_here');
     }
 
     /** Đánh giá đã duyệt (mới nhất trước) kèm ảnh. */
