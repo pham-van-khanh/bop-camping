@@ -109,6 +109,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Sửa lỗi: xem lịch nhiều bị chặn đăng nhập, đặt hàng</td>
+            <td class="desc">Trước đây mọi chức năng có giới hạn lượt dùng chung một bộ đếm, nên khách đổi ngày thuê nhiều lần trong một phút là hết lượt đăng nhập và đặt đơn. Giờ mỗi đường dẫn <b>đếm riêng</b>, giới hạn từng chức năng giữ nguyên. Đăng nhập quản trị và người giao hàng vẫn đếm chung để chống dò mật khẩu. Không có migration. Revert: <code>git revert -m 1 16a7f85</code>.</td>
+            <td class="branch"><code>fix/rate-limit-per-route</code></td>
+            <td class="date">26/12/2026</td>
+            <td class="sha"><code>16a7f85</code></td>
+          </tr>
+          <tr>
             <td class="feature">SEO: chọn kho ở trang combo, chữ nói rõ là cho thuê, điện thoại gọn hơn</td>
             <td class="desc">Phần code còn lại của đợt SEO audit 26/12. <b>Combo:</b> khách chọn kho, thấy mỗi kho còn mấy bộ và thiếu món nào; ngày và kho chọn ở danh sách được giữ khi mở từng món. <b>Google:</b> tiêu đề, mô tả, dữ liệu cấu trúc nói rõ là cho thuê theo ngày; trang 404 tiếng Việt; <code>/index.php/…</code> chuyển hướng 301. <b>Điện thoại:</b> thông báo cookie ngắn lại, nút Góp ý nổi chuyển xuống chân trang. <b>Quản trị:</b> thêm ô “Hãng” và mô tả ảnh. <b>Có 1 migration</b> thêm cột <code>products.brand</code> (cho phép trống); revert code thì cột vẫn còn, không ảnh hưởng gì. Revert: <code>git revert -m 1 240153f</code>.</td>
             <td class="branch"><code>feature/seo-audit-code</code></td>
