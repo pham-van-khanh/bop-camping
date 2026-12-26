@@ -21,8 +21,9 @@
         --c-card-border: 227 232 214;
         --c-soft: 238 242 227;
         --c-soft2: 241 244 234;
-        --c-muted: 138 150 122;
-        --c-muted2: 163 173 146;
+        /* Chữ phụ: tối thiểu 4,5:1 trên nền thẻ — tests/js/mutedContrast.test.ts */
+        --c-muted: 103 112 91;
+        --c-muted2: 104 111 93;
         --c-deep: 58 90 31;
         --c-line: 205 214 182;
         --c-line2: 196 207 174;

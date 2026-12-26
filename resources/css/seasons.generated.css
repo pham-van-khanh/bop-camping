@@ -12,8 +12,8 @@ html[data-season="spring"] {
     --c-card-border:227 237 218;
     --c-soft:237 246 230;
     --c-soft2:244 249 239;
-    --c-muted:131 147 126;
-    --c-muted2:166 181 160;
+    --c-muted:102 114 98;
+    --c-muted2:104 113 100;
     --c-deep:46 106 49;
     --c-line:207 225 197;
     --c-line2:192 214 180;
@@ -42,8 +42,8 @@ html[data-season="summer"] {
     --c-card-border:213 233 239;
     --c-soft:228 245 248;
     --c-soft2:241 250 251;
-    --c-muted:122 145 155;
-    --c-muted2:161 181 189;
+    --c-muted:95 112 120;
+    --c-muted2:99 111 116;
     --c-deep:7 94 124;
     --c-line:194 223 231;
     --c-line2:179 213 222;
@@ -72,8 +72,8 @@ html[data-season="autumn"] {
     --c-card-border:234 219 196;
     --c-soft:245 234 217;
     --c-soft2:250 243 231;
-    --c-muted:148 126 100;
-    --c-muted2:182 161 134;
+    --c-muted:121 103 82;
+    --c-muted2:117 104 86;
     --c-deep:122 58 20;
     --c-line:223 203 173;
     --c-line2:212 189 153;
@@ -102,8 +102,8 @@ html[data-season="winter"] {
     --c-card-border:233 220 203;
     --c-soft:244 234 223;
     --c-soft2:249 243 235;
-    --c-muted:148 127 110;
-    --c-muted2:181 164 148;
+    --c-muted:120 103 89;
+    --c-muted2:115 104 94;
     --c-deep:126 47 30;
     --c-line:220 201 180;
     --c-line2:207 186 162;
