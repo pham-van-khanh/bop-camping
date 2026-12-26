@@ -109,6 +109,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">SEO: link cũ chuyển hướng, ảnh trang combo nhẹ, tồn đúng từng kho</td>
+            <td class="desc">Ba sửa lỗi từ đợt SEO audit 26/12. <b>Link:</b> đổi tên sản phẩm / combo / danh mục không còn đổi đường dẫn; 6 địa chỉ sản phẩm cũ chuyển hướng 301 (<code>config/legacy_slugs.php</code>). <b>Ảnh:</b> <code>/combos</code> và trang từng combo dùng ảnh WebP nhỏ thay vì file gốc. <b>Tồn kho:</b> thẻ sản phẩm hiện số của một kho thay vì cộng hai kho, nên khách sẽ thấy số <b>nhỏ hơn trước</b>; món kho đó không có thì ghi “Hết hàng”. Không có migration. Revert: <code>git revert -m 1 6f220c5</code>.</td>
+            <td class="branch"><code>feature/seo-audit-fixes</code></td>
+            <td class="date">26/12/2026</td>
+            <td class="sha"><code>6f220c5</code></td>
+          </tr>
+          <tr>
             <td class="feature">Banner xin đồng ý cookie</td>
             <td class="desc">Google Analytics, GTM, Meta Pixel, TikTok Pixel <b>chỉ tải sau khi khách bấm “Đồng ý”</b>; hai nút ngang nhau, từ chối vẫn thuê bình thường, nhớ lựa chọn 12 tháng. Đổi ý ở <b>“Cài đặt cookie”</b> cuối trang. Sau ngày này số khách trên Google Analytics sẽ <b>giảm</b> vì chỉ đếm người đồng ý (trang admin Truy cập vẫn đếm đủ). Có <b>1 migration</b> sửa câu chữ mục 5 Chính sách bảo mật — revert code không đổi lại câu chữ; muốn đổi lại thì <code>php artisan migrate:rollback --step=1</code> <b>trước khi</b> revert. Revert: <code>git revert -m 1 9521c16</code>.</td>
             <td class="branch"><code>feature/cookie-consent-banner</code></td>
