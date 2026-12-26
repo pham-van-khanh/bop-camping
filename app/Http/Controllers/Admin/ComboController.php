@@ -132,7 +132,7 @@ class ComboController extends Controller
         DB::transaction(function () use ($combo, $data) {
             $combo->update([
                 ...$data['attributes'],
-                'slug' => Slug::unique(Combo::class, $data['attributes']['name'], $combo->id),
+                // KHÔNG đổi slug khi đổi tên: đường dẫn đã được Google index và bài viết dẫn tới.
             ]);
             // Sync trọn danh sách món: xoá hết tạo lại trong transaction (danh sách ngắn, ≤50)
             $combo->items()->delete();

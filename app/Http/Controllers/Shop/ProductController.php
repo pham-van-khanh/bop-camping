@@ -19,6 +19,7 @@ use App\Services\MediaVariantService;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -384,10 +385,23 @@ class ProductController extends Controller
         return $intro.'. Cọc linh hoạt, trả tiền khi nhận (COD).';
     }
 
-    /** GET /thiet-bi/{product} — chi tiết sản phẩm */
-    public function show(Request $request, string $product): Response
+    /** Slug cũ (config/legacy_slugs.php) → 301 về sản phẩm đang bán; không có thì 404. */
+    private function redirectLegacySlug(Request $request, string $slug): RedirectResponse
     {
-        $p = Product::active()->with('category', 'images', 'serviceLocations')->where('slug', $product)->firstOrFail();
+        $target = config('legacy_slugs.products')[$slug] ?? null;
+        abort_unless($target !== null && Product::active()->where('slug', $target)->exists(), 404);
+
+        // Giữ query string để link quảng cáo (utm_*) không mất nguồn.
+        return redirect()->route('products.show', ['product' => $target] + $request->query(), 301);
+    }
+
+    /** GET /thiet-bi/{product} — chi tiết sản phẩm */
+    public function show(Request $request, string $product): Response|RedirectResponse
+    {
+        $p = Product::active()->with('category', 'images', 'serviceLocations')->where('slug', $product)->first();
+        if ($p === null) {
+            return $this->redirectLegacySlug($request, $product);
+        }
 
         $this->cards->warmProducts([$p]);
 

@@ -65,8 +65,6 @@ class CategoryController extends Controller
             'image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $slug = Slug::unique(Category::class, $data['name'], $category->id);
-
         $imagePath = $category->image;
         if ($request->hasFile('image')) {
             if ($imagePath) {
@@ -77,7 +75,7 @@ class CategoryController extends Controller
 
         $category->update([
             'name' => $data['name'],
-            'slug' => $slug,
+            // KHÔNG đổi slug khi đổi tên: đường dẫn đã được Google index và bài viết dẫn tới.
             'description' => $data['description'] ?? null,
             'image' => $imagePath,
         ]);
