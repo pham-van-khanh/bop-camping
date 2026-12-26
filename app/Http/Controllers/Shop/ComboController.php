@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Shop;
 use App\Http\Controllers\Concerns\ParsesRentalRange;
 use App\Http\Controllers\Controller;
 use App\Models\Combo;
+use App\Models\ComboImage;
 use App\Models\ComboItem;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\ServiceLocation;
 use App\Services\AvailabilityService;
+use App\Services\MediaVariantService;
 use App\Services\SeoService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +66,7 @@ class ComboController extends Controller
 
         // Đếm 1 lần cho cả danh sách — trong shape() sẽ thành 1 query/combo (N+1).
         $openLocationCount = $openLocations->count();
+        $this->warmImages($comboModels);
 
         $combos = $comboModels->map(function (Combo $combo) use ($hasRange, $availability, $openLocationCount) {
             $shaped = $this->shape($combo, $openLocationCount);
@@ -123,6 +126,7 @@ class ComboController extends Controller
         /** @var Combo $combo */
         $combo = $this->sellable()->where('slug', $slug)->firstOrFail();
 
+        $this->warmImages([$combo]);
         $shaped = $this->shape($combo, ServiceLocation::open()->count());
         // FAQ riêng của combo: chỉ trang chi tiết cần, không chở theo ở danh sách.
         $shaped['faqs'] = $combo->faqs ?? [];
@@ -143,7 +147,9 @@ class ComboController extends Controller
             : $combo->name.' — Thuê trọn bộ tại BỐP CAMPING';
 
         // Combo chưa có ảnh thì rơi về bìa thương hiệu 1200x630 (bopcamping-marf).
-        $seoImage = $shaped['images'][0]['url'] ?? url('/images/og-cover.jpg');
+        // Dùng file GỐC như trang sản phẩm: không phải app chat nào cũng bóc được ảnh WebP.
+        $cover = $combo->images->first();
+        $seoImage = $cover ? Storage::disk('media')->url($cover->path) : url('/images/og-cover.jpg');
 
         return Inertia::render('ComboDetail', [
             'combo' => $shaped,
@@ -423,6 +429,21 @@ class ComboController extends Controller
             ->all();
     }
 
+    /**
+     * Nạp biến thể WebP của mọi ảnh shape() sẽ dùng trong MỘT query. shape() từng trả file
+     * gốc nên /combos nặng 5,7 MB (SEO audit 26/12/2026).
+     *
+     * @param  iterable<Combo>  $combos
+     */
+    private function warmImages(iterable $combos): void
+    {
+        $paths = [];
+        foreach ($combos as $combo) {
+            array_push($paths, ...$combo->images->pluck('path'), ...$combo->items->pluck('product.thumbnail'));
+        }
+        MediaVariantService::warm($paths);
+    }
+
     private function shape(Combo $combo, int $openLocationCount): array
     {
         $sumIndividual = $combo->sumIndividualPrice();
@@ -442,20 +463,27 @@ class ComboController extends Controller
             'sum_individual' => $sumIndividual,
             'savings_amount' => $combo->savingsAmount(),
             'savings_percent' => $combo->savingsPercent(),
-            'items' => $combo->items->map(fn (ComboItem $item) => [
-                'product_id' => $item->product_id,
-                'slug' => $item->product?->slug,
-                'name' => $item->product?->name,
-                'quantity' => $item->quantity,
-                'price_per_day' => (int) ($item->product?->price_per_day ?? 0),
-                'thumbnail' => $item->product?->thumbnail
-                    ? Storage::disk('media')->url($item->product->thumbnail)
-                    : null,
-            ])->values()->all(),
-            'images' => $combo->images->map(fn ($img) => [
-                'url' => Storage::disk('media')->url($img->path),
-                'type' => $img->type,
-            ])->values()->all(),
+            'items' => $combo->items->map(function (ComboItem $item) {
+                $thumb = $item->product?->thumbnail
+                    ? MediaVariantService::payload($item->product->thumbnail)
+                    : null;
+
+                return [
+                    'product_id' => $item->product_id,
+                    'slug' => $item->product?->slug,
+                    'name' => $item->product?->name,
+                    'quantity' => $item->quantity,
+                    'price_per_day' => (int) ($item->product?->price_per_day ?? 0),
+                    'thumbnail' => $thumb['url'] ?? null,
+                    'thumbnail_srcset' => $thumb['srcset'] ?? null,
+                ];
+            })->values()->all(),
+            // Video không có biến thể nên payload() tự trả file gốc với srcset = null.
+            'images' => $combo->images->map(function (ComboImage $img) {
+                $media = MediaVariantService::payload($img->path);
+
+                return ['url' => $media['url'], 'srcset' => $media['srcset'], 'type' => $img->type];
+            })->values()->all(),
             'locations' => $combo->openLocations(),
         ];
 

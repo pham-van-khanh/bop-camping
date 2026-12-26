@@ -274,8 +274,6 @@ class ProductController extends Controller
             'related_ids.*.exists' => 'Sản phẩm gợi ý không hợp lệ.',
         ]);
 
-        $slug = Slug::unique(Product::class, $data['name'], $product->id);
-
         $thumbnailPath = $product->thumbnail;
         if ($request->hasFile('thumbnail')) {
             if ($thumbnailPath) {
@@ -291,7 +289,7 @@ class ProductController extends Controller
         $product->update([
             'category_id' => (int) $data['category_id'],
             'name' => $data['name'],
-            'slug' => $slug,
+            // KHÔNG đổi slug khi đổi tên: đường dẫn đã được Google index và bài viết dẫn tới.
             'description' => $data['description'] ?? null,
             'specs' => array_key_exists('specs', $data) ? $this->cleanSpecs($data) : $product->specs,
             // Như specs: form không gửi khoá `faqs` (vd sửa nhanh) thì giữ nguyên.

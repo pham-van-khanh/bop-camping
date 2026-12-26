@@ -70,9 +70,42 @@ class CatalogCardPresenter
         MediaVariantService::warm($paths);
     }
 
-    /** Biến đổi Product Eloquent -> array cho ProductCard / trang chi tiết. */
-    public function product(Product $p): array
+    /**
+     * Tồn tĩnh (chưa xét ngày) để hiện "Còn N bộ" — KHÔNG phải products.quantity.
+     *
+     * products.quantity là TỔNG các kho, mà một đơn chỉ lấy đồ từ MỘT kho: khách ở Nghệ An
+     * từng thấy "Còn 5 bộ" trong khi kho đó có 2. Trang biết cơ sở thì lấy đúng cơ sở; chưa
+     * biết thì lấy kho nhiều nhất, kèm tên khi các kho lệch nhau — cùng quy tắc với số theo
+     * ngày (AvailabilityService::availabilityMatrix + ProductController::bestLocationNames).
+     *
+     * @return array{quantity: int, at: string|null}
+     */
+    private function staticStock(Product $p, ?ServiceLocation $location): array
     {
+        if ($location !== null) {
+            return ['quantity' => $p->stockAt($location->id), 'at' => null];
+        }
+
+        $open = $p->serviceLocations->where('status', 'open');
+        if ($open->isEmpty()) {
+            // Dữ liệu cũ chưa gắn kho: chỉ có số chung.
+            return ['quantity' => (int) $p->quantity, 'at' => null];
+        }
+
+        $best = $open->sortByDesc('pivot.quantity')->first();
+        $uneven = $open->pluck('pivot.quantity')->unique()->count() > 1;
+
+        return ['quantity' => (int) $best->pivot->quantity, 'at' => $uneven ? $best->name : null];
+    }
+
+    /**
+     * Biến đổi Product Eloquent -> array cho ProductCard / trang chi tiết.
+     *
+     * @param  ServiceLocation|null  $location  cơ sở mà trang đang nói tới (trang khu vực, bộ lọc vi-tri)
+     */
+    public function product(Product $p, ?ServiceLocation $location = null): array
+    {
+        $stock = $this->staticStock($p, $location);
         $thumb = $p->thumbnail ? MediaVariantService::payload($p->thumbnail) : null;
 
         return [
@@ -81,7 +114,8 @@ class CatalogCardPresenter
             'slug' => $p->slug,
             'description' => $p->description,
             'price_per_day' => $p->price_per_day,
-            'quantity' => $p->quantity,
+            'quantity' => $stock['quantity'],
+            'quantity_at' => $stock['at'],
             'deposit' => $p->deposit ?? 0,
             'early_return_discount_pct' => (int) $p->early_return_discount_pct,
             // `thumbnail` giữ nguyên là string (nhiều component đang dùng trực tiếp);

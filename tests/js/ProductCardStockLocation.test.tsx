@@ -74,7 +74,7 @@ describe('badge tồn kho trên thẻ sản phẩm (bopcamping-kvcc)', () => {
         expect(screen.queryByText(/tại Vinh/)).not.toBeInTheDocument();
     });
 
-    /** Chưa chọn ngày: badge nói tổng tồn tĩnh, chưa lọc theo khoảng nào. */
+    /** Chưa chọn ngày: badge nói tồn tĩnh của kho nhiều nhất, server không kèm tên kho. */
     it('chưa chọn ngày -> không kèm tên kho', () => {
         ve({ available: null, in_range: null, available_at: null });
 
@@ -99,5 +99,40 @@ describe('badge tồn kho trên thẻ sản phẩm (bopcamping-kvcc)', () => {
         ve({ available: 2, in_range: true });
 
         expect(screen.getByText('Sắp hết · 2 bộ')).toBeInTheDocument();
+    });
+
+    /**
+     * SEO audit 26/12/2026 (M31) — chưa chọn ngày thì con số từng là TỔNG hai kho: trang Nghệ An
+     * ghi "Còn 5 bộ" trong khi kho Nghệ An có 2. Nay `quantity` là tồn của một kho và
+     * `quantity_at` nói kho nào khi các kho lệch nhau.
+     */
+    it('chưa chọn ngày, các kho lệch nhau -> nói rõ kho giữ con số', () => {
+        ve({ available: null, in_range: null, quantity_at: 'Hà Nội' });
+
+        expect(screen.getByText('Còn 4 bộ tại Hà Nội')).toBeInTheDocument();
+    });
+
+    it('chưa chọn ngày mà kho không còn bộ nào -> Hết hàng, không phải "Sắp hết · 0 bộ"', () => {
+        ve({ available: null, in_range: null, quantity: 0 });
+
+        expect(screen.getByText('Hết hàng')).toBeInTheDocument();
+        expect(screen.getByRole('link')).toHaveAttribute(
+            'aria-label',
+            'Lều Cloud-Up 2 — hết hàng',
+        );
+    });
+
+    /** Thẻ ở lưới 2 cột trên điện thoại chỉ rộng ~165px: cắt "…" thì mất đúng tên kho. */
+    it('nhãn xuống dòng chứ không cắt, và tên kho không bị ngắt giữa chừng', () => {
+        ve({
+            available: null,
+            in_range: null,
+            quantity: 1,
+            quantity_at: 'Hà Nội',
+        });
+
+        const badge = screen.getByText('Sắp hết · 1 bộ tại Hà Nội');
+        expect(badge).not.toHaveClass('truncate');
+        expect(badge.textContent).toContain('tại\u00a0Hà\u00a0Nội');
     });
 });

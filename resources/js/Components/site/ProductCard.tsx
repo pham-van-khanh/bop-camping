@@ -32,21 +32,23 @@ export default function ProductCard({
     const locations = p.locations ?? [];
 
     // Khách đã chọn khoảng ngày (bopcamping-3kn9): badge tồn phải nói theo KHOẢNG ĐÓ,
-    // không phải tổng tồn cả kho — nếu không thì "Còn 8 bộ" trên món đã kín lịch là nói dối.
+    // không phải tồn tĩnh — nếu không thì "Còn 8 bộ" trên món đã kín lịch là nói dối.
     const hasRange = p.available !== null && p.available !== undefined;
     const stock = hasRange ? (p.available as number) : p.quantity;
-    const soldOut = hasRange && stock < 1;
+    const soldOut = stock < 1;
     const low = !soldOut && stock <= 2;
     /**
      * Khách chưa chọn kho thì con số là max qua các kho. Kho nào giữ số đó thì nói ra
      * (bopcamping-kvcc) — không nói thì khách thêm 3 vào giỏ rồi tới checkout mới biết không
      * kho nào đủ 3, vì cả giỏ phải nằm trong MỘT kho. Server chỉ gửi tên khi các kho LỆCH nhau.
      *
-     * `hasRange` là chốt phòng thủ CÓ CHỦ ĐÍCH: chưa chọn ngày thì `stock` là tồn TĨNH cả kho,
-     * ghép thêm tên kho vào đó sẽ thành một con số sai kiểu mới. Không cần chốt `!soldOut` vì
+     * Mỗi con số đi với tên kho CỦA NÓ: số theo ngày đi với `available_at`, tồn tĩnh đi với
+     * `quantity_at`. Ghép chéo sẽ thành một con số sai kiểu mới. Không cần chốt `!soldOut` vì
      * nhánh 'Hết hàng' phía dưới vốn không dùng `at`.
      */
-    const at = hasRange ? (p.available_at ?? null) : null;
+    const at = (hasRange ? p.available_at : p.quantity_at) ?? null;
+    // Dấu cách không ngắt: thẻ hẹp trên điện thoại thì cả cụm "tại Hà Nội" xuống dòng cùng nhau.
+    const atLabel = at ? ` ${`tại ${at}`.replace(/ /g, '\u00a0')}` : '';
 
     return (
         <motion.div
@@ -64,7 +66,7 @@ export default function ProductCard({
                 href={`/thiet-bi/${p.slug}`}
                 aria-label={
                     soldOut
-                        ? `${p.name} — hết hàng trong khoảng ngày đã chọn`
+                        ? `${p.name} — hết hàng${hasRange ? ' trong khoảng ngày đã chọn' : ''}`
                         : undefined
                 }
                 className={`group flex h-full flex-col overflow-hidden rounded-card border border-cardBorder bg-card transition duration-200 hover:-translate-y-1 hover:shadow-cardhover ${soldOut ? 'opacity-50 grayscale-[35%] hover:opacity-100' : ''}`}
@@ -98,7 +100,7 @@ export default function ProductCard({
                         }}
                     />
                     <span
-                        className={`absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-pill px-2.5 py-1 font-mono text-[11px] font-bold text-white ${low || soldOut ? 'bg-campfire' : ''}`}
+                        className={`absolute left-3 top-3 max-w-[calc(100%-1.5rem)] rounded-[13px] px-2.5 py-1 font-mono text-[11px] font-bold leading-[1.35] text-white ${low || soldOut ? 'bg-campfire' : ''}`}
                         style={
                             low || soldOut
                                 ? undefined
@@ -107,7 +109,7 @@ export default function ProductCard({
                     >
                         {soldOut
                             ? 'Hết hàng'
-                            : `${low ? 'Sắp hết · ' : 'Còn '}${stock} bộ${at ? ` tại ${at}` : ''}`}
+                            : `${low ? 'Sắp hết · ' : 'Còn '}${stock} bộ${atLabel}`}
                     </span>
                     <LocationBadges
                         locations={locations}

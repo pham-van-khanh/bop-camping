@@ -4,7 +4,10 @@ export interface ProductResource {
     slug: string;
     description: string | null;
     price_per_day: number;
+    // Tồn tĩnh của MỘT kho (cơ sở trang đang nói tới, hoặc kho nhiều nhất), không phải tổng các kho.
     quantity: number;
+    // Tên kho giữ con số `quantity` — chỉ có khi các kho lệch nhau.
+    quantity_at?: string | null;
     deposit: number;
     // Ưu đãi trả sớm trong ngày % (adr_pricing_models) — 0 = không có.
     early_return_discount_pct?: number;

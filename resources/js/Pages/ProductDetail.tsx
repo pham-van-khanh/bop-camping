@@ -36,6 +36,7 @@ import {
     type RentMode,
     type Session,
 } from '@/lib/session';
+import { staticStock } from '@/lib/storeStock';
 import type { PageProps } from '@/types';
 import type { ProductResource } from '@/types/product';
 import { Link, usePage } from '@inertiajs/react';
@@ -400,7 +401,9 @@ export default function ProductDetail({
         ? Math.round(grossSub * (1 - earlyPct / 100))
         : netFromGross(grossSub, days, durationTiers);
     const subDeposit = product.deposit * qty;
-    const lowStock = product.quantity <= 2;
+    const shownStock = staticStock(stores, storeId, product.quantity);
+    const lowStock = shownStock.quantity <= 2;
+    const stockAt = shownStock.at ? ` tại ${shownStock.at}` : ' trong kho';
     const locations = product.locations ?? [];
     // Gộp "Toàn hệ thống" chỉ khi có ≥2 vị trí; 1 vị trí thì hiện thẳng tên nơi đó.
     const showAllBadge = !!product.all_locations && locations.length > 1;
@@ -830,9 +833,9 @@ export default function ProductDetail({
                                         : '#2a6ea0',
                                 }}
                             >
-                                {lowStock
-                                    ? `Sắp hết · còn ${product.quantity} bộ`
-                                    : `Còn ${product.quantity} bộ trong kho`}
+                                {shownStock.quantity < 1
+                                    ? `Hết hàng${stockAt}`
+                                    : `${lowStock ? 'Sắp hết · còn' : 'Còn'} ${shownStock.quantity} bộ${stockAt}`}
                             </span>
                             {locations.length > 0 && (
                                 <span className="inline-flex items-center gap-1.5 rounded-pill border border-[#dbe4cb] bg-[#f3f7ec] px-3 py-1 text-[12px] font-semibold text-pine">

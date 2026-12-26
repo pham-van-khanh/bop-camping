@@ -10,7 +10,11 @@ type ComboListItem = ComboCardData & {
         quantity: number;
         price_per_day: number;
     }[];
-    images: { url: string; type: 'image' | 'video' }[];
+    images: {
+        url: string;
+        srcset?: string | null;
+        type: 'image' | 'video';
+    }[];
 };
 
 interface Props {
@@ -87,8 +91,11 @@ export default function Combos({
                                     ...c,
                                     items_count: c.items.length,
                                     image: c.images[0]?.url ?? null,
+                                    image_srcset: c.images[0]?.srcset ?? null,
                                 }}
                                 index={i}
+                                // Hàng đầu trên desktop là 4–5 thẻ; ảnh thẻ đầu là ảnh LCP.
+                                eager={i < 4}
                             />
                         ))}
                     </div>
