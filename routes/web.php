@@ -121,13 +121,14 @@ Route::post('/danh-gia/{token}', [ReviewInviteController::class, 'store'])->name
 // Admin — auth
 // Không dùng middleware('guest') vì shop user đang login sẽ bị redirect sang /login Breeze
 Route::get('/admin/login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.store')->middleware('throttle:10,1');
+// Nhóm 'mat-khau': admin và shipper thử mật khẩu trên cùng bảng users nên dùng chung số lượt.
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.store')->middleware('throttle:10,1,mat-khau');
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 // Shipper — auth + khu vực riêng (bopcamping-lsch, adr_shipper_role_and_access)
 // Tách hẳn khỏi form login admin: bopcamping-vo4 sẽ đổi admin sang HTTP Basic Auth.
 Route::get('/shipper/dang-nhap', [ShipperAuthController::class, 'showLogin'])->name('shipper.login');
-Route::post('/shipper/dang-nhap', [ShipperAuthController::class, 'login'])->name('shipper.login.store')->middleware('throttle:10,1');
+Route::post('/shipper/dang-nhap', [ShipperAuthController::class, 'login'])->name('shipper.login.store')->middleware('throttle:10,1,mat-khau');
 Route::post('/shipper/dang-xuat', [ShipperAuthController::class, 'logout'])->name('shipper.logout');
 
 Route::middleware(['shipper'])->prefix('shipper')->name('shipper.')->group(function () {

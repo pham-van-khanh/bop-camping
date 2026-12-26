@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureShipper;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RecordVisit;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottlePerRoute;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -41,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdmin::class,
             'shipper' => EnsureShipper::class,
+            // Ghi đè alias gốc: mỗi đường dẫn một bộ đếm lượt riêng.
+            'throttle' => ThrottlePerRoute::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
