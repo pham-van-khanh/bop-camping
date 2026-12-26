@@ -1,3 +1,4 @@
+import { altFromFileName } from '@/lib/imageAlt';
 import Image from '@tiptap/extension-image';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -54,13 +55,23 @@ export default function RichTextEditor({
                 .focus()
                 .setImage({
                     src: data.url,
-                    alt: file.name.replace(/\.\w+$/, ''),
+                    alt: askAlt(altFromFileName(file.name)) ?? '',
                 })
                 .run();
         } catch {
             alert('Tải ảnh thất bại — chỉ nhận jpg/png/webp, tối đa 4MB.');
         } finally {
             setUploading(false);
+        }
+    };
+
+    // Sửa mô tả của ảnh đang chọn (ảnh cũ lấy tên file làm mô tả).
+    const editAlt = () => {
+        const alt = askAlt(
+            (editor.getAttributes('image').alt as string | undefined) ?? '',
+        );
+        if (alt !== null) {
+            editor.chain().focus().updateAttributes('image', { alt }).run();
         }
     };
 
@@ -167,6 +178,17 @@ export default function RichTextEditor({
                 >
                     {uploading ? '…' : '🖼'}
                 </ToolButton>
+                <ToolButton
+                    active={editor.isActive('image')}
+                    label="Mô tả ảnh đang chọn"
+                    onClick={() =>
+                        editor.isActive('image')
+                            ? editAlt()
+                            : alert('Bấm vào một ảnh trong bài trước đã.')
+                    }
+                >
+                    Alt
+                </ToolButton>
                 <Divider />
                 <ToolButton
                     active={false}
@@ -198,6 +220,18 @@ export default function RichTextEditor({
                 }}
             />
         </div>
+    );
+}
+
+/** Hỏi mô tả ảnh. null = người dùng bấm Huỷ. */
+function askAlt(suggestion: string): string | null {
+    return (
+        window
+            .prompt(
+                'Ảnh này chụp gì? Ghi ngắn bằng tiếng Việt có dấu, cho Google Hình ảnh và người dùng trình đọc màn hình.',
+                suggestion,
+            )
+            ?.trim() ?? null
     );
 }
 
