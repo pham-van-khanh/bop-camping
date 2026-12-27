@@ -109,6 +109,13 @@
         </thead>
         <tbody>
           <tr>
+            <td class="feature">Phiếu thuê: ghi thêm % ở dòng giảm giá</td>
+            <td class="desc">Phiếu thuê (PNG) gửi khách in kèm mức giảm, ví dụ <b>“Giảm giá (10%)”</b>. Vừa giảm thuê dài ngày vừa có ưu đãi thì tách hai dòng. Giảm số tiền cố định và đơn cũ không rõ nguồn thì không ghi %. Số tiền không đổi. Không có migration. Revert: <code>git revert -m 1 0141e9b</code>.</td>
+            <td class="branch"><code>feature/phieu-thue-phan-tram-giam</code></td>
+            <td class="date">27/12/2026</td>
+            <td class="sha"><code>0141e9b</code></td>
+          </tr>
+          <tr>
             <td class="feature">SEO: mô tả trang Nghệ An có lại chữ “Vinh”</td>
             <td class="desc">Câu mô tả gửi Google của trang khu vực trước đây bỏ mất tên thành phố khi phải rút gọn. Giờ trang Nghệ An ghi <b>“tại Nghệ An (TP Vinh)”</b>; trang Hà Nội không đổi. Không có migration. Revert: <code>git revert -m 1 cac8e1c</code>.</td>
             <td class="branch"><code>fix/mo-ta-nghe-an-co-vinh</code></td>
