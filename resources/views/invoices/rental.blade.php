@@ -108,7 +108,11 @@
                 @foreach ($money['fee_lines'] as $fee)
                     <div class="r"><span>{{ $fee['name'] }}</span><span>{{ $m($fee['value']) }}</span></div>
                 @endforeach
-                <div class="r g"><span>Giảm giá</span><span>{{ $money['discount'] > 0 ? '-'.$m($money['discount']) : '0' }}</span></div>
+                @forelse ($money['discount_lines'] as $line)
+                    <div class="r g"><span>{{ $line['label'] }}</span><span>-{{ $m($line['amount']) }}</span></div>
+                @empty
+                    <div class="r g"><span>Giảm giá</span><span>0</span></div>
+                @endforelse
                 <div class="r t"><b>Tổng tiền thuê</b><b>{{ $m($money['total']) }}</b></div>
                 <div class="r m"><span>+ Đặt cọc (hoàn khi trả đồ)</span><span>{{ $m($money['deposit']) }}</span></div>
             </div>

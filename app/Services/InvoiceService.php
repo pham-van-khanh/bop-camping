@@ -24,6 +24,7 @@ class InvoiceService
     public function __construct(
         private RentalContractService $contracts,
         private PaymentQrService $paymentQr,
+        private InvoiceDiscountLines $discountLines,
     ) {}
 
     /** @return array<string, mixed> */
@@ -69,6 +70,7 @@ class InvoiceService
             'money' => [
                 'gross' => $gross,
                 'discount' => $discount,
+                'discount_lines' => $this->discountLines->build($order, $parts, $discount),
                 'fee_lines' => $feeLines,
                 'total' => $total,
                 'deposit' => $deposit,

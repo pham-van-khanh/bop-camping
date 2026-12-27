@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Combo;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Voucher;
+use App\Services\AdminDiscountService;
 use App\Services\InvoiceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -157,5 +160,174 @@ class AdminOrderInvoiceTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('admin.orders.invoice', $parent))
             ->assertOk()->assertDontSee('toggle-qr');
+    }
+
+    /** Món thuê nhiều ngày có bậc giảm dài ngày — subtotal là giá đã giảm, như lúc đặt đơn. */
+    private function longItem(Order $o, int $price, int $days, float $percent, array $attrs = []): int
+    {
+        $net = (int) round($price * $days * (1 - $percent / 100));
+        $o->items()->create(array_merge([
+            'product_id' => $this->product('Món '.uniqid(), $price)->id, 'quantity' => 1,
+            'price_per_day' => $price, 'days' => $days, 'start_date' => $o->start_date, 'end_date' => $o->end_date,
+            'subtotal' => $net, 'duration_discount_percent' => $percent,
+        ], $attrs));
+
+        return $net;
+    }
+
+    private function voucher(string $code, float $percent): void
+    {
+        Voucher::create([
+            'user_id' => User::factory()->create()->id, 'code' => $code, 'type' => 'percent', 'value' => $percent,
+            'source' => 'campaign', 'status' => 'used', 'max_uses' => 1,
+        ]);
+    }
+
+    /** @return array<string, int> nhãn dòng giảm giá => số tiền */
+    private function discountLines(Order $o): array
+    {
+        $money = app(InvoiceService::class)->build($o->fresh())['money'];
+        $lines = collect($money['discount_lines'])->pluck('amount', 'label')->all();
+        $this->assertSame($money['discount'], array_sum($lines), 'các dòng giảm phải cộng đúng bằng tổng giảm');
+
+        return $lines;
+    }
+
+    /** @test */
+    public function percent_discount_shows_its_rate_on_the_invoice(): void
+    {
+        $this->withoutVite();
+        $o = $this->order(['total_price' => 195000]);
+        $this->item($o, $this->product('Lều', 195000), 195000);
+        app(AdminDiscountService::class)->add($o, 'percent', 10, 'Khách quen');
+
+        $this->assertSame(['Giảm giá (10%)' => 19500], $this->discountLines($o));
+        $this->actingAs($this->admin())->get(route('admin.orders.invoice', $o))
+            ->assertOk()->assertSee('Giảm giá (10%)')->assertSee('-19.500');
+    }
+
+    /** @test */
+    public function decimal_rate_is_written_the_vietnamese_way(): void
+    {
+        $o = $this->order(['total_price' => 333000]);
+        $this->item($o, $this->product('Lều', 333000), 333000);
+        app(AdminDiscountService::class)->add($o, 'percent', 7.25, 'Khách quen');
+
+        $this->assertSame(['Giảm giá (7,25%)' => 24143], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function fixed_amount_discount_has_no_rate_even_when_it_happens_to_be_a_round_percent(): void
+    {
+        $o = $this->order(['total_price' => 500000]);
+        $this->item($o, $this->product('Lều', 500000), 500000);
+        app(AdminDiscountService::class)->add($o, 'amount', 50000, 'Bớt cho khách');
+
+        $this->assertSame(['Giảm giá' => 50000], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function old_order_without_breakdown_keeps_plain_label_and_no_discount_prints_zero(): void
+    {
+        $this->withoutVite();
+        $old = $this->order(['total_price' => 500000, 'discount_total' => 50000]);
+        $this->item($old, $this->product('Lều', 500000), 500000);
+        $this->assertSame(['Giảm giá' => 50000], $this->discountLines($old));
+
+        $none = $this->order(['total_price' => 80000]);
+        $this->item($none, $this->product('Bàn', 80000), 80000);
+        $this->assertSame([], $this->discountLines($none));
+        $this->actingAs($this->admin())->get(route('admin.orders.invoice', $none))
+            ->assertOk()->assertSee('<span>Giảm giá</span><span>0</span>', false);
+    }
+
+    /** @test */
+    public function long_rental_discount_shows_its_tier_rate(): void
+    {
+        $o = $this->order(['end_date' => '2030-07-03']);
+        $o->update(['total_price' => $this->longItem($o, 100000, 3, 10) + $this->longItem($o, 55000, 3, 10)]);
+
+        $this->assertSame(['Giảm giá (10%)' => 46500], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function long_rental_and_extra_percent_are_two_separate_lines(): void
+    {
+        // Hai mức tính trên hai nền khác nhau (5% tính trên giá ĐÃ giảm 10%) → không gộp thành 15%.
+        $o = $this->order(['end_date' => '2030-07-03']);
+        $o->update(['total_price' => $this->longItem($o, 200000, 3, 10)]);
+        app(AdminDiscountService::class)->add($o, 'percent', 5, 'Khách quen');
+
+        $this->assertSame(['Giảm thuê dài ngày (10%)' => 60000, 'Ưu đãi (5%)' => 27000], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function percent_and_fixed_discounts_are_not_mixed_into_one_rate(): void
+    {
+        $o = $this->order(['total_price' => 500000]);
+        $this->item($o, $this->product('Lều', 500000), 500000);
+        app(AdminDiscountService::class)->add($o, 'percent', 10, 'Khách quen');
+        app(AdminDiscountService::class)->add($o->fresh(), 'amount', 20000, 'Bù phí');
+
+        $this->assertSame(['Ưu đãi (10%)' => 50000, 'Giảm thêm' => 20000], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function rate_that_does_not_cover_every_item_says_so(): void
+    {
+        $o = $this->order(['end_date' => '2030-07-03']);
+        $trial = $this->longItem($o, 0, 3, 0, ['is_trial' => true, 'trial_price' => 90000, 'subtotal' => 90000]);
+        $o->update(['total_price' => $this->longItem($o, 100000, 3, 10) + $trial + 90000]);
+
+        $this->assertSame(['Giảm giá (10% tuỳ món)' => 30000], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function capped_discount_shows_the_rate_the_customer_really_gets(): void
+    {
+        // Trần mặc định 25%/đơn: nhập 40% thì khách chỉ được 25%.
+        $o = $this->order(['total_price' => 195000]);
+        $this->item($o, $this->product('Lều', 195000), 195000);
+        app(AdminDiscountService::class)->add($o, 'percent', 40, 'Khách quen');
+
+        $this->assertSame(['Giảm giá (25%)' => 48750], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function voucher_that_skips_combos_shows_its_own_rate_not_the_average(): void
+    {
+        $o = $this->order(['total_price' => 500000]);
+        $this->item($o, $this->product('Lều lẻ', 200000), 200000);
+        $combo = Combo::create(['name' => 'Combo đôi', 'slug' => 'combo-doi', 'combo_price' => 300000]);
+        $this->longItem($o, 300000, 1, 0, ['combo_id' => $combo->id, 'combo_group_uuid' => (string) Str::uuid(), 'allocated_price' => 300000]);
+        $this->voucher('HE10', 10);
+        // 10% của 200.000đ hàng lẻ = 20.000đ, tức 4% cả đơn — in "4%" là sai lời hứa của voucher.
+        $o->applyDiscountLines([['source' => 'voucher', 'code' => 'HE10', 'amount' => 20000, 'percent' => true]]);
+
+        $this->assertSame(['Giảm giá (10% tuỳ món)' => 20000], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function voucher_cut_by_the_order_cap_shows_the_cap_not_the_voucher_rate(): void
+    {
+        $o = $this->order(['total_price' => 200000]);
+        $this->item($o, $this->product('Lều lẻ', 200000), 200000);
+        $this->voucher('HE30', 30);
+        $o->applyDiscountLines([['source' => 'voucher', 'code' => 'HE30', 'amount' => 50000, 'percent' => true]]);
+
+        $this->assertSame(['Giảm giá (25%)' => 50000], $this->discountLines($o));
+    }
+
+    /** @test */
+    public function parent_order_invoice_uses_the_rate_set_on_the_whole_group(): void
+    {
+        $parent = $this->order(['is_parent' => true, 'end_date' => '2030-07-08', 'total_price' => 370001]);
+        $a = $this->order(['parent_id' => $parent->id, 'total_price' => 330001]);
+        $b = $this->order(['parent_id' => $parent->id, 'start_date' => '2030-07-08', 'end_date' => '2030-07-08', 'total_price' => 40000]);
+        $this->item($a, $this->product('Lều', 330001), 330001);
+        $this->item($b, $this->product('Bếp', 40000), 40000);
+        app(AdminDiscountService::class)->add($parent, 'percent', 10, 'Khách quen');
+
+        $this->assertSame(['Giảm giá (10%)' => 37000], $this->discountLines($parent));
     }
 }
