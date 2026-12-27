@@ -155,6 +155,43 @@ class CatalogSeoTextTest extends TestCase
         $this->assertSame('leu-cam-trai', $area['categories'][0]['slug']);
     }
 
+    /** Kho Nghệ An phục vụ TP Vinh: khách gõ "Vinh", nên mô tả không được đánh rơi tên thành phố. */
+    private function stockArea(ServiceLocation $location, int $productsPerCategory): string
+    {
+        foreach (['Ghế gấp di động', 'Thảm trải sàn lều', 'Tăng bạt'] as $name) {
+            $c = Category::firstOrCreate(['slug' => str($name)->slug()->toString()], ['name' => $name]);
+            foreach (range(1, $productsPerCategory) as $i) {
+                $this->product($name.' '.$location->id.$i, [$location->id => 1], $c);
+            }
+        }
+        $this->product('Lều '.$location->id, [$location->id => 2]);
+
+        return $this->props('/thue-do-cam-trai/'.$location->slug)['seo']['description'];
+    }
+
+    public function test_mo_ta_khu_vuc_giu_ten_thanh_pho_khi_phai_rut_gon(): void
+    {
+        // 13 món: số hai chữ số, trường hợp dài nhất trên web thật.
+        $d = $this->stockArea($this->nghean, 4);
+
+        $this->assertSame('Thuê lều cắm trại, ghế gấp di động tại Nghệ An (TP Vinh) theo ngày: 13 món sẵn kho. Tự đến lấy hoặc nhận tại điểm hẹn, cọc linh hoạt, trả tiền khi nhận (COD).', $d);
+        $this->assertLessThanOrEqual(160, mb_strlen($d));
+    }
+
+    public function test_mo_ta_khu_vuc_khong_nhac_vinh_hai_lan_khi_da_dien_dia_danh(): void
+    {
+        $this->nghean->update(['seo_place' => 'Vinh, Nghệ An']);
+
+        $this->assertStringContainsString(' tại Vinh, Nghệ An theo ngày', $this->stockArea($this->nghean, 4));
+    }
+
+    public function test_mo_ta_khu_vuc_khong_chen_khu_giao_hang_khong_phai_thanh_pho(): void
+    {
+        $this->hanoi->update(['area' => 'Nội Thành']);
+
+        $this->assertStringContainsString(' tại Hà Nội theo ngày', $this->stockArea($this->hanoi, 4));
+    }
+
     private function article(string $slug, string $title, int $daysAgo, string $content = '<p>Nội dung.</p>'): Post
     {
         return Post::factory()->create(['slug' => $slug, 'title' => $title, 'content' => $content, 'status' => 'published', 'published_at' => now()->subDays($daysAgo)]);

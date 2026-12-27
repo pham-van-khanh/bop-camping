@@ -421,8 +421,13 @@ class LocalLandingController extends Controller
         $tail = ' theo ngày'.($productCount > 0 ? ': '.$productCount.' món sẵn kho' : '')
             .'. Tự đến lấy hoặc nhận tại điểm hẹn, cọc linh hoạt, trả tiền khi nhận (COD).';
 
-        // Quá 160 ký tự thì bớt khu giao hàng, rồi bớt danh mục — giữ trọn câu cuối.
-        $options = [[3, $place.($location->area ? ' ('.$location->area.')' : '')], [3, $place], [2, $place], [1, $place]];
+        // Quá 160 ký tự thì rút khu giao hàng còn tên thành phố, rồi bớt danh mục — giữ trọn câu cuối.
+        // Tên thành phố bỏ sau cùng: khách ở Nghệ An gõ "Vinh" chứ ít gõ tên tỉnh.
+        $options = [[3, $place.($location->area ? ' ('.$location->area.')' : '')]];
+        if ($city = $this->deliveryCity($location, $place)) {
+            $options = [...$options, ...array_map(fn (int $n) => [$n, $place.' ('.$city.')'], [3, 2, 1])];
+        }
+        $options = [...$options, [3, $place], [2, $place], [1, $place]];
         foreach ($options as [$limit, $where]) {
             $what = $categories->isNotEmpty()
                 ? Str::lower($categories->take($limit)->pluck('name')->implode(', '))
@@ -434,6 +439,17 @@ class LocalLandingController extends Controller
         }
 
         return $text;
+    }
+
+    /** "TP Vinh" từ khu giao hàng "TP Vinh, Cửa Lò, …"; null khi không phải thành phố hoặc địa danh đã nhắc tới. */
+    private function deliveryCity(ServiceLocation $location, string $place): ?string
+    {
+        $first = trim(explode(',', (string) $location->area)[0]);
+        if (! preg_match('/^(?:TP\.?|Thành phố|Thị xã)\s+(.+)$/iu', $first, $m)) {
+            return null;
+        }
+
+        return Str::contains($place, $m[1], ignoreCase: true) ? null : $first;
     }
 
     /** Title trang điểm: "Cắm trại ở <tên>, <tỉnh> — mùa đẹp & đồ cần mang | BRAND" (~60 ký tự). */
